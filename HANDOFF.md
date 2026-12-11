@@ -86,7 +86,7 @@ and the real-hardware checks in docs/HARDWARE-TESTED.md.
   **2026.12.08-5** (built with the test key; **not yet in an ISO**).
 
 ## Exact Next Steps
-0. (kiri brand, 2026-12-10) Rebuild the ISO (`./scripts/build-iso.sh`; not done, owner did not ask) and boot it:
+0. (kiri brand, 2026-12-10) DONE: branded ISO rebuilt (SHA-256 388a3074…bbb9c, not released; GitHub release v2026.12.10 still has the pre-brand ISO 012cc8ae…). UEFI GRUB highlight changed to white/red (light-red rendered as unreadable black on dark red); syslinux, GRUB and live desktop checked in docs/test-results/rebrand/iso-boot/. Still to see on a real install:
    GRUB/syslinux colours, Calamares sidebar/banner/slideshow, then after an install the Plymouth splash + LUKS
    prompt, the login screen and lock screen wallpaper. Owner: review docs/test-results/rebrand/.
 1. Owner: reinstall the real PC from the new 2026.12.10 ISO (SHA-256 012cc8ae…98210c; watch the new installer slideshow); check: Updates no

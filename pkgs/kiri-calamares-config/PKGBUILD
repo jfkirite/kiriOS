@@ -24,7 +24,7 @@
 
 pkgname=kiri-calamares-config
 pkgver=2026.12.08
-pkgrel=9
+pkgrel=10
 pkgdesc='kiriOS: Calamares installer settings, branding and install steps (live ISO only)'
 arch=('any')
 url='https://kirios.invalid/'   # TODO: project URL once hosting is decided
@@ -101,7 +101,7 @@ sha256sums=('ad6c8b4c0207eaf81aa24cf9df7139dbd0b6acb251c02ff7f08a8d1a9233b226'
             'ab52a24aaef0ef4408c68a82a19a613f65981ac4566069a24804c0f12efc24a9'
             '15714a0619c8857995e78b8d3262b3f6d88493258947794f8a17edb76e7c93b0'
             '01a62ada95bd0a8cbad3d679f68bd8be2204191444b30e6363b33896233fe43a'
-            '4e40757ff82db6dca2d8b11ee7359cfc32a49c7ffe46ef15719f705306f6fc0e'
+            'f013d13d90096d680634a958e95645da8f953d02ef6ba352b8d3fa857ee08e72'
             'a71fc0d95b8f4c1e0834dd39bf0f04a7b1fcb47ab7d5a4fff23586fd22d44fe6'
             'dcd5ed4592c023f598064ce869b0723becc1eaf0ec3e5e55fa46259a05b7e198'
             '8ea71a18e2fa9ee362c18e52c4614e89009e25205536cd3f01eafffe14bb57d7'
