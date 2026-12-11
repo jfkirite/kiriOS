@@ -1,0 +1,50 @@
+# Maintainer: kiriOS project
+#
+# The maintainers' answer to Arch news (docs/PHASE6-DESIGN.md §2.2, §4.6). The
+# kiriOS updater reads this package from the SIGNED [kiri] database before every
+# update and holds system updates while Arch has news nobody has reviewed yet.
+#
+# How maintainers bump it (no code change needed):
+#   1. Note the UTC time (`date -u +%Y%m%d.%H%M`), THEN load the news list
+#      (https://archlinux.org/news/) and read every item published so far.
+#   2. Set _reviewed_at to the time you noted in step 1 (YYYYMMDD.HHMM, UTC),
+#      never to the time you finished: an item published while you were reading
+#      is not on the page you read and must not count as reviewed. Set pkgver to
+#      that UTC date.
+#      Items published after that moment hold updates until the next bump, even on
+#      the same day. kiri-news-reviewed (the bare date) is derived from it for
+#      kiri-update -14 and older, which only read the date.
+#   3. To hold updates for one news item, add 'kiri-news-hold-<slug>' to provides
+#      (<slug> is the last part of the news URL). To hold ALL system updates on
+#      every kiriOS machine, add 'kiri-hold-system'. Remove them again when safe.
+#   4. If a news item needs a known fix, KEEP its 'kiri-news-hold-<slug>' in
+#      provides AND add an entry for the same slug to remedies.json: the updater
+#      reads remedies only for held slugs, and then installs with the remedy
+#      instead of holding. A remedy without its hold is never used. Allowed ops
+#      are overwrite (globs under /usr, /etc, /opt only), remove-then-install and
+#      restart-needed. Example:
+#        [{"news": "valkey-replaces-redis", "status": "cleared-with-remedy",
+#          "ops": [{"op": "remove-then-install", "remove": "redis", "install": "valkey"}]}]
+#   5. makepkg -g >> PKGBUILD (update sha256sums), then build and publish [kiri].
+
+# Test-key value: the moment the -1 review was built (its BUILDDATE), not a new review.
+_reviewed_at=20261209.1105
+pkgname=kiri-update-policy
+pkgver=2026.12.09
+pkgrel=2
+pkgdesc='kiriOS: reviewed-news marker and update holds for the kiriOS updater'
+arch=('any')
+url='https://kirios.invalid/'   # TODO: project URL once hosting is decided
+license=('GPL-3.0-or-later')
+provides=("kiri-news-reviewed=${_reviewed_at%.*}"
+          "kiri-news-reviewed-at=${_reviewed_at}"
+          # 'kiri-news-hold-<slug>'      # hold one news item
+          # 'kiri-hold-system'           # hold everything
+         )
+source=('remedies.json')
+
+sha256sums=('37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570')
+
+package() {
+    install -Dm644 remedies.json "${pkgdir}/usr/share/kiri-update-policy/remedies.json"
+}

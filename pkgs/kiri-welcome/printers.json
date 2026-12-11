@@ -1,0 +1,29 @@
+{
+  "comment": "kiri-welcome printer brand help (docs/PHASE7-DESIGN.md §5.1, owner answer Q8: explanation and vendor links only; nothing is downloaded or installed). Built from docs/HARDWARE-TESTED.md. name and text are English msgids. url opens in Firefox (https only).",
+  "brands": [
+    {"id": "epson", "name": "Epson",
+     "text": "kiriOS includes Epson's free driver for most Epson inkjet printers, and most Epson printers sold since about 2015 work without any driver. Some newer inkjets and some Epson scanners need a driver from Epson. kiriOS can't include it because Epson doesn't allow it. Most of these printers still work with the steps above. Ask your IT person, or see the guide.",
+     "vendor_only": true, "url": "https://epson.com/Support/sl/s"},
+    {"id": "hp", "name": "HP",
+     "text": "kiriOS includes HP's free printer software (HPLIP), so almost every HP printer works. A few LaserJet printers need an extra part from HP for scanning or faxing. kiriOS can't include it because HP doesn't allow it. Ask your IT person, or see the guide.",
+     "vendor_only": true, "url": "https://developers.hp.com/hp-linux-imaging-and-printing"},
+    {"id": "canon", "name": "Canon",
+     "text": "Most Canon printers sold since about 2015 work without any driver, on the network or by USB. Some older Canon inkjets and office printers need a driver from Canon. kiriOS can't include it because Canon doesn't allow it. Most of these printers still work with the steps above. Ask your IT person, or see the guide.",
+     "vendor_only": true, "url": "https://www.canon.com/support/"},
+    {"id": "brother", "name": "Brother",
+     "text": "kiriOS includes a free driver for Brother black-and-white laser printers, and most Brother printers sold since about 2015 work without any driver. If yours is not found, use the steps above.",
+     "vendor_only": false, "url": "https://support.brother.com/"},
+    {"id": "kyocera", "name": "Kyocera",
+     "text": "Most Kyocera office printers work without any driver, or with the general drivers kiriOS includes. A few models need a driver from Kyocera. kiriOS can't include it because Kyocera doesn't allow it. Most of these printers still work with the steps above. Ask your IT person, or see the guide.",
+     "vendor_only": true, "url": "https://www.kyoceradocumentsolutions.com/"},
+    {"id": "samsung", "name": "Samsung",
+     "text": "kiriOS includes a free driver for older Samsung laser printers. Newer Samsung printers are made by HP and work like HP printers.",
+     "vendor_only": false, "url": "https://support.hp.com/"},
+    {"id": "ricoh", "name": "Ricoh",
+     "text": "Most Ricoh office printers work without any driver, or with the general drivers kiriOS includes. If yours is not found, use the steps above.",
+     "vendor_only": false, "url": "https://www.ricoh.com/support"},
+    {"id": "other", "name": "Other",
+     "text": "Most printers sold since about 2015 work without any driver, on the network or by USB. kiriOS also includes general drivers for many older printers. If yours is not found, use the steps above, or ask your IT person.",
+     "vendor_only": false, "url": "https://openprinting.github.io/printers/"}
+  ]
+}

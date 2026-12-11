@@ -1,0 +1,114 @@
+===C1-BEGIN
++ date
+Wed 09 Dec 2026 15:30:05 -10
++ uname -r
+6.18.67-1-lts
++ cat /proc/cmdline
+BOOT_IMAGE=/@/boot/vmlinuz-linux-lts root=UUID=8e0747d6-c681-4c14-ba7a-a9435c96c752 rw rootflags=subvol=@ quiet splash loglevel=3
++ grep -n -E 'BOOTNEXT|GRUB_BTRFS_SUBMENUNAME|GRUB_DISABLE_SUBMENU|GRUB_TIMEOUT=|GRUB_DEFAULT|GRUB_DISABLE_OS_PROBER|GRUB_DISABLE_RECOVERY|GRUB_CMDLINE_LINUX_DEFAULT' /etc/default/grub
+3:GRUB_DEFAULT='0'
+4:GRUB_TIMEOUT='5'
+6:GRUB_CMDLINE_LINUX_DEFAULT='quiet splash loglevel=3'
+38:GRUB_DISABLE_RECOVERY='true'
+53:# setting 'GRUB_DEFAULT=saved' above.
+57:GRUB_DISABLE_SUBMENU='true'
+60:# documentation on GRUB_DISABLE_OS_PROBER, if still want to enable this
+63:GRUB_DISABLE_OS_PROBER='false'
+64:GRUB_BTRFS_SUBMENUNAME='kiriOS safety copies'
+65:GRUB_DISABLE_BOOTNEXT='true'
++ ls -la /etc/grub.d/
+total 132
+drwxr-xr-x 1 root root   290 Dec  9 15:22 .
+drwxr-xr-x 1 root root  3380 Dec  9 15:27 ..
+-rwxr-xr-x 1 root root 11248 Sep 22 10:14 00_header
+-rwxr-xr-x 1 root root   661 Dec  9 13:17 09_kiri_recovery
+-rwxr-xr-x 1 root root 13442 Sep 22 10:14 10_linux
+lrwxrwxrwx 1 root root    34 Oct 31 01:47 15_ostree -> /usr/lib/libostree/grub2-15_ostree
+-rwxr-xr-x 1 root root 14823 Sep 22 10:14 20_linux_xen
+-rwxr-xr-x 1 root root   786 Sep 22 10:14 25_bli
+-rwxr-xr-x 1 root root 13602 Sep 22 10:14 30_os-prober
+-rwxr-xr-x 1 root root  1274 Sep 22 10:14 30_uefi-firmware
+-rwxr-xr-x 1 root root 11078 Sep 22 10:14 31_efi_bootnext
+-rwxr-xr-x 1 root root   214 Sep 22 10:14 40_custom
+-rwxr-xr-x 1 root root   215 Sep 22 10:14 41_custom
+-rwxr-xr-x 1 root root 29811 Sep 17  2025 41_snapshots-btrfs
+-rw-r--r-- 1 root root   483 Sep 22 10:14 README
++ grep -n -E GRUB_DISABLE_BOOTNEXT /etc/grub.d/00_header /etc/grub.d/09_kiri_recovery /etc/grub.d/10_linux /etc/grub.d/15_ostree /etc/grub.d/20_linux_xen /etc/grub.d/25_bli /etc/grub.d/30_os-prober /etc/grub.d/30_uefi-firmware /etc/grub.d/31_efi_bootnext /etc/grub.d/40_custom /etc/grub.d/41_custom /etc/grub.d/41_snapshots-btrfs /etc/grub.d/README /usr/bin/grub-mkconfig
+/etc/grub.d/31_efi_bootnext:33:if [ "${GRUB_DISABLE_BOOTNEXT}" = "true" ]; then
+/usr/bin/grub-mkconfig:280:  GRUB_DISABLE_BOOTNEXT \
++ grep -n -E '^(menuentry|submenu)|BootNext|fwsetup|safety|### (BEGIN|END)' /boot/grub/grub.cfg
+8:### BEGIN /etc/grub.d/00_header ###
+87:### END /etc/grub.d/00_header ###
+89:### BEGIN /etc/grub.d/09_kiri_recovery ###
+90:### BEGIN kiriOS recovery entry (09_kiri_recovery) ###
+94:### END kiriOS recovery entry ###
+95:### END /etc/grub.d/09_kiri_recovery ###
+97:### BEGIN /etc/grub.d/10_linux ###
+98:menuentry 'kiriOS Linux, with Linux linux-lts' --class kirios --class gnu-linux --class gnu --class os $menuentry_id_option 'gnulinux-linux-lts-advanced-8e0747d6-c681-4c14-ba7a-a9435c96c752' {
+111:### END /etc/grub.d/10_linux ###
+113:### BEGIN /etc/grub.d/15_ostree ###
+114:### END /etc/grub.d/15_ostree ###
+116:### BEGIN /etc/grub.d/20_linux_xen ###
+117:### END /etc/grub.d/20_linux_xen ###
+119:### BEGIN /etc/grub.d/25_bli ###
+123:### END /etc/grub.d/25_bli ###
+125:### BEGIN /etc/grub.d/30_os-prober ###
+126:### END /etc/grub.d/30_os-prober ###
+128:### BEGIN /etc/grub.d/30_uefi-firmware ###
+130:	fwsetup --is-supported
+133:			fwsetup
+137:### END /etc/grub.d/30_uefi-firmware ###
+139:### BEGIN /etc/grub.d/31_efi_bootnext ###
+140:### END /etc/grub.d/31_efi_bootnext ###
+142:### BEGIN /etc/grub.d/40_custom ###
+146:### END /etc/grub.d/40_custom ###
+148:### BEGIN /etc/grub.d/41_custom ###
+154:### END /etc/grub.d/41_custom ###
+156:### BEGIN /etc/grub.d/41_snapshots-btrfs ###
+160:submenu 'kiriOS safety copies' {
+164:### END /etc/grub.d/41_snapshots-btrfs ###
++ grep -c -i bootnext /boot/grub/grub.cfg
+2
++ grep -E 'submenu|menuentry' /boot/grub/grub-btrfs.cfg
++ head -5
+menuentry '|         Date        |        Snapshot       |  Type  |    Description   |' { echo }
+submenu '| 2026-12-09 15:22:23 | @snapshots/1/snapshot | single | kiriOS installed |' {
+    submenu '| 2026-12-09 15:22:23 | @snapshots/1/snapshot | single | kiriOS installed |' { echo }
+    menuentry '  vmlinuz-linux-lts & initramfs-linux-lts.img' --class snapshots --class gnu-linux --class gnu --class os $menuentry_id_option 'gnulinux-snapshots-8e0747d6-c681-4c14-ba7a-a9435c96c752' {
++ snapper -c root list
+# │ Type   │ Pre # │ Date                     │ User │ Cleanup │ Description      │ Userdata
+──┼────────┼───────┼──────────────────────────┼──────┼─────────┼──────────────────┼──────────────
+0 │ single │       │                          │ root │         │ current          │
+1 │ single │       │ Wed 09 Dec 2026 15:22:23 │ root │ number  │ kiriOS installed │ important=yes
++ efibootmgr
+BootCurrent: 0005
+Timeout: 3 seconds
+BootOrder: 0005,0003,0002,0000,0001,0004
+Boot0000* BootManagerMenuApp	FvVol(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(eec25bdc-67f2-4d95-b1d5-f81b2039d11d)
+Boot0001* EFI Firmware Setup	FvVol(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(462caa21-7614-4503-836e-8ab6f4662331)
+Boot0002* UEFI QEMU DVD-ROM QM00003 	PciRoot(0x0)/Pci(0x1f,0x2)/Sata(1,65535,0){auto_created_boot_option}
+Boot0003* UEFI Misc Device	PciRoot(0x0)/Pci(0x3,0x0){auto_created_boot_option}
+Boot0004* EFI Internal Shell	FvVol(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(7c04a583-9e3e-4f1c-ad65-e05268d0b4d1)
+Boot0005* kiriOS	HD(1,GPT,7ed8f1ec-18af-4e31-a919-35a705e0c760,0x1000,0x96000)/\EFI\kiriOS\grubx64.efi
++ pacman -Qo /etc/grub.d/31_efi_bootnext
+warning: database file for 'core' does not exist (use '-Sy' to download)
+[?25lwarning: database file for 'extra' does not exist (use '-Sy' to download)
+warning: database file for 'kiri' does not exist (use '-Sy' to download)
+/etc/grub.d/31_efi_bootnext is owned by grub 2:2.16-1
+[?25h+ pacman -Q grub grub-btrfs kiri-update kiri-calamares-config
+warning: database file for 'core' does not exist (use '-Sy' to download)
+[?25lwarning: database file for 'extra' does not exist (use '-Sy' to download)
+warning: database file for 'kiri' does not exist (use '-Sy' to download)
+grub 2:2.16-1
+grub-btrfs 4.14-1
+kiri-update 2026.12.09-15
+error: package 'kiri-calamares-config' was not found
+[?25h+ grep -v '^#' /etc/plymouth/plymouthd.conf
+[Daemon]
+Theme=kirios
++ systemctl --failed --no-pager
+[4m [0m[4m [0m[4mUNIT[0m[4m [0m[4mLOAD[0m[4m [0m[4mACTIVE[0m[4m [0m[4mSUB[0m[4m [0m[4mDESCRIPTION[0m
+
+0 loaded units listed.
++ set +x
+===C1-END

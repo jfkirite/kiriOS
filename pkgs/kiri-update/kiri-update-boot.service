@@ -1,0 +1,18 @@
+# kiriOS: every boot, before the login screen: boot mode, stale locks and
+# download leftovers, interrupted pre-pacman steps (§4.7). Never runs pacman.
+[Unit]
+Description=kiriOS: tidy up after an interrupted update
+ConditionPathExists=!/run/archiso
+After=local-fs.target
+Before=display-manager.service systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/kiri-update/kiri-update-helper boot
+Environment=LC_ALL=C
+SyslogIdentifier=kiri-update
+TimeoutStartSec=10min
+
+[Install]
+WantedBy=multi-user.target

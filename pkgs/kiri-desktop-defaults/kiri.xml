@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  kiriOS (kiri-desktop-defaults, PLAN §7): the default firewall zone.
+  Like firewalld's stock "public" zone (nothing can connect in unless listed
+  here), but WITHOUT ssh, and WITH what a desktop needs to find printers,
+  scanners and Windows shares on the local network. Only client-side
+  discovery is opened: no incoming SMB, no wsdd host/HTTP (5357/tcp), no RDP,
+  no KDE Connect. Change it in System Settings -> Firewall.
+  "wsdd-discovery" is defined by extra/wsdd (a dependency of this package);
+  all other services come with extra/firewalld.
+-->
+<zone>
+  <short>kiriOS</short>
+  <description>kiriOS desktop: blocks incoming connections except replies to network discovery of printers, scanners and shared folders (mDNS, IPP, SMB browsing, WS-Discovery) and IPv6 address setup. Remote login (ssh), file sharing from this PC, remote desktop and KDE Connect must be allowed in System Settings -> Firewall.</description>
+  <service name="dhcpv6-client"/>
+  <service name="mdns"/>
+  <service name="ipp-client"/>
+  <service name="samba-client"/>
+  <service name="ws-discovery-client"/>
+  <service name="wsdd-discovery"/>
+  <forward/>
+</zone>

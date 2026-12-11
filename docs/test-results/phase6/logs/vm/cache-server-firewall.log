@@ -1,0 +1,108 @@
+[09:29:52] XT-START cache-server-firewall
+    | >> aged-uefi-Xcs: started AGED-UEFI VM, pid 326501, no network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-Xcs/serial.log
+[09:30:06] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts
+>> aged-uefi-Xcs: booted after 14s of waiting
+[09:30:06] two network cards: NIC1 10.0.2.0/24 (host port 19129 -> guest 9129), NIC2 10.0.3.0/24 (host port 19130 -> guest 9129)
+    | Wired connection 1:c0da61bc-4a05-34bb-bc1c-1dfac07d9eda:enp0s2:802-3-ethernet
+    | Wired connection 2:6519c75f-409f-304a-b8e1-9a0a4db0882b:enp0s3:802-3-ethernet
+    | lo:8173a243-6632-4d50-931d-a002f7d97c54:lo:loopback
+    | K: mirrors=Server = http://10.0.2.2:9131/repo/d1/$repo/os/$arch Server = http://10.0.2.2:8091/kiri 
+    | (5/6) Noting the change for the kiriOS updater...
+    | (6/6) Performing snapper post snapshots for the following configurations...
+    | ==> root: 4
+    | kiri-cache-server 2026.12.09-2
+    | pacoloco 1.9-1
+    | firewalld 2.5.2-1
+    | active
+    | block dmz drop external home internal kiri nm-shared public trusted work
+    | kiri (default)
+    |   interfaces: enp0s2 enp0s3
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+[09:30:20] before 'on', NIC1: host port 19129 -> curl rc=28 http=000
+[09:30:20] PASS: before 'on', NIC1: not reachable
+    | K: office-uuid=c0da61bc-4a05-34bb-bc1c-1dfac07d9eda
+    | IP: lo               UNKNOWN        127.0.0.1/8 ::1/128 
+    | IP: enp0s2           UP             10.0.2.15/24 fec0::1022:a4c5:d463:4f66/64 fe80::dd1f:5e77:896e:1bb4/64 
+    | IP: enp0s3           UP             10.0.3.15/24 fec0::c851:85da:17f6:30ed/64 fe80::d083:348b:64b3:d117/64 
+    | {"verb": "cache-server", "code": "ok", "result": {"cache_server": "on", "paused": false}}
+    | rc=0
+    | active
+    | ZONE: Wired connection 2 enp0s3  
+    | ZONE: Wired connection 1 enp0s2 kiri-office 
+    | ZONE: lo lo  
+    | AZ: kiri (default)
+    | AZ:   interfaces: enp0s3
+    | AZ: kiri-office
+    | AZ:   interfaces: enp0s2
+    | == zone kiri-office
+    | FW: kiri-office (active)
+    | FW:   target: default
+    | FW:   ingress-priority: 0
+    | FW:   egress-priority: 0
+    | FW:   icmp-block-inversion: no
+    | FW:   interfaces: enp0s2
+    | FW:   sources: 
+    | FW:   services: dhcpv6-client ipp-client mdns samba-client ws-discovery-client wsdd-discovery
+    | FW:   ports: 
+    | FW:   protocols: 
+    | FW:   forward: yes
+    | FW:   masquerade: no
+    | FW:   forward-ports: 
+    | FW:   source-ports: 
+    | FW:   icmp-blocks: 
+    | FW:   rich rules: 
+    | FW: 	rule family="ipv4" source address="10.0.2.0/24" service name="kiri-cache" accept
+    | == zone kiri
+    | FW: kiri (default, active)
+    | FW:   target: default
+    | FW:   ingress-priority: 0
+    | FW:   egress-priority: 0
+    | FW:   icmp-block-inversion: no
+    | FW:   interfaces: enp0s3
+    | FW:   sources: 
+    | FW:   services: dhcpv6-client ipp-client mdns samba-client ws-discovery-client wsdd-discovery
+    | FW:   ports: 
+    | FW:   protocols: 
+    | FW:   forward: yes
+    | FW:   masquerade: no
+    | FW:   forward-ports: 
+    | FW:   source-ports: 
+    | FW:   icmp-blocks: 
+    | FW:   rich rules: 
+    | DEFAULT: kiri
+    | LISTEN 0      4096               *:9129            *:*    users:(("pacoloco",pid=1318,fd=3))
+    | [exit 0]
+[09:30:30] PASS: cache-server on: ok
+[09:30:31] server on, NIC1 (office connection, kiri-office zone): host port 19129 -> curl rc=0 http=200
+[09:30:31] PASS: server on, NIC1 (office connection, kiri-office zone): cache answers
+[09:30:37] server on, NIC2 (other connection, default zone): host port 19130 -> curl rc=28 http=000
+[09:30:37] PASS: server on, NIC2 (other connection, default zone): not reachable
+    | {"verb": "cache-server", "code": "ok", "result": {"cache_server": "off"}}
+    | rc=0
+    | inactive
+    | disabled
+    | ZONE-AFTER: 
+    | FW: kiri-office
+    | FW:   target: default
+    | FW:   ingress-priority: 0
+    | FW:   egress-priority: 0
+    | FW:   icmp-block-inversion: no
+    | FW:   interfaces: 
+    | FW:   sources: 
+    | FW:   services: dhcpv6-client ipp-client mdns samba-client ws-discovery-client wsdd-discovery
+    | FW:   ports: 
+    | FW:   protocols: 
+    | FW:   forward: yes
+    | FW:   masquerade: no
+    | FW:   forward-ports: 
+    | FW:   source-ports: 
+    | FW:   icmp-blocks: 
+    | FW:   rich rules: 
+    | [exit 0]
+[09:30:48] server off, NIC1: host port 19129 -> curl rc=28 http=000
+[09:30:48] PASS: server off, NIC1: not reachable
+[09:30:51] XT-RESULT cache-server-firewall: PASS

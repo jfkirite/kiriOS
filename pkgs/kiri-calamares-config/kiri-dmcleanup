@@ -1,0 +1,53 @@
+#!/bin/bash
+# kiri-dmcleanup TARGET-ROOT: make sure the installed system's login screen
+# does not try to log in the (deleted) live user.
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Runs right after Calamares' displaymanager step (shellprocess@kiri_dmcleanup).
+# displaymanager writes /etc/plasmalogin.conf [Autologin] Session=plasma, and
+# User=<new user> only when "Log in automatically" was ticked. plasmalogin
+# reads every drop-in in /etc/plasmalogin.conf.d/ too, and keys missing from
+# /etc/plasmalogin.conf are taken from the drop-ins: the live drop-in's
+# User=live would win when auto-login is off, and the login screen would try
+# to log in a user that removeuser has deleted. kiri-cleanup already removed
+# that drop-in; this repeats it in case anything recreated it, and checks the
+# result. Never fails the install.
+
+set -u
+KIRI_STEP=kiri-dmcleanup
+# shellcheck source=kiri-common.sh
+. "$(dirname "$(readlink -f "$0")")/kiri-common.sh"
+kiri_root "${1:-}"
+
+remove /etc/plasmalogin.conf.d/50-kiri-live.conf
+if [ -d "$ROOT/etc/plasmalogin.conf.d" ]; then
+    rmdir --ignore-fail-on-non-empty "$ROOT/etc/plasmalogin.conf.d" 2>/dev/null
+fi
+
+# Any other drop-in that still names the live user would have the same effect.
+if [ -d "$ROOT/etc/plasmalogin.conf.d" ]; then
+    for f in "$ROOT"/etc/plasmalogin.conf.d/*; do
+        [ -f "$f" ] || continue
+        if grep -Eq '^[[:space:]]*User[[:space:]]*=[[:space:]]*live[[:space:]]*$' "$f"; then
+            warn "${f#"$ROOT"} still sets User=live; removing that line"
+            sed -i -E '/^[[:space:]]*User[[:space:]]*=[[:space:]]*live[[:space:]]*$/d' "$f"
+        fi
+    done
+fi
+
+conf=$ROOT/etc/plasmalogin.conf
+if [ -f "$conf" ]; then
+    if grep -Eq '^[[:space:]]*User[[:space:]]*=[[:space:]]*live[[:space:]]*$' "$conf"; then
+        warn "/etc/plasmalogin.conf sets User=live; removing that line"
+        sed -i -E '/^[[:space:]]*User[[:space:]]*=[[:space:]]*live[[:space:]]*$/d' "$conf"
+    fi
+    if grep -q '^User=' "$conf"; then
+        log "automatic login is on for: $(sed -n 's/^User=//p' "$conf" | head -n 1)"
+    else
+        log "automatic login is off: the login screen asks for a password"
+    fi
+else
+    warn "no /etc/plasmalogin.conf (displaymanager did not write one)"
+fi
+exit 0

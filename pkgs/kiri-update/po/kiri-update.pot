@@ -1,0 +1,1894 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR kiriOS project
+# This file is distributed under the same license as the kiri-update package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: kiri-update 2026.12.09\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-10 09:11-1000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: i18n.py:36 uitray.py:37
+msgid "Installing updates. Do not switch off the computer."
+msgstr ""
+
+#. TRANSLATORS: polkit, action org.kirios.update.undo (description)
+#: org.kirios.update.policy.py:2 uiwindow.py:1009 uiwindow.py:1847
+msgid "Undo an update"
+msgstr ""
+
+#. TRANSLATORS: polkit, action org.kirios.update.undo (message)
+#: org.kirios.update.policy.py:4
+msgid ""
+"Going back to an older version of kiriOS can bring back old security "
+"problems. Please enter the administrator password."
+msgstr ""
+
+#. TRANSLATORS: polkit, action org.kirios.update.set (description)
+#: org.kirios.update.policy.py:6
+msgid "Change the update settings"
+msgstr ""
+
+#. TRANSLATORS: polkit, action org.kirios.update.set (message)
+#: org.kirios.update.policy.py:8
+msgid "Changing how kiriOS updates needs the administrator password."
+msgstr ""
+
+#. TRANSLATORS: polkit, action org.kirios.update.set-protected (description)
+#: org.kirios.update.policy.py:10
+msgid "Change protected update settings"
+msgstr ""
+
+#. TRANSLATORS: polkit, action org.kirios.update.set-protected (message)
+#: org.kirios.update.policy.py:12
+msgid ""
+"This setting decides where update news comes from or who may install "
+"updates. Please enter the administrator password."
+msgstr ""
+
+#. TRANSLATORS: polkit, action org.kirios.update.lan-cache (description)
+#: org.kirios.update.policy.py:14
+msgid "Change the office update cache"
+msgstr ""
+
+#. TRANSLATORS: polkit, action org.kirios.update.lan-cache (message)
+#: org.kirios.update.policy.py:16
+msgid ""
+"Changing where this computer gets its updates needs the administrator "
+"password."
+msgstr ""
+
+#. TRANSLATORS: polkit, action org.kirios.update.cache-server (description)
+#: org.kirios.update.policy.py:18
+msgid "Make this computer the office update cache"
+msgstr ""
+
+#. TRANSLATORS: polkit, action org.kirios.update.cache-server (message)
+#: org.kirios.update.policy.py:20
+msgid ""
+"Sharing updates with other computers opens a network port. Please enter the "
+"administrator password."
+msgstr ""
+
+#. TRANSLATORS: polkit, action org.kirios.update.rank-mirrors (description)
+#: org.kirios.update.policy.py:22 uiwindow.py:1523 uiwindow.py:1671
+#: uiwindow.py:1684
+msgid "Find a faster download server"
+msgstr ""
+
+#. TRANSLATORS: polkit, action org.kirios.update.rank-mirrors (message)
+#: org.kirios.update.policy.py:24
+msgid "Changing the download servers needs the administrator password."
+msgstr ""
+
+#. TRANSLATORS: polkit, action org.kirios.update.usb-import (description)
+#: org.kirios.update.policy.py:26 uiwindow.py:1010 uiwindow.py:1692
+msgid "Update from a USB stick"
+msgstr ""
+
+#. TRANSLATORS: polkit, action org.kirios.update.usb-import (message)
+#: org.kirios.update.policy.py:28
+msgid "Installing updates from a USB stick needs the administrator password."
+msgstr ""
+
+#. TRANSLATORS: polkit, action org.kirios.update.free-space (description)
+#: org.kirios.update.policy.py:30 uiwindow.py:1012 uiwindow.py:1141
+#: uiwindow.py:1391 uiwindow.py:1815
+msgid "Free up space"
+msgstr ""
+
+#. TRANSLATORS: polkit, action org.kirios.update.free-space (message)
+#: org.kirios.update.policy.py:32
+msgid ""
+"Removing older safety copies can't be undone. Please enter the administrator "
+"password."
+msgstr ""
+
+#. TRANSLATORS: polkit, action org.kirios.update.set-connection-cost (description)
+#: org.kirios.update.policy.py:34
+msgid "Say whether this internet connection is unlimited"
+msgstr ""
+
+#. TRANSLATORS: polkit, action org.kirios.update.set-connection-cost (message)
+#: org.kirios.update.policy.py:36
+msgid "Saving whether this connection costs money needs permission."
+msgstr ""
+
+#. TRANSLATORS: polkit, action org.kirios.update.start-install (description)
+#: org.kirios.update.policy.py:38
+msgid "Install updates"
+msgstr ""
+
+#. TRANSLATORS: polkit, action org.kirios.update.start-install (message)
+#: org.kirios.update.policy.py:40
+msgid ""
+"Installing updates changes the programs on this computer. Please enter the "
+"administrator password."
+msgstr ""
+
+#. TRANSLATORS: polkit, action org.kirios.update.start-unprotected (description)
+#: org.kirios.update.policy.py:42
+msgid "Install updates on a computer without safety copies"
+msgstr ""
+
+#. TRANSLATORS: polkit, action org.kirios.update.start-unprotected (message)
+#: org.kirios.update.policy.py:44
+msgid ""
+"This computer has no safety copies. If the power goes off during the update, "
+"it may not start again. Please enter the administrator password."
+msgstr ""
+
+#. TRANSLATORS: polkit, action org.kirios.update.start-paid (description)
+#: org.kirios.update.policy.py:46
+msgid "Use mobile data for updates"
+msgstr ""
+
+#. TRANSLATORS: polkit, action org.kirios.update.start-paid (message)
+#: org.kirios.update.policy.py:48
+msgid ""
+"This uses mobile data or a paid connection, which may cost money. Please "
+"enter the administrator password."
+msgstr ""
+
+#: uimain.py:144 uitray.py:52 uitray.py:94 uiwindow.py:301
+msgid "Updates"
+msgstr ""
+
+#: uimodel.py:432 uiwindow.py:912
+msgid "Your computer started from the safety copy"
+msgstr ""
+
+#: uimodel.py:434
+msgid "The last update did not finish. Click to repair the computer."
+msgstr ""
+
+#: uimodel.py:436 uiwindow.py:938 uiwindow.py:955
+msgid "The last update did not finish"
+msgstr ""
+
+#: uimodel.py:437
+msgid "Click to see what to do."
+msgstr ""
+
+#: uimodel.py:439 uimodel.py:448
+msgid "Restart the computer"
+msgstr ""
+
+#: uimodel.py:440
+msgid "Restart the computer to finish going back to the earlier version."
+msgstr ""
+
+#: uimodel.py:442 uiwindow.py:995
+msgid "You started an older version of kiriOS"
+msgstr ""
+
+#: uimodel.py:443
+msgid "Click for more information."
+msgstr ""
+
+#: uimodel.py:445 uiwindow.py:972
+msgid "Your computer is repaired"
+msgstr ""
+
+#: uimodel.py:446
+msgid "Click to finish the update."
+msgstr ""
+
+#: uimodel.py:449
+msgid "All updates are installed. Restart the computer to finish."
+msgstr ""
+
+#: uimodel.py:454
+msgid "Updates found on this USB stick"
+msgstr ""
+
+#: uimodel.py:455
+msgid "Open Updates to install them from the stick."
+msgstr ""
+
+#: uimodel.py:458 uiwindow.py:1273
+msgid "Is this internet connection unlimited?"
+msgstr ""
+
+#: uimodel.py:459
+msgid ""
+"Click to answer. kiriOS only checks for updates by itself on unlimited "
+"connections."
+msgstr ""
+
+#: uimodel.py:465 uiwindow.py:1080
+msgid "Updates are ready"
+msgstr ""
+
+#: uimodel.py:470
+msgid "Check for updates"
+msgstr ""
+
+#: uitext.py:78
+msgid "0 MB"
+msgstr ""
+
+#: uitext.py:80
+msgid "less than 1 MB"
+msgstr ""
+
+#: uitext.py:82
+#, python-brace-format
+msgid "{mb} MB"
+msgstr ""
+
+#: uitext.py:83
+#, python-brace-format
+msgid "{gb} GB"
+msgstr ""
+
+#: uitext.py:87
+#, python-brace-format
+msgid "about {size}"
+msgstr ""
+
+#: uitext.py:113
+msgid "an unknown day"
+msgstr ""
+
+#: uitext.py:119
+msgid "an unknown time"
+msgstr ""
+
+#: uitext.py:125
+msgid "unlimited"
+msgstr ""
+
+#: uitext.py:126
+msgid "mobile data or pay per MB"
+msgstr ""
+
+#: uitext.py:126
+msgid "not known yet"
+msgstr ""
+
+#: uitext.py:131
+msgid "Not connected to the internet"
+msgstr ""
+
+#: uitext.py:132 uitext.py:345 uiwindow.py:1274 uiwindow.py:1465
+msgid "this connection"
+msgstr ""
+
+#: uitext.py:133
+#, python-brace-format
+msgid "Connected to: {name} ({cost})"
+msgstr ""
+
+#: uitext.py:141
+msgid "Done"
+msgstr ""
+
+#: uitext.py:141
+msgid "Everything went well."
+msgstr ""
+
+#: uitext.py:142
+msgid "Nothing to do"
+msgstr ""
+
+#: uitext.py:143
+msgid "The automatic check was skipped. Nothing was downloaded."
+msgstr ""
+
+#: uitext.py:144 uitext.py:147 uitext.py:150 uitext.py:153
+msgid "Something went wrong"
+msgstr ""
+
+#: uitext.py:145
+msgid ""
+"The updater was started in a way it does not understand. Nothing was "
+"changed. Please tell IT support."
+msgstr ""
+
+#: uitext.py:148
+msgid ""
+"The updater stopped because of an unexpected problem. Please tell IT support "
+"and show them the details."
+msgstr ""
+
+#: uitext.py:151
+msgid ""
+"The system part of the updater did not get the rights it needs. Nothing was "
+"changed. Please tell IT support."
+msgstr ""
+
+#: uitext.py:154
+msgid ""
+"The system part of the updater can only be started from the Updates window. "
+"Nothing was changed."
+msgstr ""
+
+#: uitext.py:156
+msgid "Updates are not available here"
+msgstr ""
+
+#: uitext.py:157
+msgid ""
+"You are trying kiriOS from the USB stick. Install kiriOS first, then you can "
+"update it."
+msgstr ""
+
+#: uitext.py:159
+msgid "An update is already running"
+msgstr ""
+
+#: uitext.py:160
+msgid "Please wait until it has finished, then try again."
+msgstr ""
+
+#: uitext.py:161
+msgid "Another installation is running"
+msgstr ""
+
+#: uitext.py:162
+msgid "Try again in a few minutes. Nothing was changed."
+msgstr ""
+
+#: uitext.py:163 uiwindow.py:1286 uiwindow.py:1297
+msgid "This connection may cost money"
+msgstr ""
+
+#: uitext.py:164
+msgid "You are on mobile data or a hotspot, so nothing was downloaded."
+msgstr ""
+
+#: uitext.py:165
+msgid "No internet connection"
+msgstr ""
+
+#: uitext.py:166
+msgid ""
+"Connect to the internet and try again. Nothing on your computer was changed."
+msgstr ""
+
+#: uitext.py:168
+msgid "The date and time are wrong"
+msgstr ""
+
+#: uitext.py:169
+msgid ""
+"The computer's date and time are wrong, so updates cannot be checked safely. "
+"Set the correct date and time, then try again."
+msgstr ""
+
+#: uitext.py:171
+msgid "Please plug in the charger"
+msgstr ""
+
+#: uitext.py:172
+#, python-brace-format
+msgid "Installing needs the charger or more than {min} % battery."
+msgstr ""
+
+#: uitext.py:173
+msgid "There is not enough free space"
+msgstr ""
+
+#: uitext.py:174
+#, python-brace-format
+msgid "The update needs {required} and only {free} is free."
+msgstr ""
+
+#: uitext.py:175
+msgid "Repair the computer first"
+msgstr ""
+
+#: uitext.py:176
+msgid ""
+"Your computer started from the safety copy. Repair it first; updates can be "
+"installed after that."
+msgstr ""
+
+#: uitext.py:178
+msgid "This computer has no safety copies"
+msgstr ""
+
+#: uitext.py:179
+msgid ""
+"If the power goes off during the update, it may not start again. Installing "
+"needs the charger and the administrator password."
+msgstr ""
+
+#: uitext.py:181
+msgid "This system update has to wait"
+msgstr ""
+
+#: uitext.py:182
+msgid ""
+"Arch Linux announced a change, or published updates, that the kiriOS team "
+"has not checked yet. Nothing was changed. Your apps can still be updated."
+msgstr ""
+
+#: uitext.py:184
+msgid "This update needs a fix from the kiriOS team"
+msgstr ""
+
+#: uitext.py:185
+msgid ""
+"Your computer is safe. Nothing was changed. kiriOS will try again in a few "
+"days."
+msgstr ""
+
+#: uitext.py:187
+msgid "The updates could not be downloaded"
+msgstr ""
+
+#: uitext.py:188
+msgid "Nothing on your computer was changed. The internet connection stopped."
+msgstr ""
+
+#: uitext.py:190
+msgid "The list of updates is out of date"
+msgstr ""
+
+#: uitext.py:191
+msgid ""
+"The download servers already have newer updates. Check again (about 10 MB). "
+"What was downloaded is kept."
+msgstr ""
+
+#: uitext.py:193
+msgid "The security keys need refreshing"
+msgstr ""
+
+#: uitext.py:194
+msgid ""
+"This computer has been offline for a long time and its security keys need "
+"refreshing. Connect to the internet and press Try again. If it still fails, "
+"ask IT support."
+msgstr ""
+
+#: uitext.py:197
+msgid "There is nothing to install"
+msgstr ""
+
+#: uitext.py:198
+msgid "Check for updates first."
+msgstr ""
+
+#: uitext.py:199
+msgid "The list of updates has changed"
+msgstr ""
+
+#: uitext.py:200
+msgid ""
+"Programs on this computer were changed in another way since the last check. "
+"Check for updates again; what was downloaded is kept."
+msgstr ""
+
+#: uitext.py:202 uitext.py:222
+msgid "The update did not finish properly. Do not restart yet."
+msgstr ""
+
+#: uitext.py:203 uitext.py:223
+msgid "kiriOS can put the computer back to how it was before the update."
+msgstr ""
+
+#: uitext.py:205
+msgid "The computer was not put back"
+msgstr ""
+
+#: uitext.py:206
+msgid ""
+"This is only possible after an update that did not finish. Nothing was "
+"changed."
+msgstr ""
+
+#: uitext.py:208
+msgid "The update was not started"
+msgstr ""
+
+#: uitext.py:209
+msgid ""
+"kiriOS could not prepare the safety copy, so it did not install anything. "
+"Please tell IT support."
+msgstr ""
+
+#: uitext.py:211
+msgid "The update servers could not be reached"
+msgstr ""
+
+#: uitext.py:212
+msgid ""
+"Nothing on your computer was changed. Try again later. If this keeps "
+"happening, tell IT support."
+msgstr ""
+
+#: uitext.py:214
+msgid "Download paused"
+msgstr ""
+
+#: uitext.py:215
+#, python-brace-format
+msgid ""
+"You are now on a different connection ({name}, {cost}). Continue on this "
+"connection?"
+msgstr ""
+
+#: uitext.py:217
+msgid "Stopped"
+msgstr ""
+
+#: uitext.py:218
+msgid ""
+"Nothing on your computer was changed. What was downloaded is kept for next "
+"time."
+msgstr ""
+
+#: uitext.py:220
+msgid "Some updates are not downloaded yet"
+msgstr ""
+
+#: uitext.py:221
+msgid "Download them first. Nothing was changed."
+msgstr ""
+
+#: uitext.py:225
+msgid "That was not accepted"
+msgstr ""
+
+#: uitext.py:226
+msgid "kiriOS did not accept this. Nothing was changed."
+msgstr ""
+
+#: uitext.py:227
+msgid "This part of kiriOS is not installed"
+msgstr ""
+
+#: uitext.py:228
+msgid "The office update cache is not installed on this computer."
+msgstr ""
+
+#: uitext.py:229
+msgid "This USB stick is not complete"
+msgstr ""
+
+#: uitext.py:230
+msgid ""
+"Nothing was changed. Make the stick again on a computer that is up to date."
+msgstr ""
+
+#: uitext.py:232
+msgid "This USB stick is older than this computer"
+msgstr ""
+
+#: uitext.py:233
+msgid ""
+"This computer is already newer than the updates on this stick. Nothing was "
+"changed."
+msgstr ""
+
+#: uitext.py:235
+msgid "The updates on this USB stick can't be used"
+msgstr ""
+
+#: uitext.py:236
+msgid ""
+"They are damaged or incomplete. Make the stick again. Nothing was changed."
+msgstr ""
+
+#: uitext.py:238
+msgid "App updates could not be installed"
+msgstr ""
+
+#: uitext.py:239
+msgid "Nothing else was changed. kiriOS will try again next time."
+msgstr ""
+
+#: uitext.py:240
+msgid "The last update is not finished"
+msgstr ""
+
+#: uitext.py:241
+msgid "Finish or repair the last update first."
+msgstr ""
+
+#: uitext.py:242
+msgid "Restart the computer first"
+msgstr ""
+
+#: uitext.py:243
+msgid ""
+"kiriOS was put back to an earlier version. Restart the computer to finish "
+"that, then try again."
+msgstr ""
+
+#: uitext.py:245
+msgid "The office update cache could not be switched on"
+msgstr ""
+
+#: uitext.py:246
+msgid ""
+"Nothing was changed: the cache is still off. Check that this computer is "
+"connected to the office network, then try again. If this keeps happening, "
+"tell IT support."
+msgstr ""
+
+#: uitext.py:249
+msgid "The firewall is switched off"
+msgstr ""
+
+#: uitext.py:250
+msgid ""
+"The office update cache only works while the firewall is on, so that only "
+"computers on the office network can use it. Switch the firewall on in System "
+"Settings, then try again. Nothing was changed."
+msgstr ""
+
+#: uitext.py:257 uitext.py:262
+msgid "Nothing was changed"
+msgstr ""
+
+#: uitext.py:258
+msgid "The password was not entered, so nothing was changed."
+msgstr ""
+
+#: uitext.py:259
+msgid "You are not allowed to do this"
+msgstr ""
+
+#: uitext.py:260
+msgid "Ask the person who looks after this computer. Nothing was changed."
+msgstr ""
+
+#: uitext.py:263
+msgid ""
+"The administrator password was not entered or not accepted, so nothing was "
+"changed. Ask the person who looks after this computer."
+msgstr ""
+
+#: uitext.py:265
+msgid "The updater could not be started"
+msgstr ""
+
+#: uitext.py:266
+msgid ""
+"Nothing was changed. Restart the computer and try again. If this keeps "
+"happening, tell IT support."
+msgstr ""
+
+#: uitext.py:268
+msgid "Saved"
+msgstr ""
+
+#: uitext.py:268
+msgid "The new settings are used from now on."
+msgstr ""
+
+#: uitext.py:269
+msgid "The updater did not answer"
+msgstr ""
+
+#: uitext.py:270
+msgid "Nothing was changed. Try again in a moment."
+msgstr ""
+
+#: uitext.py:277
+msgid ""
+"This computer has no safety copies, so installing needs the charger plugged "
+"in."
+msgstr ""
+
+#: uitext.py:279
+msgid ""
+"kiriOS can't tell whether the charger is plugged in. Please plug it in and "
+"try again."
+msgstr ""
+
+#: uitext.py:281
+msgid "Everything is already installed."
+msgstr ""
+
+#: uitext.py:282
+msgid ""
+"Update this computer first. A stick can only be made on a computer that is "
+"up to date."
+msgstr ""
+
+#: uitext.py:285
+msgid "This is no longer the connection you are using. Nothing was changed."
+msgstr ""
+
+#: uitext.py:287
+msgid ""
+"The office update cache is switched on. It is paused while this computer is "
+"on mobile data or a hotspot, and starts by itself on an unlimited connection."
+msgstr ""
+
+#: uitext.py:290
+msgid ""
+"This connection can't be used for the office update cache (it is not "
+"connected, or it is a VPN). Choose another one. Nothing was changed."
+msgstr ""
+
+#: uitext.py:294
+msgid "This is not a USB stick or memory card. Nothing was changed."
+msgstr ""
+
+#: uitext.py:296
+msgid "Only USB sticks that are plugged in can be used. Nothing was changed."
+msgstr ""
+
+#: uitext.py:298
+msgid "The folder on this stick is not a normal folder. Nothing was changed."
+msgstr ""
+
+#: uitext.py:300
+msgid ""
+"The kiriOS list on this stick could not be checked, so the stick was not "
+"used. Make the stick again. Nothing was changed."
+msgstr ""
+
+#: uitext.py:303
+msgid "There are no kiriOS updates on this stick."
+msgstr ""
+
+#: uitext.py:304
+msgid "That safety copy no longer exists. Nothing was changed."
+msgstr ""
+
+#: uitext.py:306
+msgid "That safety copy was not made by the updater. Nothing was changed."
+msgstr ""
+
+#: uitext.py:308
+msgid ""
+"The update installed well and only its last steps are left. Press Finish the "
+"update."
+msgstr ""
+
+#: uitext.py:310
+msgid ""
+"This computer has no safety copies, so the update has to be finished instead."
+msgstr ""
+
+#: uitext.py:312
+msgid ""
+"kiriOS could not reach the list of download servers. Nothing was changed."
+msgstr ""
+
+#: uitext.py:314
+msgid "None of the download servers answered. Nothing was changed."
+msgstr ""
+
+#: uitext.py:316
+msgid "No download servers were found. Nothing was changed."
+msgstr ""
+
+#: uitext.py:336
+#, python-brace-format
+msgid ""
+"The battery is at {percent} %. Installing needs the charger or more than "
+"{min} % battery."
+msgstr ""
+
+#: uitext.py:350
+#, python-brace-format
+msgid ""
+"This USB stick doesn't have everything this computer needs ({n} program "
+"missing). Nothing was changed."
+msgid_plural ""
+"This USB stick doesn't have everything this computer needs ({n} programs "
+"missing). Nothing was changed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: uitext.py:355
+msgid "Nothing on your computer was changed."
+msgstr ""
+
+#: uitext.py:355
+msgid "The update could not be installed"
+msgstr ""
+
+#. TRANSLATORS: {title} is the newest headline from archlinux.org (English).
+#: uitext.py:368
+#, python-brace-format
+msgid "Arch Linux news: {title}"
+msgstr ""
+
+#: uitext.py:371
+msgid "Read the news"
+msgstr ""
+
+#: uitext.py:382
+#, python-brace-format
+msgid "Arch Linux news from {day}: “{title}”"
+msgstr ""
+
+#: uitext.py:385
+msgid "The kiriOS team has paused system updates for now."
+msgstr ""
+
+#: uitext.py:387
+msgid ""
+"A change announced by Arch Linux needs a fix from the kiriOS team first."
+msgstr ""
+
+#: uitext.py:390
+msgid ""
+"This computer may have missed some Arch Linux news while it was offline."
+msgstr ""
+
+#: uitext.py:393
+#, python-brace-format
+msgid "These updates are newer than the kiriOS team's last check ({day})."
+msgstr ""
+
+#: uitext.py:396
+msgid "The kiriOS update rules could not be read."
+msgstr ""
+
+#: uitext.py:398
+#, python-brace-format
+msgid "Another reason (for IT support: {code})."
+msgstr ""
+
+#: uitext.py:405
+#, python-brace-format
+msgid "Downloading – {done} of {total}"
+msgstr ""
+
+#: uitext.py:411
+#, python-brace-format
+msgid "Installing {n} of {total} update"
+msgid_plural "Installing {n} of {total} updates"
+msgstr[0] ""
+msgstr[1] ""
+
+#: uitext.py:419
+msgid "Getting ready: updating the security keys…"
+msgstr ""
+
+#: uitext.py:420
+msgid "Getting ready…"
+msgstr ""
+
+#: uitext.py:425
+#, python-brace-format
+msgid "The computer restarts in {n} second."
+msgid_plural "The computer restarts in {n} seconds."
+msgstr[0] ""
+msgstr[1] ""
+
+#: uitext.py:430 uiwindow.py:869
+msgid "Do not switch off the computer."
+msgstr ""
+
+#: uitext.py:434
+#, python-brace-format
+msgid "{n} update"
+msgid_plural "{n} updates"
+msgstr[0] ""
+msgstr[1] ""
+
+#: uitext.py:438
+#, python-brace-format
+msgid "{n} app"
+msgid_plural "{n} apps"
+msgstr[0] ""
+msgstr[1] ""
+
+#: uitext.py:446
+#, python-brace-format
+msgid "{n} update is downloaded and ready to install. Click to see it."
+msgid_plural ""
+"{n} updates are downloaded and ready to install. Click to see them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: uitext.py:450
+#, python-brace-format
+msgid ""
+"{n} update, {size} to download. You are on mobile data or a hotspot, so "
+"nothing downloads until you say so. Click to see it."
+msgid_plural ""
+"{n} updates, {size} to download. You are on mobile data or a hotspot, so "
+"nothing downloads until you say so. Click to see them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: uitext.py:455
+#, python-brace-format
+msgid ""
+"{n} update, {size} to download. kiriOS doesn't know yet if this connection "
+"costs money, so nothing downloads until you say so. Click to see it."
+msgid_plural ""
+"{n} updates, {size} to download. kiriOS doesn't know yet if this connection "
+"costs money, so nothing downloads until you say so. Click to see them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: uitext.py:462
+#, python-brace-format
+msgid "{n} update, {size} to download. Click to see it."
+msgid_plural "{n} updates, {size} to download. Click to see them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: uitext.py:470
+#, python-brace-format
+msgid ""
+"You are on mobile data or a hotspot. Downloading {size} could cost money."
+msgstr ""
+
+#: uitext.py:472
+#, python-brace-format
+msgid ""
+"kiriOS doesn't know if this connection costs money. Downloading {size} could "
+"cost money."
+msgstr ""
+
+#: uitext.py:478
+msgid "You are on mobile data or a hotspot."
+msgstr ""
+
+#: uitext.py:479
+msgid "kiriOS doesn't know if this connection costs money."
+msgstr ""
+
+#: uitext.py:485
+#, python-brace-format
+msgid "Updates have not been checked for {n} week. Checking uses about 10 MB."
+msgid_plural ""
+"Updates have not been checked for {n} weeks. Checking uses about 10 MB."
+msgstr[0] ""
+msgstr[1] ""
+
+#: uitext.py:488
+#, python-brace-format
+msgid "Updates have not been checked for {n} day. Checking uses about 10 MB."
+msgid_plural ""
+"Updates have not been checked for {n} days. Checking uses about 10 MB."
+msgstr[0] ""
+msgstr[1] ""
+
+#: uitray.py:29 uiwindow.py:779
+msgid "Downloading updates"
+msgstr ""
+
+#: uitray.py:39 uiwindow.py:865
+msgid "Putting the computer back…"
+msgstr ""
+
+#: uitray.py:41 uiwindow.py:857
+msgid "Updating apps…"
+msgstr ""
+
+#: uitray.py:43 uiwindow.py:770
+msgid "Checking for updates…"
+msgstr ""
+
+#: uitray.py:56
+msgid "Open Updates"
+msgstr ""
+
+#: uitray.py:60
+msgid "Hide until the next login"
+msgstr ""
+
+#. TRANSLATORS: Qt date formats (dddd = weekday, d = day, MMMM = month,
+#. HH:mm = time). Change the order to suit your language.
+#: uiwindow.py:74
+msgid "dddd d MMMM"
+msgstr ""
+
+#: uiwindow.py:74
+msgid "dddd d MMMM, HH:mm"
+msgstr ""
+
+#: uiwindow.py:744
+msgid "Please wait…"
+msgstr ""
+
+#: uiwindow.py:767
+msgid "Stop"
+msgstr ""
+
+#: uiwindow.py:771
+msgid ""
+"This uses about 10 MB when there is something new, and much less when there "
+"isn't."
+msgstr ""
+
+#: uiwindow.py:775
+msgid "You can close this window. The check carries on."
+msgstr ""
+
+#: uiwindow.py:780
+msgid "Getting ready to download…"
+msgstr ""
+
+#: uiwindow.py:786
+msgid ""
+"You can close this window. The download carries on, and Stop keeps what was "
+"already downloaded."
+msgstr ""
+
+#: uiwindow.py:799
+msgid "Downloading app updates…"
+msgstr ""
+
+#: uiwindow.py:816
+msgid "Installing updates"
+msgstr ""
+
+#: uiwindow.py:817 uiwindow.py:849
+msgid "Making a safety copy…"
+msgstr ""
+
+#: uiwindow.py:823
+msgid ""
+"Keep the charger plugged in and don't close the lid. You can close this "
+"window; the update carries on."
+msgstr ""
+
+#: uiwindow.py:831
+msgid "Waiting for permission to install…"
+msgstr ""
+
+#: uiwindow.py:844
+msgid "Preparing the system core…"
+msgstr ""
+
+#: uiwindow.py:846
+msgid "Checking that everything works…"
+msgstr ""
+
+#: uiwindow.py:851
+msgid "Finishing…"
+msgstr ""
+
+#: uiwindow.py:858
+msgid ""
+"Your apps are being updated. Apps that are open keep running; they use the "
+"new version the next time you start them."
+msgstr ""
+
+#: uiwindow.py:866 uiwindow.py:875
+msgid ""
+"kiriOS is putting the computer back to how it was before the update. It "
+"restarts by itself when this is done."
+msgstr ""
+
+#: uiwindow.py:874
+msgid "Waiting for permission…"
+msgstr ""
+
+#: uiwindow.py:882
+msgid "Restarting…"
+msgstr ""
+
+#: uiwindow.py:883
+msgid "Save your work if you are asked to. The computer restarts in a moment."
+msgstr ""
+
+#: uiwindow.py:884 uiwindow.py:890 uiwindow.py:986 uiwindow.py:1354
+#: uiwindow.py:1396
+msgid "Restart now"
+msgstr ""
+
+#: uiwindow.py:886
+msgid "The computer needs to restart"
+msgstr ""
+
+#: uiwindow.py:887
+msgid ""
+"Your computer was put back to how it was before the update. It needs to "
+"restart to finish. Save your work now."
+msgstr ""
+
+#: uiwindow.py:891
+msgid "Cancel"
+msgstr ""
+
+#: uiwindow.py:914
+#, python-brace-format
+msgid ""
+"The last update did not finish, probably because the power went off. Your "
+"computer is running as it was before the update ({when}). Your documents are "
+"fine."
+msgstr ""
+
+#: uiwindow.py:918
+msgid ""
+"The last update did not finish, probably because the power went off. Your "
+"computer is running as it was before the update. Your documents are fine."
+msgstr ""
+
+#: uiwindow.py:921
+msgid "Repair and restart (recommended)"
+msgstr ""
+
+#: uiwindow.py:922 uiwindow.py:1004 uiwindow.py:1146 uiwindow.py:1290
+msgid "Not now"
+msgstr ""
+
+#: uiwindow.py:923
+msgid ""
+"Until you repair, changes to programs and settings (for example new Wi-Fi "
+"passwords) are not kept. Documents are kept."
+msgstr ""
+
+#: uiwindow.py:931 uiwindow.py:941
+msgid "Put it back (recommended)"
+msgstr ""
+
+#: uiwindow.py:932 uiwindow.py:942 uiwindow.py:951 uiwindow.py:960
+#: uiwindow.py:1055 uiwindow.py:1407 uiwindow.py:1417
+msgid "Details for IT support"
+msgstr ""
+
+#: uiwindow.py:933
+msgid ""
+"If the computer restarts before you choose, it starts the safety copy by "
+"itself."
+msgstr ""
+
+#: uiwindow.py:939
+msgid ""
+"kiriOS can put the computer back to how it was before the update. Your "
+"documents are kept."
+msgstr ""
+
+#: uiwindow.py:946
+msgid "The update is almost finished"
+msgstr ""
+
+#: uiwindow.py:947
+msgid ""
+"All updates were installed, but kiriOS still has to do the last steps. Your "
+"computer and your documents are fine. Plug in the charger, then press Finish "
+"the update."
+msgstr ""
+
+#: uiwindow.py:950 uiwindow.py:958 uiwindow.py:975
+msgid "Finish the update"
+msgstr ""
+
+#: uiwindow.py:956
+msgid ""
+"This computer has no safety copies, so the update has to be finished. Plug "
+"in the charger, then press Finish the update."
+msgstr ""
+
+#: uiwindow.py:967
+msgid "kiriOS was put back"
+msgstr ""
+
+#: uiwindow.py:968
+#, python-brace-format
+msgid ""
+"Your computer is now as it was before the update of {day}. Your documents "
+"were kept."
+msgstr ""
+
+#: uiwindow.py:970 uiwindow.py:979 uiwindow.py:1054 uiwindow.py:1067
+#: uiwindow.py:1358 uiwindow.py:1379 uiwindow.py:1699 uiwindow.py:1747
+msgid "OK"
+msgstr ""
+
+#: uiwindow.py:974
+msgid "The update can be finished now with no download."
+msgstr ""
+
+#: uiwindow.py:976 uiwindow.py:1323 uiwindow.py:1337 uiwindow.py:1347
+#: uiwindow.py:1355 uiwindow.py:1703
+msgid "Later"
+msgstr ""
+
+#: uiwindow.py:978
+msgid "It is running as it was before the last update."
+msgstr ""
+
+#: uiwindow.py:997
+#, python-brace-format
+msgid "This is kiriOS as it was on {day}. Changes you make now are not kept."
+msgstr ""
+
+#: uiwindow.py:1000
+msgid "Changes you make now are not kept."
+msgstr ""
+
+#: uiwindow.py:1001
+msgid ""
+"To keep using that version, restart normally, open Updates and choose Undo "
+"an update."
+msgstr ""
+
+#: uiwindow.py:1003
+msgid "Restart normally"
+msgstr ""
+
+#: uiwindow.py:1011 uiwindow.py:1742
+msgid "Make an update USB stick"
+msgstr ""
+
+#: uiwindow.py:1013
+msgid "Settings"
+msgstr ""
+
+#: uiwindow.py:1022 uiwindow.py:1580
+msgid ""
+"The office update cache gave damaged files today. kiriOS downloaded them "
+"from the internet instead and will not use the cache until tomorrow."
+msgstr ""
+
+#: uiwindow.py:1027
+msgid "Updates have not been checked yet"
+msgstr ""
+
+#: uiwindow.py:1028 uiwindow.py:1287
+msgid "Checking for updates downloads about 10 MB."
+msgstr ""
+
+#: uiwindow.py:1030 uiwindow.py:1043 uiwindow.py:1289
+msgid "Check now"
+msgstr ""
+
+#: uiwindow.py:1036
+msgid "Your computer is up to date"
+msgstr ""
+
+#: uiwindow.py:1037
+#, python-brace-format
+msgid "Last checked: {day}."
+msgstr ""
+
+#: uiwindow.py:1041
+#, python-brace-format
+msgid "Updates used {size} this month."
+msgstr ""
+
+#: uiwindow.py:1053 uiwindow.py:1066
+msgid "Update apps only"
+msgstr ""
+
+#: uiwindow.py:1068 uiwindow.py:1398
+msgid "Read the notice"
+msgstr ""
+
+#: uiwindow.py:1080
+msgid "Updates are ready to install"
+msgstr ""
+
+#: uiwindow.py:1084
+msgid "Change"
+msgstr ""
+
+#: uiwindow.py:1093
+#, python-brace-format
+msgid "System update ({n})"
+msgid_plural "System updates ({n})"
+msgstr[0] ""
+msgstr[1] ""
+
+#: uiwindow.py:1098
+#, python-brace-format
+msgid "App update ({n})"
+msgid_plural "App updates ({n})"
+msgstr[0] ""
+msgstr[1] ""
+
+#. TRANSLATORS: only parts that apps share (runtimes, language packs) change.
+#: uiwindow.py:1102
+msgid "Shared app parts"
+msgstr ""
+
+#: uiwindow.py:1120
+#, python-brace-format
+msgid "This list is from {day}. Check again (about 10 MB)?"
+msgstr ""
+
+#: uiwindow.py:1122 uiwindow.py:1389
+msgid "Check again"
+msgstr ""
+
+#: uiwindow.py:1124
+msgid ""
+"This computer has no safety copies. If the power goes off during the update, "
+"it may not start again."
+msgstr ""
+
+#: uiwindow.py:1144 uiwindow.py:1172
+msgid "Download and install"
+msgstr ""
+
+#: uiwindow.py:1145
+msgid "Download only"
+msgstr ""
+
+#: uiwindow.py:1148 uiwindow.py:1217
+msgid "What will change?"
+msgstr ""
+
+#: uiwindow.py:1160
+#, python-brace-format
+msgid "Total download: {size}. Updates used {used} this month."
+msgstr ""
+
+#: uiwindow.py:1163
+#, python-brace-format
+msgid "Total download: {size}."
+msgstr ""
+
+#: uiwindow.py:1165
+#, python-brace-format
+msgid "Nothing left to download. Updates used {used} this month."
+msgstr ""
+
+#: uiwindow.py:1168
+msgid "Nothing left to download."
+msgstr ""
+
+#: uiwindow.py:1172 uiwindow.py:1322 uiwindow.py:1346
+msgid "Install now"
+msgstr ""
+
+#: uiwindow.py:1183 uiwindow.py:1202
+msgid "Nothing to update"
+msgstr ""
+
+#: uiwindow.py:1189
+msgid "Already downloaded. Needs a restart (new Linux kernel)."
+msgstr ""
+
+#: uiwindow.py:1191
+msgid "Already downloaded. Needs a restart afterwards."
+msgstr ""
+
+#. TRANSLATORS: next to "App updates": the files are already on this computer.
+#: uiwindow.py:1192 uiwindow.py:1205
+msgid "Already downloaded"
+msgstr ""
+
+#: uiwindow.py:1194
+#, python-brace-format
+msgid "{size}. Needs a restart (new Linux kernel)."
+msgstr ""
+
+#: uiwindow.py:1197
+#, python-brace-format
+msgid "{size}. Needs a restart afterwards."
+msgstr ""
+
+#: uiwindow.py:1205
+#, python-brace-format
+msgid "up to {size}"
+msgstr ""
+
+#: uiwindow.py:1222
+#, python-brace-format
+msgid "{name} {version} (new, {size})"
+msgstr ""
+
+#. TRANSLATORS: a new program in the update list; its file is already on
+#. this computer.
+#: uiwindow.py:1226
+#, python-brace-format
+msgid "{name} {version} (new, already downloaded)"
+msgstr ""
+
+#: uiwindow.py:1228
+#, python-brace-format
+msgid "{name} {old} → {version} ({size})"
+msgstr ""
+
+#. TRANSLATORS: a program in the update list; the new version is already on
+#. this computer.
+#: uiwindow.py:1232
+#, python-brace-format
+msgid "{name} {old} → {version} (already downloaded)"
+msgstr ""
+
+#: uiwindow.py:1237
+#, python-brace-format
+msgid "{name} will be removed or replaced"
+msgstr ""
+
+#: uiwindow.py:1239
+#, python-brace-format
+msgid "App {name}: up to {size}"
+msgstr ""
+
+#. TRANSLATORS: runtimes, language packs and graphics drivers that apps share.
+#: uiwindow.py:1245
+#, python-brace-format
+msgid "Shared app parts: up to {size}"
+msgstr ""
+
+#: uiwindow.py:1248
+msgid "Nothing will change."
+msgstr ""
+
+#: uiwindow.py:1251 uiwindow.py:1260 uiwindow.py:1282 uiwindow.py:1439
+#: uiwindow.py:1521 uiwindow.py:1664 uiwindow.py:1686 uiwindow.py:1717
+#: uiwindow.py:1738 uiwindow.py:1757 uiwindow.py:1764 uiwindow.py:1773
+#: uiwindow.py:1839 uiwindow.py:1851 uiwindow.py:1873
+msgid "Back"
+msgstr ""
+
+#: uiwindow.py:1255
+msgid "Why the system update has to wait"
+msgstr ""
+
+#: uiwindow.py:1258
+msgid ""
+"The kiriOS team checks every Arch Linux announcement before updates go out. "
+"Nothing on your computer was changed."
+msgstr ""
+
+#: uiwindow.py:1261
+msgid "Open the Arch Linux news (uses the internet)"
+msgstr ""
+
+#: uiwindow.py:1274
+#, python-brace-format
+msgid "Connection: {name}"
+msgstr ""
+
+#: uiwindow.py:1275
+msgid ""
+"Choose “Prepaid / pay per MB” for mobile data, a phone hotspot, a pocket Wi-"
+"Fi or a prepaid 4G router. kiriOS then never downloads updates on this "
+"connection without asking."
+msgstr ""
+
+#: uiwindow.py:1278
+msgid "Unlimited data"
+msgstr ""
+
+#: uiwindow.py:1280 uiwindow.py:1468
+msgid "Prepaid / pay per MB"
+msgstr ""
+
+#: uiwindow.py:1299
+msgid "Download anyway"
+msgstr ""
+
+#: uiwindow.py:1300
+msgid "Wait for a free connection"
+msgstr ""
+
+#: uiwindow.py:1307
+msgid "What was downloaded is kept."
+msgstr ""
+
+#: uiwindow.py:1308
+msgid "Continue on this connection"
+msgstr ""
+
+#: uiwindow.py:1309
+msgid "Wait"
+msgstr ""
+
+#: uiwindow.py:1313
+msgid "Ready to install"
+msgstr ""
+
+#: uiwindow.py:1314 uiwindow.py:1331
+msgid ""
+"Installing takes about 10–30 minutes. Keep the computer switched on and "
+"don't close the lid."
+msgstr ""
+
+#: uiwindow.py:1316
+msgid ""
+"If the power goes off, the computer starts from the safety copy made just "
+"before the update. If it shows an error after a power cut, press any key: "
+"the safety copy is already chosen in the menu."
+msgstr ""
+
+#: uiwindow.py:1336
+msgid "Install anyway"
+msgstr ""
+
+#: uiwindow.py:1343
+msgid "The updates are downloaded"
+msgstr ""
+
+#: uiwindow.py:1344
+msgid ""
+"Install them when it suits you. Nothing on your computer was changed yet, "
+"and installing needs no internet."
+msgstr ""
+
+#: uiwindow.py:1351
+msgid "All updates are installed"
+msgstr ""
+
+#: uiwindow.py:1353
+msgid "Restart the computer to finish. Save your work first."
+msgstr ""
+
+#: uiwindow.py:1357
+msgid "You can keep working."
+msgstr ""
+
+#: uiwindow.py:1364
+msgid "App updates could not be installed. Your system is up to date."
+msgstr ""
+
+#: uiwindow.py:1377
+msgid "App updates are installed"
+msgstr ""
+
+#: uiwindow.py:1378
+msgid "Apps that are open use the new version the next time you start them."
+msgstr ""
+
+#: uiwindow.py:1393
+msgid "Open Date & Time settings"
+msgstr ""
+
+#: uiwindow.py:1404
+msgid "Try again"
+msgstr ""
+
+#: uiwindow.py:1405
+msgid "Close"
+msgstr ""
+
+#: uiwindow.py:1418
+msgid "Show this to the person who looks after this computer."
+msgstr ""
+
+#: uiwindow.py:1439
+msgid "Copy"
+msgstr ""
+
+#: uiwindow.py:1446
+msgid "Update settings"
+msgstr ""
+
+#: uiwindow.py:1447
+msgid "Changing these needs the administrator password."
+msgstr ""
+
+#: uiwindow.py:1449
+msgid "Check for updates:"
+msgstr ""
+
+#: uiwindow.py:1452
+msgid "Every day"
+msgstr ""
+
+#: uiwindow.py:1452
+msgid "Once a week"
+msgstr ""
+
+#: uiwindow.py:1453
+msgid "Only when I click “Check now”"
+msgstr ""
+
+#: uiwindow.py:1459
+msgid "Never checks by itself on mobile data or hotspots."
+msgstr ""
+
+#: uiwindow.py:1464
+#, python-brace-format
+msgid "This connection ({name}):"
+msgstr ""
+
+#: uiwindow.py:1467
+msgid "Unlimited"
+msgstr ""
+
+#: uiwindow.py:1475
+msgid "This answer is saved with “Save changes” too, but it needs no password."
+msgstr ""
+
+#: uiwindow.py:1478
+msgid "Include app updates"
+msgstr ""
+
+#: uiwindow.py:1481
+msgid "Very slow internet: download one file at a time"
+msgstr ""
+
+#: uiwindow.py:1484
+msgid "People without the administrator password may install updates"
+msgstr ""
+
+#: uiwindow.py:1521
+msgid "Save changes"
+msgstr ""
+
+#: uiwindow.py:1522 uiwindow.py:1541
+msgid "Office update cache"
+msgstr ""
+
+#: uiwindow.py:1542
+msgid ""
+"In an office or school, one computer can keep the updates it downloads, so "
+"the others get them over the local network instead of the internet."
+msgstr ""
+
+#: uiwindow.py:1544
+msgid "This computer gets updates from:"
+msgstr ""
+
+#: uiwindow.py:1548
+msgid "An office update cache, found automatically"
+msgstr ""
+
+#: uiwindow.py:1549
+msgid "The internet only"
+msgstr ""
+
+#: uiwindow.py:1550
+msgid "The office update cache at this address:"
+msgstr ""
+
+#: uiwindow.py:1561
+msgid "Test"
+msgstr ""
+
+#: uiwindow.py:1571
+msgid "This is not a valid address."
+msgstr ""
+
+#: uiwindow.py:1573
+msgid "Testing…"
+msgstr ""
+
+#: uiwindow.py:1576
+msgid "The office update cache answered."
+msgstr ""
+
+#: uiwindow.py:1577
+msgid "Nothing answered at this address."
+msgstr ""
+
+#: uiwindow.py:1584
+msgid "A different office update cache was found. Use it?"
+msgstr ""
+
+#: uiwindow.py:1585
+msgid "Use the new one"
+msgstr ""
+
+#: uiwindow.py:1596 uiwindow.py:1663
+msgid "Save"
+msgstr ""
+
+#: uiwindow.py:1603
+msgid "Share updates with other computers"
+msgstr ""
+
+#: uiwindow.py:1604
+msgid "This computer is the office update cache, on this connection:"
+msgstr ""
+
+#: uiwindow.py:1611
+msgid "This office's internet is unlimited"
+msgstr ""
+
+#: uiwindow.py:1614
+msgid "Looking for this computer's connections…"
+msgstr ""
+
+#: uiwindow.py:1615
+msgid ""
+"Other computers find it by themselves. Only computers on this network can "
+"use it, and it stops while this computer is on mobile data."
+msgstr ""
+
+#: uiwindow.py:1638
+msgid ""
+"The office update cache is switched on, but paused while this computer is on "
+"mobile data or a hotspot."
+msgstr ""
+
+#: uiwindow.py:1641
+msgid "This computer is not connected to a network."
+msgstr ""
+
+#: uiwindow.py:1672
+msgid ""
+"kiriOS tries a few download servers near the Pacific (New Zealand, "
+"Australia, Singapore and the US west coast) and uses the fastest. This uses "
+"about 1 MB."
+msgstr ""
+
+#: uiwindow.py:1675
+#, python-brace-format
+msgid "kiriOS now downloads from: {server}"
+msgstr ""
+
+#: uiwindow.py:1679
+msgid ""
+"You are on mobile data or a hotspot. This only works on an unlimited "
+"connection."
+msgstr ""
+
+#: uiwindow.py:1682
+msgid ""
+"kiriOS doesn't know if this connection costs money. This only works on a "
+"connection you have marked as unlimited (Settings)."
+msgstr ""
+
+#: uiwindow.py:1695
+msgid "The updates were copied from the stick. You can remove the stick now."
+msgstr ""
+
+#: uiwindow.py:1702
+msgid "See the updates"
+msgstr ""
+
+#: uiwindow.py:1710
+msgid ""
+"Plug in a USB stick that has kiriOS updates on it. It is made on another "
+"kiriOS computer with “Make an update USB stick”."
+msgstr ""
+
+#: uiwindow.py:1714
+#, python-brace-format
+msgid "There are no kiriOS updates on: {sticks}."
+msgstr ""
+
+#: uiwindow.py:1716 uiwindow.py:1763
+msgid "Look again"
+msgstr ""
+
+#: uiwindow.py:1719 uiwindow.py:1766
+msgid "Choose the stick:"
+msgstr ""
+
+#: uiwindow.py:1722
+#, python-brace-format
+msgid "{name} (made on {day})"
+msgstr ""
+
+#: uiwindow.py:1729
+msgid ""
+"Nothing is installed yet: the updates are checked and copied to this "
+"computer first. This needs the administrator password."
+msgstr ""
+
+#: uiwindow.py:1738
+msgid "Update from this stick"
+msgstr ""
+
+#: uiwindow.py:1744
+msgid "The USB stick is ready. You can remove it now."
+msgstr ""
+
+#: uiwindow.py:1745
+msgid ""
+"On another kiriOS computer, open Updates and choose “Update from a USB "
+"stick”."
+msgstr ""
+
+#: uiwindow.py:1750
+msgid "Copying updates to the stick… Don't remove the stick."
+msgstr ""
+
+#: uiwindow.py:1761
+msgid ""
+"Plug in a USB stick with enough free space. The updates are added to it; "
+"nothing on it is deleted."
+msgstr ""
+
+#: uiwindow.py:1772
+msgid "Working out how much space is needed…"
+msgstr ""
+
+#: uiwindow.py:1773
+msgid "Make the stick"
+msgstr ""
+
+#: uiwindow.py:1786
+#, python-brace-format
+msgid "This needs {need}. The stick has {free} free."
+msgstr ""
+
+#: uiwindow.py:1818
+#, python-brace-format
+msgid "Free space now: {size}."
+msgstr ""
+
+#: uiwindow.py:1820
+msgid "Done. Space was freed."
+msgstr ""
+
+#: uiwindow.py:1821
+msgid "Older downloaded files"
+msgstr ""
+
+#: uiwindow.py:1822
+#, python-brace-format
+msgid ""
+"Downloaded update files take {size}. The two newest versions of each program "
+"and anything not installed yet are kept."
+msgstr ""
+
+#: uiwindow.py:1825
+msgid "Remove older downloaded files"
+msgstr ""
+
+#: uiwindow.py:1830
+msgid "Older safety copies (these can't be brought back)"
+msgstr ""
+
+#: uiwindow.py:1832
+#, python-brace-format
+msgid "{n} older safety copy can be removed. The two newest are kept."
+msgid_plural "{n} older safety copies can be removed. The two newest are kept."
+msgstr[0] ""
+msgstr[1] ""
+
+#: uiwindow.py:1836
+msgid "Only the two newest safety copies are left; they are kept."
+msgstr ""
+
+#: uiwindow.py:1837
+msgid "Remove older safety copies"
+msgstr ""
+
+#: uiwindow.py:1841
+msgid "Removing files needs the administrator password."
+msgstr ""
+
+#: uiwindow.py:1849
+msgid ""
+"There are no safety copies yet. A safety copy is made before every update."
+msgstr ""
+
+#: uiwindow.py:1853
+msgid ""
+"Choose the update to undo. Your computer goes back to its safety copy from "
+"before that update. Your documents are kept."
+msgstr ""
+
+#: uiwindow.py:1857
+#, python-brace-format
+msgid "Update of {when}"
+msgstr ""
+
+#: uiwindow.py:1863
+msgid ""
+"Going back can bring back old security problems, so it needs the "
+"administrator password. Afterwards the computer restarts (you can save your "
+"work first)."
+msgstr ""
+
+#: uiwindow.py:1873
+msgid "Undo this update"
+msgstr ""

@@ -1,0 +1,18 @@
+#!/bin/sh
+# kiriOS (kiri-update): systemd generator. On the safety copy (kernel command
+# line has kiri.safe=1, added only by /boot/grub/kiri-recovery.cfg) the root is
+# an overlay, where systemd-remount-fs fails ("overlay: No changes allowed in
+# reconfigure", exit 32) and leaves the system "degraded". Mask it for this boot
+# only. Normal boots are untouched. [verified 2026-12-09, UEFI and BIOS;
+# docs/PHASE6-DESIGN.md §2.1]
+#   $1 normal dir, $2 early dir, $3 late dir
+early="${2:-/run/systemd/generator.early}"
+set -f
+read -r cmdline < /proc/cmdline 2>/dev/null || exit 0
+for w in $cmdline; do
+    if [ "$w" = "kiri.safe=1" ]; then
+        mkdir -p "$early" && ln -sf /dev/null "$early/systemd-remount-fs.service"
+        exit 0
+    fi
+done
+exit 0

@@ -1,0 +1,51 @@
+>> Offline repo on the ISO: 17 packages, 855M
+>> Unpacking the live system (a few minutes)
+>> kiri-cleanup on the copy (fresh keyring, online pacman.conf)
+PASS  kiri-cleanup ran offline
+>> GTX 1080 -> 580xx (DKMS build, no network)
+   | (10/10) Performing snapper post snapshots for the following configurations...
+   | Done. Restart the computer to use the new driver.
+   | kiri-hwdetect: unmounted /run/archiso/bootmnt from the target
+   | kiri-hwdetect: graphics driver set up
+PASS  580xx: step exit 0
+PASS  580xx: step log says the driver was set up
+PASS  580xx: step log has no warning or error
+PASS  580xx: nvidia-580xx-dkms + utils installed
+PASS  580xx: nvidia.ko built for the ISO kernel
+PASS  580xx: offline-repo.conf removed from the target
+PASS  580xx: kiri-offline database removed from the target
+PASS  580xx: nothing copied into the target's package cache
+PASS  580xx: pacman database consistent (pacman -Dk)
+>> RTX 2060 -> nvidia-open-lts
+   | (9/9) Performing snapper post snapshots for the following configurations...
+   | Done. Restart the computer to use the new driver.
+   | kiri-hwdetect: unmounted /run/archiso/bootmnt from the target
+   | kiri-hwdetect: graphics driver set up
+PASS  open: step exit 0
+PASS  open: step log says the driver was set up
+PASS  open: step log has no warning or error
+PASS  open: nvidia-open-lts + nvidia-utils installed
+PASS  open: 580xx driver removed
+PASS  open: offline-repo.conf removed from the target
+PASS  open: kiri-offline database removed from the target
+PASS  open: nothing copied into the target's package cache
+PASS  open: pacman database consistent (pacman -Dk)
+>> Intel + GTX 1050 laptop -> 580xx + PRIME
+   | + systemctl enable switcheroo-control.service
+   | Done. Restart the computer to use the new driver.
+   | kiri-hwdetect: unmounted /run/archiso/bootmnt from the target
+   | kiri-hwdetect: graphics driver set up
+PASS  hybrid: step exit 0
+PASS  hybrid: step log says the driver was set up
+PASS  hybrid: step log has no warning or error
+PASS  hybrid: 580xx + nvidia-prime + switcheroo-control installed
+PASS  hybrid: nvidia-open-lts removed
+PASS  hybrid: switcheroo-control.service enabled
+PASS  hybrid: offline-repo.conf removed from the target
+PASS  hybrid: kiri-offline database removed from the target
+PASS  hybrid: nothing copied into the target's package cache
+PASS  hybrid: pacman database consistent (pacman -Dk)
+
+Full log: /home/builder/kirios-work/offline-test.log
+29/29 passed.
+OFFLINE-EXIT rc=0 secs=154

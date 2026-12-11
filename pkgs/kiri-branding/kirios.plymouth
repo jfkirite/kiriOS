@@ -1,0 +1,63 @@
+[Plymouth Theme]
+Name=kiriOS
+Description=kiriOS boot splash: the vaka rocking on gentle waves, on ocean navy.
+ModuleName=two-step
+
+[two-step]
+Font=Adwaita Sans 12
+TitleFont=Adwaita Sans Light 30
+MonospaceFont=Adwaita Mono 12
+ImageDir=/usr/share/plymouth/themes/kirios
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.70
+TitleHorizontalAlignment=.5
+TitleVerticalAlignment=.70
+HorizontalAlignment=.5
+VerticalAlignment=.45
+Transition=none
+TransitionDuration=0.0
+BackgroundStartColor=0x0B3954
+BackgroundEndColor=0x082C42
+ProgressBarBackgroundColor=0x0D5466
+ProgressBarForegroundColor=0x3CC8C4
+MessageBelowAnimation=true
+
+[boot-up]
+UseEndAnimation=false
+UseFirmwareBackground=false
+
+[shutdown]
+UseEndAnimation=false
+UseFirmwareBackground=false
+
+[reboot]
+UseEndAnimation=false
+UseFirmwareBackground=false
+
+[updates]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Installing updates...
+SubTitle=Do not turn off your computer
+
+[system-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Upgrading the system...
+SubTitle=Do not turn off your computer
+
+[firmware-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Upgrading firmware...
+SubTitle=Do not turn off your computer
+
+[system-reset]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Resetting the system...
+SubTitle=Do not turn off your computer

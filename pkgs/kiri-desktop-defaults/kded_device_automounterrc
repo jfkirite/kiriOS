@@ -1,0 +1,11 @@
+# kiriOS (kiri-desktop-defaults, PLAN §6): drives just work.
+# Plasma's device automounter mounts USB sticks, SD cards, phones' storage,
+# external disks and internal second drives at login and when plugged in.
+# Plasma's own defaults are all "false". Users can change this in
+# System Settings -> Disks & Cameras -> Device Auto-Mount; their choice is
+# saved in ~/.config/kded_device_automounterrc and wins over this file.
+[General]
+AutomountEnabled=true
+AutomountOnLogin=true
+AutomountOnPlugin=true
+AutomountUnknownDevices=true

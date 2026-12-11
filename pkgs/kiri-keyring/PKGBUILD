@@ -1,0 +1,26 @@
+# Maintainer: kiriOS project
+#
+# Public key(s) that sign the [kiri] repository, in the same layout as
+# archlinux-keyring and cachyos-keyring, so `pacman-key --populate kiri` works.
+#
+# kiri.gpg, kiri-trusted and kiri-revoked are NOT kept in this folder:
+# scripts/build-packages.sh writes them into its staging copy from the key it
+# signs with, so the keyring always matches the signatures. Their checksums are
+# therefore SKIP; the package itself is signed.
+# Bump pkgver whenever the key set changes (new key, revoked key).
+
+pkgname=kiri-keyring
+pkgver=2026.12.08
+pkgrel=1
+pkgdesc='kiriOS [kiri] repository signing keys'
+arch=('any')
+url='https://kirios.invalid/'   # TODO: project URL once hosting is decided
+license=('GPL-3.0-or-later')
+install="${pkgname}.install"
+source=('kiri.gpg' 'kiri-trusted' 'kiri-revoked')
+sha256sums=('SKIP' 'SKIP' 'SKIP')
+
+package() {
+    install -Dm644 -t "${pkgdir}/usr/share/pacman/keyrings/" \
+        kiri.gpg kiri-trusted kiri-revoked
+}

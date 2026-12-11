@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "kiriOS project"
+            }
+        ],
+        "Category": "",
+        "Description": "kiriOS: Breeze with the kiriOS wallpaper",
+        "Id": "org.kirios.desktop",
+        "License": "GPL-3.0-or-later",
+        "Name": "kiriOS"
+    },
+    "Keywords": "Desktop;Workspace;Appearance;Look and Feel;kiriOS;",
+    "X-Plasma-APIVersion": "2"
+}

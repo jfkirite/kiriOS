@@ -1,0 +1,26 @@
+// kiriOS LIVE ISO only (package kiri-live-overrides, removed by the
+// installer together with the live user).
+//
+// polkit reads every *.rules file from /etc/polkit-1/rules.d and
+// /usr/share/polkit-1/rules.d in file-name order and stops at the first rule
+// that returns a result. "49" runs before kiri-desktop-defaults'
+// 50-kiri-udisks.rules, which on installed systems lets the logged-in user
+// mount internal disks without a password.
+polkit.addRule(function (action, subject) {
+    // 1. Never mount an internal (non-removable) disk from the live session,
+    //    for any user: it may be the disk the installer is about to
+    //    partition. udisks2 uses "filesystem-mount-system" for such disks and
+    //    plain "filesystem-mount" for USB sticks, SD cards and phones, which
+    //    stay allowed. The installer itself runs as root and mounts directly,
+    //    without asking polkit, so it is not affected.
+    if (action.id == "org.freedesktop.udisks2.filesystem-mount-system") {
+        return polkit.Result.NO;
+    }
+    // 2. The live user, sitting at this computer, may do anything without a
+    //    password: start the installer, Discover, printer and network
+    //    settings. The live user has no password to type.
+    if (subject.user == "live" && subject.local && subject.active) {
+        return polkit.Result.YES;
+    }
+    return polkit.Result.NOT_HANDLED;
+});

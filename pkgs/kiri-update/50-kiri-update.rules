@@ -1,0 +1,52 @@
+// kiriOS updater (docs/PHASE6-DESIGN.md §9). Only local, active sessions.
+// Unit names are fixed; the helper itself enforces the metered, battery, disk
+// and "only in these states" rules, so starting a unit grants nothing more.
+polkit.addRule(function (action, subject) {
+    if (!subject.local || !subject.active)
+        return polkit.Result.NOT_HANDLED;
+
+    if (action.id == "org.freedesktop.systemd1.manage-units") {
+        var unit = action.lookup("unit"), verb = action.lookup("verb");
+        // Check and download on an unlimited connection, and stopping them:
+        // anyone (the helper refuses on a metered or unknown connection).
+        // (download@system: the same download without the apps part.)
+        if ((verb == "start" || verb == "stop") &&
+            (unit == "kiri-update-check.service" || unit == "kiri-update-download.service" ||
+             unit == "kiri-update-download@system.service"))
+            return polkit.Result.YES;
+        if (verb == "stop" &&
+            (unit == "kiri-update-check@metered.service" ||
+             unit == "kiri-update-download@metered.service" ||
+             unit == "kiri-update-download@metered-system.service" ||
+             unit == "kiri-update-apps.service" ||
+             unit == "kiri-update-apps@metered.service"))
+            return polkit.Result.YES;
+        // Costs money or changes the system: wheel without a password, others
+        // need the administrator password (owner decision §14 Q2). The Updates
+        // window sends those others through pkexec kiri-update-admin start-*
+        // instead (org.kirios.update.start-*), so their password dialog shows
+        // a plain-English message; this rule covers any other client.
+        if (verb == "start" &&
+            (unit == "kiri-update-check@metered.service" ||
+             unit == "kiri-update-download@metered.service" ||
+             unit == "kiri-update-download@metered-system.service" ||
+             unit == "kiri-update-install.service" ||
+             unit == "kiri-update-apps.service" ||
+             unit == "kiri-update-apps@metered.service"))
+            return subject.isInGroup("wheel") ? polkit.Result.YES : polkit.Result.AUTH_ADMIN_KEEP;
+        // No snapshots (ext4): administrator password for everyone.
+        if (verb == "start" && unit == "kiri-update-install@unprotected.service")
+            return polkit.Result.AUTH_ADMIN_KEEP;
+        // Repair after a power cut: anyone (refused once an update has finished).
+        if (verb == "start" && unit == "kiri-update-restore.service")
+            return polkit.Result.YES;
+        return polkit.Result.NOT_HANDLED;
+    }
+    // "Is this connection unlimited?": any active local user, for the active
+    // connection only (checked by kiri-update-admin).
+    if (action.id == "org.kirios.update.set-connection-cost")
+        return polkit.Result.YES;
+    // Every other org.kirios.update.* action: its .policy default
+    // (auth_admin_keep, or auth_admin for set-protected), wheel included.
+    return polkit.Result.NOT_HANDLED;
+});

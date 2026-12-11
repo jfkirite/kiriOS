@@ -1,0 +1,16 @@
+# kiriOS: "Check now anyway" on a metered/unknown connection. Only the instance
+# "metered" is accepted by the helper; polkit decides who may start it (§9).
+[Unit]
+Description=kiriOS: check for updates (%i connection)
+ConditionPathExists=!/run/archiso
+After=network-online.target NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/kiri-update/kiri-update-helper check --instance=%i
+Environment=LC_ALL=C
+SyslogIdentifier=kiri-update
+KillMode=control-group
+KillSignal=SIGINT
+TimeoutStartSec=1h
+TimeoutStopSec=60

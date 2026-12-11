@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- kiriOS (kiri-cache-server): the office update cache (pacoloco). Opened only in
+     the kiri-office zone, and only for the office's own subnet. -->
+<service>
+  <short>kiriOS update cache</short>
+  <description>Lets other kiriOS computers in this office get updates from this computer, so each update is downloaded from the internet only once.</description>
+  <port protocol="tcp" port="9129"/>
+</service>

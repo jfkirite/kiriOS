@@ -1,0 +1,81 @@
+# kiri-pacific-defaults: regional defaults for the Cook Islands and the Pacific
+# (CLAUDE.md §5, PLAN §9). Everything here is a default the user can change.
+#
+# pacman runs these functions inside the target root (chroot), so absolute
+# paths are correct for pacstrap, Calamares and normal installs. Nothing here
+# prompts, restarts a service, or fails the transaction.
+#
+# Opinionated edits run ONCE in post_install, so later changes by the user or
+# an admin are respected. post_upgrade only repeats the paper-size fix, which
+# never overrides a real value (it only replaces an empty/comment-only file),
+# and the add-only picker locales (never removes or changes a locale).
+
+# A4 paper. libpaper owns /etc/papersize (backup=) and ships it with only a
+# comment line, which leaves "paper"/"paperconf" without a size. Write "a4"
+# only when the first non-blank line is empty or a comment; a real value such
+# as "letter" is never touched.
+_kiri_papersize() { local first; first=$(grep -m1 -vE '^[[:space:]]*$' /etc/papersize 2>/dev/null); case "$first" in ''|\#*) printf 'a4\n' > /etc/papersize ;; esac; }
+
+# Generate en_NZ (default), mi_NZ (Maori) and en_US. glibc owns
+# /etc/locale.gen (backup=); we only uncomment lines, and run locale-gen only
+# when something changed. LANG and the timezone are NOT set here: the
+# installer does that, and existing users keep theirs.
+_kiri_locales() {
+    _kiri_gen_locales 'en_NZ.UTF-8 UTF-8' 'mi_NZ.UTF-8 UTF-8' 'en_US.UTF-8 UTF-8'
+}
+
+# The Welcome window's country picker (docs/PHASE7-DESIGN.md §7.4) offers only
+# locales that exist, so the Pacific ones are generated ahead of time, also on
+# upgrade so installed PCs get them. Add-only. Exact /etc/locale.gen lines
+# (glibc's SUPPORTED names) [verified 2026-12-09]. About 9 s of locale-gen once.
+_kiri_picker_locales() {
+    _kiri_gen_locales 'en_AU.UTF-8 UTF-8' 'en_GB.UTF-8 UTF-8' 'fr_FR.UTF-8 UTF-8'         'sm_WS UTF-8' 'to_TO UTF-8' 'niu_NU UTF-8' 'tpi_PG UTF-8' 'bi_VU UTF-8'
+}
+
+# _kiri_gen_locales LINE...: uncomment (or append) each exact locale.gen line,
+# then run locale-gen once if anything changed.
+_kiri_gen_locales() {
+    local changed=0 l re
+    [ -f /etc/locale.gen ] || return 0
+    for l in "$@"; do
+        # Escape the dots for the regex. The quotes matter: an unquoted \.
+        # loses its backslash to quote removal and "." would match anything.
+        re=${l//./'\.'}
+        grep -qE "^[[:space:]]*${re}[[:space:]]*$" /etc/locale.gen && continue
+        if grep -qE "^#[[:space:]]*${re}[[:space:]]*$" /etc/locale.gen; then
+            sed -i -E "s/^#[[:space:]]*(${re})[[:space:]]*$/\1/" /etc/locale.gen
+        else
+            printf '%s\n' "$l" >> /etc/locale.gen
+        fi
+        changed=1
+    done
+    if [ "$changed" = 1 ] && [ -x /usr/bin/locale-gen ]; then
+        /usr/bin/locale-gen >/dev/null 2>&1 || echo ' >>> kiri-pacific-defaults: locale-gen failed; it runs again on the next glibc update.'
+    fi
+    return 0
+}
+
+post_install() {
+    _kiri_papersize || true
+    _kiri_locales || true
+    _kiri_picker_locales || true
+    # Units come from systemd and pacman-contrib (both in depends).
+    # Presets work offline and inside a chroot; nothing is started here.
+    systemctl preset systemd-timesyncd.service paccache.timer >/dev/null 2>&1 || true
+}
+
+post_upgrade() {
+    _kiri_papersize || true
+    _kiri_picker_locales || true
+}
+
+# Nothing to undo on removal:
+# - the paccache drop-in, preset and mirrorlist file are package files that
+#   pacman deletes (systemd's pacman hook reloads units, so paccache falls back
+#   to its stock "keep 3");
+# - /etc/papersize stays "a4": it is a valid user setting, and restoring the
+#   stock comment-only file would break "paper"/"paperconf" again;
+# - generated locales stay: the system's LANG (set by the installer, usually
+#   en_NZ.UTF-8) depends on them, and removing them would break the desktop;
+# - timesyncd and paccache.timer stay enabled: they are useful on any Arch
+#   system and an admin may have chosen them; disabling them could surprise.

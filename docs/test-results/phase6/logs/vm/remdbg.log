@@ -1,0 +1,512 @@
+[09:15:59] XT-START remdbg
+    | >> aged-uefi-Xrdbg: started AGED-UEFI VM, pid 300599, user-mode network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-Xrdbg/serial.log
+[09:16:14] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts
+>> aged-uefi-Xrdbg: booted after 15s of waiting
+    | K: mirrors=Server = http://10.0.2.2:9131/repo/d1/$repo/os/$arch Server = http://10.0.2.2:8091/rem1 
+    | K: nm-metered=u 2
+    | ==> root: 4
+    | K: mirrors=Server = http://10.0.2.2:9131/repo/d1/$repo/os/$arch Server = http://10.0.2.2:8091/rem2-nofix 
+    | Starting kiriOS: install updates...
+    | journal: None -> snapshotting
+    | journal: snapshotting -> armed
+    | recovery entry written for snapshot 5
+    | journal: armed -> installing
+    | pacman -S --needed --noconfirm -> 0
+    | pacman -Su --noconfirm -> 1
+    | journal: installing -> installed
+    | journal: installed -> failed-checks
+    | install: pacman-failed {"output": "3.0.24-5  vlc-plugin-mpg123-3.0.24-5  vlc-plugin-mtp-3.0.24-5  vlc-plugin-musepack-3.0.24-5  vlc-plugin-nfs-3.0.24-5  vlc-plugin-notify-3.0.24-5  vlc-plugin-ogg-3.0.24-5  vlc-plugin-opus-3.0.24-5  vlc-plugin-png-3.0.24-5  vlc-plugin-pulse-3.0.24-5  vlc-plugin-samplerate-3.0.24-5  vlc-plugin-sdl-3.0.24-5  vlc-plugin-sftp-3.0.24-5  vlc-plugin-shout-3.0.24-5  vlc-plugin-smb-3.0.24-5  vlc-plugin-soxr-3.0.24-5  vlc-plugin-speex-3.0.24-5  vlc-plugin-srt-3.0.24-5  vlc-plugin-svg-3.0.24-5  vlc-plugin-tag-3.0.24-5  vlc-plugin-theora-3.0.24-5  vlc-plugin-twolame-3.0.24-5  vlc-plugin-udev-3.0.24-5  vlc-plugin-upnp-3.0.24-5  vlc-plugin-vorbis-3.0.24-5  vlc-plugin-vpx-3.0.24-5  vlc-plugin-x264-3.0.24-5  vlc-plugin-x265-3.0.24-5  vlc-plugin-xml-3.0.24-5  vlc-plugin-zvbi-3.0.24-5  vlc-plugins-all-3.0.24-5  vlc-plugins-base-3.0.24-5  vlc-plugins-extra-3.0.24-5  vlc-plugins-video-output-3.0.24-5  vlc-plugins-visualization-3.0.24-5  vulkan-intel-1:26.3.1-3  vulkan-mesa-implicit-layers-1:26.3.1-3  vulkan-radeon-1:26.3.1-3  xdg-desktop-portal-kde-6.8.4-1  xz-5.8.5-1  zstd-1.6.0-1  zxing-cpp-3.2.1-1\n\nTotal Installed Size:  5032.86 MiB\nNet Upgrade Size:        62.17 MiB\n\n:: Proceed with installation? [Y/n]\nchecking keyring...\nchecking package integrity...\nloading package files...\nchecking for file conflicts...\nerror: failed to commit transaction (conflicting files)\nkiri-test-b: /usr/share/kiri-test/conflict.txt exists in filesystem (owned by kiri-test-a)\nErrors occurred, no packages were upgraded.", "changed": true}
+    | kiri-update-install.service: Main process exited, code=exited, status=33/n/a
+    | kiri-update-install.service: Failed with result 'exit-code'.
+    | Failed to start kiriOS: install updates.
+    | kiri-update-install.service: Consumed 32.819s CPU time over 29.687s wall clock time, 1G memory peak.
+    | ==== pacman.log tail
+    | [2026-12-09T09:16:17-1000] [ALPM] transaction started
+    | [2026-12-09T09:16:17-1000] [ALPM] installed kiri-test-a (1-1)
+    | [2026-12-09T09:16:17-1000] [ALPM] installed kiri-test-b (1-1)
+    | [2026-12-09T09:16:17-1000] [ALPM] transaction completed
+    | [2026-12-09T09:16:17-1000] [ALPM] running '35-systemd-update.hook'...
+    | [2026-12-09T09:16:17-1000] [ALPM] running 'zz-kiri-update-record.hook'...
+    | [2026-12-09T09:16:17-1000] [ALPM] running 'zz-snap-pac-post.hook'...
+    | [2026-12-09T09:16:17-1000] [ALPM-SCRIPTLET] ==> root: 4
+    | [2026-12-09T09:17:33-1000] [PACMAN] Running 'pacman --noprogressbar --color never -S --needed --noconfirm archlinux-keyring'
+    | [2026-12-09T09:17:33-1000] [ALPM] running '05-snap-pac-pre.hook'...
+    | [2026-12-09T09:17:33-1000] [ALPM-SCRIPTLET] snapper snapshots skipped
+    | [2026-12-09T09:17:33-1000] [ALPM] transaction started
+    | [2026-12-09T09:17:33-1000] [ALPM] upgraded archlinux-keyring (20260909-1 -> 20261204-1)
+    | [2026-12-09T09:17:33-1000] [ALPM-SCRIPTLET] ==> Appending keys from archlinux.gpg...
+    | [2026-12-09T09:17:36-1000] [ALPM-SCRIPTLET] ==> Updating trust database...
+    | [2026-12-09T09:17:36-1000] [ALPM-SCRIPTLET] gpg: next trustdb check due at 2027-02-02
+    | [2026-12-09T09:17:36-1000] [ALPM] transaction completed
+    | [2026-12-09T09:17:36-1000] [ALPM] running '30-systemd-daemon-reload-system.hook'...
+    | [2026-12-09T09:17:36-1000] [ALPM] running '35-systemd-enqueue-marked.hook'...
+    | [2026-12-09T09:17:36-1000] [ALPM] running '35-systemd-update.hook'...
+    | [2026-12-09T09:17:36-1000] [ALPM] running 'zz-kiri-update-record.hook'...
+    | [2026-12-09T09:17:36-1000] [ALPM] running 'zz-snap-pac-post.hook'...
+    | [2026-12-09T09:17:36-1000] [ALPM-SCRIPTLET] snapper snapshots skipped
+    | [2026-12-09T09:17:36-1000] [PACMAN] Running 'pacman --noprogressbar --color never -Su --noconfirm'
+    | [2026-12-09T09:17:36-1000] [PACMAN] starting full system upgrade
+    | ==== journal
+    | {
+    |   "boot_id": "657cc91c-d5d1-48ae-8d88-3301b5a6f4b3",
+    |   "history": [
+    |     [
+    |       "snapshotting",
+    |       "2026-12-09T19:17:32+00:00"
+    |     ],
+    |     [
+    |       "armed",
+    |       "2026-12-09T19:17:32+00:00"
+    |     ],
+    |     [
+    |       "installing",
+    |       "2026-12-09T19:17:33+00:00"
+    |     ],
+    |     [
+    |       "installed",
+    |       "2026-12-09T19:17:58+00:00"
+    |     ],
+    |     [
+    |       "failed-checks",
+    |       "2026-12-09T19:17:58+00:00"
+    |     ]
+    |   ],
+    |   "id": "2026-12-09T191732Z-3d5704",
+    |   "pacman_log_offset": 65757,
+    |   "pacman_rc": 1,
+    |   "phase": "failed-checks",
+    |   "pre": 5,
+    |   "reasons": [
+    |     "pacman-failed"
+    |   ],
+    |   "started": "2026-12-09T19:17:32+00:00",
+    |   "targets": [
+    |     "alsa-card-profiles",
+    |     "amd-ucode",
+    |     "archlinux-keyring",
+    |     "at-spi2-core",
+    |     "attica",
+    |     "audit",
+    |     "aurorae",
+    |     "baloo",
+    |     "bluedevil",
+    |     "bluez-qt",
+    |     "breeze",
+    |     "breeze-cursors",
+    |     "breeze-gtk",
+    |     "breeze-icons",
+    |     "ca-certificates-mozilla",
+    |     "cryptsetup",
+    |     "cups",
+    |     "dav1d",
+    |     "discover",
+    |     "drkonqi",
+    |     "exfatprogs",
+    |     "expat",
+    |     "ffmpeg",
+    |     "firefox",
+    |     "firefox-ublock-origin",
+    |     "flatpak",
+    |     "flatpak-kcm",
+    |     "fluidsynth",
+    |     "fontconfig",
+    |     "frameworkintegration",
+    |     "freerdp",
+    |     "gdb",
+    |     "gdb-common",
+    |     "glib2",
+    |     "glibc",
+    |     "glycin",
+    |     "gnutls",
+    |     "gpgme",
+    |     "graphicsmagick",
+    |     "gst-libav",
+    |     "gst-plugins-bad",
+    |     "gst-plugins-bad-libs",
+    |     "gst-plugins-base",
+    |     "gst-plugins-base-libs",
+    |     "gst-plugins-good",
+    |     "gst-plugins-ugly",
+    |     "gstreamer",
+    |     "gtk-update-icon-cache",
+    |     "guile",
+    |     "harfbuzz",
+    |     "harfbuzz-icu",
+    |     "hdf5",
+    |     "hwloc",
+    |     "imlib2",
+    |     "inotify-tools",
+    |     "kactivitymanagerd",
+    |     "karchive",
+    |     "kauth",
+    |     "kbookmarks",
+    |     "kcmutils",
+    |     "kcodecs",
+    |     "kcolorscheme",
+    |     "kcompletion",
+    |     "kconfig",
+    |     "kconfigwidgets",
+    |     "kcontacts",
+    |     "kcoreaddons",
+    |     "kcrash",
+    |     "kdbusaddons",
+    |     "kde-cli-tools",
+    |     "kde-gtk-config",
+    |     "kdeclarative",
+    |     "kdecoration",
+    |     "kded",
+    |     "kdeplasma-addons",
+    |     "kdesu",
+    |     "kdnssd",
+    |     "kfilemetadata",
+    |     "kglobalaccel",
+    |     "kglobalacceld",
+    |     "kguiaddons",
+    |     "kholidays",
+    |     "ki18n",
+    |     "kiconthemes",
+    |     "kidletime",
+    |     "kimageformats",
+    |     "kinfocenter",
+    |     "kio",
+    |     "kiri-cache-server",
+    |     "kiri-meta",
+    |     "kiri-test-b",
+    |     "kirigami",
+    |     "kirigami-addons",
+    |     "kitemmodels",
+    |     "kitemviews",
+    |     "kjobwidgets",
+    |     "kmenuedit",
+    |     "kmod",
+    |     "knewstuff",
+    |     "knighttime",
+    |     "knotifications",
+    |     "knotifyconfig",
+    |     "kpackage",
+    |     "kparts",
+    |     "kpeople",
+    |     "kpipewire",
+    |     "kpty",
+    |     "kquickcharts",
+    |     "krdp",
+    |     "krunner",
+    |     "kscreen",
+    |     "kscreenlocker",
+    |     "kservice",
+    |     "ksshaskpass",
+    |     "kstatusnotifieritem",
+    |     "ksvg",
+    |     "ksystemstats",
+    |     "ktexteditor",
+    |     "ktextwidgets",
+    |     "kunitconversion",
+    |     "kup",
+    |     "kuserfeedback",
+    |     "kwallet",
+    |     "kwallet-pam",
+    |     "kwayland",
+    |     "kwidgetsaddons",
+    |     "kwin",
+    |     "kwindowsystem",
+    |     "kwrited",
+    |     "kxmlgui",
+    |     "layer-shell-qt",
+    |     "libaec",
+    |     "libavtp",
+    |     "libcap-ng",
+    |     "libcups",
+    |     "libcupsfilters",
+    |     "libe-book",
+    |     "libetonyek",
+    |     "libffi",
+    |     "libfontenc",
+    |     "libgme",
+    |     "libinput",
+    |     "libjxl",
+    |     "libkscreen",
+    |     "libksysguard",
+    |     "liblouis",
+    |     "libmicrohttpd",
+    |     "libmodplug",
+    |     "libmspub",
+    |     "libntfs-3g",
+    |     "libpagemaker",
+    |     "libpcap",
+    |     "libpipewire",
+    |     "libplacebo",
+    |     "libplasma",
+    |     "libreoffice-fresh",
+    |     "libreoffice-fresh-en-gb",
+    |     "librevenge",
+    |     "libseccomp",
+    |     "libsrtp",
+    |     "libstemmer",
+    |     "libunistring",
+    |     "libvips",
+    |     "libvisio",
+    |     "libvlc",
+    |     "libwacom",
+    |     "libwps",
+    |     "libxfont2",
+    |     "libxslt",
+    |     "linux-firmware",
+    |     "linux-firmware-amd",
+    |     "linux-firmware-amdgpu",
+    |     "linux-firmware-atheros",
+    |     "linux-firmware-broadcom",
+    |     "linux-firmware-cirrus",
+    |     "linux-firmware-intel",
+    |     "linux-firmware-liquidio",
+    |     "linux-firmware-marvell",
+    |     "linux-firmware-mediatek",
+    |     "linux-firmware-mellanox",
+    |     "linux-firmware-nfp",
+    |     "linux-firmware-nvidia",
+    |     "linux-firmware-other",
+    |     "linux-firmware-qcom",
+    |     "linux-firmware-qlogic",
+    |     "linux-firmware-radeon",
+    |     "linux-firmware-realtek",
+    |     "linux-firmware-ti",
+    |     "linux-firmware-whence",
+    |     "linux-lts",
+    |     "linux-lts-headers",
+    |     "mbedtls3",
+    |     "mesa",
+    |     "milou",
+    |     "modemmanager-qt",
+    |     "mpg123",
+    |     "networkmanager-qt",
+    |     "noto-fonts",
+    |     "noto-fonts-extra",
+    |     "nspr",
+    |     "nss",
+    |     "ntfs-3g",
+    |     "ntfsprogs",
+    |     "ocean-sound-theme",
+    |     "openexr",
+    |     "openssl",
+    |     "openssl-3",
+    |     "orca",
+    |     "oxygen",
+    |     "oxygen-cursors",
+    |     "oxygen-icons",
+    |     "oxygen-sounds",
+    |     "pacoloco",
+    |     "pango",
+    |     "pcsclite",
+    |     "pdfio",
+    |     "pipewire",
+    |     "pipewire-audio",
+    |     "pipewire-pulse",
+    |     "pipewire-session-manager",
+    |     "plasma-activities",
+    |     "plasma-activities-stats",
+    |     "plasma-browser-integration",
+    |     "plasma-desktop",
+    |     "plasma-disks",
+    |     "plasma-firewall",
+    |     "plasma-integration",
+    |     "plasma-keyboard",
+    |     "plasma-login-manager",
+    |     "plasma-nm",
+    |     "plasma-pa",
+    |     "plasma-systemmonitor",
+    |     "plasma-thunderbolt",
+    |     "plasma-vault",
+    |     "plasma-welcome",
+    |     "plasma-workspace",
+    |     "plasma5support",
+    |     "polkit-kde-agent",
+    |     "poppler",
+    |     "poppler-glib",
+    |     "poppler-qt6",
+    |     "powerdevil",
+    |     "print-manager",
+    |     "prison",
+    |     "protobuf",
+    |     "protobuf-c",
+    |     "pulse-native-provider",
+    |     "purpose",
+    |     "pyalpm",
+    |     "python-capng",
+    |     "python-certifi",
+    |     "python-dateutil",
+    |     "python-fonttools",
+    |     "python-lxml",
+    |     "python-packaging",
+    |     "python-pikepdf",
+    |     "python-pyqt6",
+    |     "python-rpds-py",
+    |     "python-sentry_sdk",
+    |     "python-setproctitle",
+    |     "qemu-guest-agent",
+    |     "qpdf",
+    |     "qqc2-breeze-style",
+    |     "qqc2-desktop-style",
+    |     "qt6-5compat",
+    |     "qt6-base",
+    |     "qt6-connectivity",
+    |     "qt6-declarative",
+    |     "qt6-graphs",
+    |     "qt6-imageformats",
+    |     "qt6-location",
+    |     "qt6-multimedia",
+    |     "qt6-multimedia-ffmpeg",
+    |     "qt6-positioning",
+    |     "qt6-quick3d",
+    |     "qt6-quicktimeline",
+    |     "qt6-shadertools",
+    |     "qt6-speech",
+    |     "qt6-svg",
+    |     "qt6-tools",
+    |     "qt6-translations",
+    |     "qt6-virtualkeyboard",
+    |     "qt6-webchannel",
+    |     "qt6-webengine",
+    |     "qt6-websockets",
+    |     "qt6-webview",
+    |     "ripgrep",
+    |     "sdl12-compat",
+    |     "sdl3",
+    |     "shadow",
+    |     "sndio",
+    |     "solid",
+    |     "sonnet",
+    |     "spandsp",
+    |     "spectacle",
+    |     "svt-av1",
+    |     "syndication",
+    |     "syntax-highlighting",
+    |     "systemsettings",
+    |     "tesseract",
+    |     "threadweaver",
+    |     "thunderbird",
+    |     "tpm2-tss",
+    |     "union",
+    |     "vlc",
+    |     "vlc-cli",
+    |     "vlc-gui-qt",
+    |     "vlc-plugin-a52dec",
+    |     "vlc-plugin-aalib",
+    |     "vlc-plugin-alsa",
+    |     "vlc-plugin-aom",
+    |     "vlc-plugin-archive",
+    |     "vlc-plugin-aribb24",
+    |     "vlc-plugin-aribb25",
+    |     "vlc-plugin-ass",
+    |     "vlc-plugin-avahi",
+    |     "vlc-plugin-bluray",
+    |     "vlc-plugin-caca",
+    |     "vlc-plugin-cddb",
+    |     "vlc-plugin-chromecast",
+    |     "vlc-plugin-dav1d",
+    |     "vlc-plugin-dbus",
+    |     "vlc-plugin-dbus-screensaver",
+    |     "vlc-plugin-dca",
+    |     "vlc-plugin-dvb",
+    |     "vlc-plugin-dvd",
+    |     "vlc-plugin-faad2",
+    |     "vlc-plugin-ffmpeg",
+    |     "vlc-plugin-firewire",
+    |     "vlc-plugin-flac",
+    |     "vlc-plugin-fluidsynth",
+    |     "vlc-plugin-freetype",
+    |     "vlc-plugin-gme",
+    |     "vlc-plugin-gnutls",
+    |     "vlc-plugin-gstreamer",
+    |     "vlc-plugin-inflate",
+    |     "vlc-plugin-jack",
+    |     "vlc-plugin-journal",
+    |     "vlc-plugin-jpeg",
+    |     "vlc-plugin-kate",
+    |     "vlc-plugin-libsecret",
+    |     "vlc-plugin-lirc",
+    |     "vlc-plugin-live555",
+    |     "vlc-plugin-lua",
+    |     "vlc-plugin-mad",
+    |     "vlc-plugin-matroska",
+    |     "vlc-plugin-mdns",
+    |     "vlc-plugin-modplug",
+    |     "vlc-plugin-mpeg2",
+    |     "vlc-plugin-mpg123",
+    |     "vlc-plugin-mtp",
+    |     "vlc-plugin-musepack",
+    |     "vlc-plugin-nfs",
+    |     "vlc-plugin-notify",
+    |     "vlc-plugin-ogg",
+    |     "vlc-plugin-opus",
+    |     "vlc-plugin-png",
+    |     "vlc-plugin-pulse",
+    |     "vlc-plugin-samplerate",
+    |     "vlc-plugin-sdl",
+    |     "vlc-plugin-sftp",
+    |     "vlc-plugin-shout",
+    |     "vlc-plugin-smb",
+    |     "vlc-plugin-soxr",
+    |     "vlc-plugin-speex",
+    |     "vlc-plugin-srt",
+    |     "vlc-plugin-svg",
+    |     "vlc-plugin-tag",
+    |     "vlc-plugin-theora",
+    |     "vlc-plugin-twolame",
+    |     "vlc-plugin-udev",
+    |     "vlc-plugin-upnp",
+    |     "vlc-plugin-vorbis",
+    |     "vlc-plugin-vpx",
+    |     "vlc-plugin-x264",
+    |     "vlc-plugin-x265",
+    |     "vlc-plugin-xml",
+    |     "vlc-plugin-zvbi",
+    |     "vlc-plugins-all",
+    |     "vlc-plugins-base",
+    |     "vlc-plugins-extra",
+    |     "vlc-plugins-video-output",
+    |     "vlc-plugins-visualization",
+    |     "vulkan-intel",
+    |     "vulkan-mesa-implicit-layers",
+    |     "vulkan-radeon",
+    |     "xdg-desktop-portal-kde",
+    |     "xz",
+    |     "zstd",
+    |     "zxing-cpp"
+    |   ],
+    |   "unprotected": false,
+    |   "updated": "2026-12-09T19:17:58+00:00"
+    | }
+    | ==== result
+    | 24-5  vlc-plugin-sftp-3.0.24-5  vlc-plugin-shout-3.0.24-5  vlc-plugin-smb-3.0.24-5  vlc-plugin-soxr-3.0.24-5  vlc-plugin-speex-3.0.24-5  vlc-plugin-srt-3.0.24-5  vlc-plugin-svg-3.0.24-5  vlc-plugin-tag-3.0.24-5  vlc-plugin-theora-3.0.24-5  vlc-plugin-twolame-3.0.24-5  vlc-plugin-udev-3.0.24-5  vlc-plugin-upnp-3.0.24-5  vlc-plugin-vorbis-3.0.24-5  vlc-plugin-vpx-3.0.24-5  vlc-plugin-x264-3.0.24-5  vlc-plugin-x265-3.0.24-5  vlc-plugin-xml-3.0.24-5  vlc-plugin-zvbi-3.0.24-5  vlc-plugins-all-3.0.24-5  vlc-plugins-base-3.0.24-5  vlc-plugins-extra-3.0.24-5  vlc-plugins-video-output-3.0.24-5  vlc-plugins-visualization-3.0.24-5  vulkan-intel-1:26.3.1-3  vulkan-mesa-implicit-layers-1:26.3.1-3  vulkan-radeon-1:26.3.1-3  xdg-desktop-portal-kde-6.8.4-1  xz-5.8.5-1  zstd-1.6.0-1  zxing-cpp-3.2.1-1
+    | 
+    | Total Installed Size:  5032.86 MiB
+    | Net Upgrade Size:        62.17 MiB
+    | 
+    | :: Proceed with installation? [Y/n]
+    | checking keyring...
+    | checking package integrity...
+    | loading package files...
+    | checking for file conflicts...
+    | error: failed to commit transaction (conflicting files)
+    | kiri-test-b: /usr/share/kiri-test/conflict.txt exists in filesystem (owned by kiri-test-a)
+    | Errors occurred, no packages were upgraded.
+    | ==== compare
+    | pre 5 offset 65757
+    | started True
+    |  [ALPM-SCRIPTLET] ==> Updating trust database...
+    | [2026-12-09T09:17:36-1000] [ALPM-SCRIPTLET] gpg: next trustdb check due at 2027-02-02
+    | [2026-12-09T09:17:36-1000] [ALPM] transaction completed
+    | [2026-12-09T09:17:36-1000] [ALPM] running '30-systemd-daemon-reload-system.hook'...
+    | [2026-12-09T09:17:36-1000] [ALPM] running '35-systemd-enqueue-marked.hook'...
+    | [2026-12-09T09:17:36-1000] [ALPM] running '35-systemd-update.hook'...
+    | [2026-12-09T09:17:36-1000] [ALPM] running 'zz-kiri-update-record.hook'...
+    | [2026-12-09T09:17:36-1000] [ALPM] running 'zz-snap-pac-post.hook'...
+    | [2026-12-09T09:17:36-1000] [ALPM-SCRIPTLET] snapper snapshots skipped
+    | [2026-12-09T09:17:36-1000] [PACMAN] Running 'pacman --noprogressbar --color never -Su --noconfirm'
+    | [2026-12-09T09:17:36-1000] [PACMAN] starting full system upgrade
+    | 
+    | equal False n 1154 1154
+    | diff {'archlinux-keyring': ('20261204-1', '20260909-1')}
+    | Job for kiri-update-install.service failed because the control process exited with error code.
+    | See "systemctl status kiri-update-install.service" and "journalctl -xeu kiri-update-install.service" for details.
+    | [exit 0]

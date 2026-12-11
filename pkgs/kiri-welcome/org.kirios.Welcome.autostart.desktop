@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to kiriOS
+Comment=Printers, apps, video calls, shared folders, Windows drives and more
+Exec=/usr/bin/kiri-welcome --autostart
+Icon=org.kirios.Welcome
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-condition=kiri-welcomerc:General:ShowOnStartup:true

@@ -1,0 +1,13 @@
+# kiriOS (kiri-update): when IT staff run pacman by hand, the next check
+# recomputes the update plan (docs/PHASE6-DESIGN.md §2.1).
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Type = Package
+Target = *
+
+[Action]
+Description = Noting the change for the kiriOS updater...
+When = PostTransaction
+Exec = /usr/lib/kiri-update/kiri-update-mark-stale

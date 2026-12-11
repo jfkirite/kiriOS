@@ -1,0 +1,24 @@
+# kiriOS office update cache (kiri-cache-server, docs/PHASE6-DESIGN.md §2.3, §6).
+# pacoloco reads THIS file (pacoloco.service.d/50-kiri.conf runs it with
+# -config /etc/kiri/pacoloco.yaml); Arch's /etc/pacoloco.yaml is not used or edited.
+# The cache is OFF until an admin switches it on in Updates -> Settings
+# ("This computer is the office update cache").
+#
+# The key is cache_dir (pacoloco ignores unknown keys such as cache_prefix
+# without a warning). Files land in <cache_dir>/pkgs/<repo>/. Another path must
+# be writable by the "pacoloco" user.
+cache_dir: /var/cache/pacoloco
+port: 9129
+download_timeout: 3600
+# Seconds: 60 days. Old package versions are removed from the cache after that.
+purge_files_after: 5184000
+# No "prefetch:" section on purpose: without it pacoloco never downloads by
+# itself (no night-time downloads, owner decision §14 Q4).
+repos:
+  # Client PCs use CacheServer = http://<this PC>:9129/repo/archlinux/$repo/os/$arch
+  archlinux:
+    # Written at every start from /etc/pacman.d/mirrorlist (the Pacific list,
+    # or what "Find a faster download server" chose).
+    mirrorlist: /run/kiri-cache-server/arch-mirrorlist
+  # ($repo = core, extra or multilib.) Installed systems have no [kiri] repo
+  # (owner decision 2026-12-10), so there is no kiri: section.

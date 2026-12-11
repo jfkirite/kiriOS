@@ -1,0 +1,14 @@
+KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts
+[    5.257663] test-standardpc kiri-update[440]: {"code": "ok", "result": {"mode": "normal", "phase": "restored", "snapshot": null, "updated": "2026-12-09T15:59:54+00:00"}, "verb": "boot"}
+[   11.315503] test-standardpc kiri-update[759]: journal: restored -> snapshotting
+[   11.401236] test-standardpc kiri-update[759]: journal: snapshotting -> armed
+[   11.873097] test-standardpc kiri-update[759]: recovery entry written for snapshot 4
+[   11.913917] test-standardpc kiri-update[759]: journal: armed -> installing
+[   14.654009] test-standardpc kiri-update[759]: pacman -S --needed --noconfirm -> 0
+[  197.469868] test-standardpc kiri-update[759]: pacman -Su --noconfirm -> 0
+[  197.506895] test-standardpc kiri-update[759]: journal: installing -> installed
+[  198.777765] test-standardpc kiri-update[759]: recovery entry removed
+[  198.809978] test-standardpc kiri-update[759]: journal: installed -> checks-passed
+[  199.017937] test-standardpc kiri-update[759]: journal: checks-passed -> done
+[  199.199328] test-standardpc kiri-update[18320]: The kiriOS updater window arrives later in Phase 6
+[  199.212914] test-standardpc kiri-update[759]: {"code": "ok", "result": {"apps": null, "phase": "done", "restart_needed": true}, "verb": "finish"}

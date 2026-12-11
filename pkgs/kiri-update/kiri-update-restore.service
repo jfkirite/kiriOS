@@ -1,0 +1,16 @@
+# kiriOS: "Repair and restart" / "Put it back". No arguments: restores the
+# snapshot recorded in the journal (or named by kiri.safe=1 on the safety copy),
+# only in the states listed in §8.3; otherwise it exits non-zero and changes nothing.
+[Unit]
+Description=kiriOS: put the computer back to how it was before the update
+ConditionPathExists=!/run/archiso
+# A Unit-section option: in the Service section systemd ignores it ("Unknown key") [K4, 2026-12-09].
+RefuseManualStop=yes
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/kiri-update/kiri-update-helper restore
+Environment=LC_ALL=C
+SyslogIdentifier=kiri-update
+TimeoutStartSec=infinity
+TimeoutStopSec=infinity

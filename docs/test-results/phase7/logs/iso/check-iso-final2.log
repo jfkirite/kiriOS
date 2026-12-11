@@ -1,0 +1,47 @@
+-rwxrwxrwx 1 builder builder 4282449920 2026-12-09 19:21:10.408229000 -1000 out/kiri/kirios-2026.12.09-x86_64.iso
+-rwxrwxrwx 1 builder builder         95 2026-12-09 19:22:53.658391500 -1000 out/kiri/kirios-2026.12.09-x86_64.iso.sha256
+1ec5a07ef854be94a30a021932b148b3c41e90407fd9d16dd13dd4355d1ce51d  kirios-2026.12.09-x86_64.iso
+1ec5a07ef854be94a30a021932b148b3c41e90407fd9d16dd13dd4355d1ce51d  out/kiri/kirios-2026.12.09-x86_64.iso
+total 3186829
+dr-xr-xr-x 1 root root       2048 Dec  9 19:20 .
+dr-xr-xr-x 1 root root       2048 Dec  9 19:20 ..
+-r--r--r-- 1 root root 3263307776 Dec  9 19:20 airootfs.sfs
+-r--r--r-- 1 root root        143 Dec  9 19:20 airootfs.sha512
+calamares-3.4.3-2
+hwdata-0.412-1
+kiri-branding-2026.12.08-4
+kiri-cache-server-2026.12.09-2
+kiri-calamares-config-2026.12.08-7
+kiri-desktop-defaults-2026.12.08-4
+kiri-hwdetect-2026.12.08-4
+kiri-keyring-2026.12.08-1
+kiri-live-overrides-2026.12.08-1
+kiri-meta-2026.12.08-8
+kiri-mirrorlist-2026.12.08-1
+kiri-office-2026.12.08-2
+kiri-pacific-defaults-2026.12.08-2
+kiri-printing-2026.12.08-1
+kiri-update-2026.12.09-18
+kiri-update-policy-2026.12.09-2
+kiri-welcome-2026.12.09-5
+live packages: 1148
+Filesystem size 3263305273 bytes (3186821.56 Kbytes / 3112.13 Mbytes)
+Compression xz
+Block size 1048576
+/home/live/.config/kiri-welcomerc
+/etc/xdg/autostart/org.kirios.Welcome.desktop
+# Live session: the "Welcome to kiriOS" window does not open by itself (it is
+# still in the menu, with a "You are trying kiriOS" banner). Installed systems
+# open it once at the first sign-in. docs/PHASE7-DESIGN.md §11.
+[General]
+ShowOnStartup=false
+38
+855M	/tmp/tmp.fMrvkwhiqo/kirios/repo
+    python-lxml-docs: offline docs
+==> WARNING: pv not found; falling back to cp for copy to RAM
+==> WARNING: Possibly missing firmware for module: 'aic94xx'
+==> WARNING: Possibly missing firmware for module: 'wd719x'
+==> WARNING: Possibly missing firmware for module: 'xhci_pci_renesas'
+[mkarchiso] INFO: Creating checksum file for self-test...
+>> Offline driver repo: 17 packages, 855M, self-test passed
+>> Rebuilding the ISO image with the offline driver repo

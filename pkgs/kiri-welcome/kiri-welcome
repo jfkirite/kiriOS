@@ -1,0 +1,11 @@
+#!/usr/bin/python3 -I
+# kiriOS: the "Welcome to kiriOS" window (docs/PHASE7-DESIGN.md).
+# kiri-welcome [--autostart] [--page=home|printers|apps|calls|shares|windows-drive|
+#               graphics|country|updates|admin|help]
+import sys
+
+sys.path.insert(0, "/usr/lib/kiri-update")
+sys.path.insert(0, "/usr/lib/kiri-welcome")
+from kiri_welcome.uimain import main  # noqa: E402
+
+sys.exit(main())

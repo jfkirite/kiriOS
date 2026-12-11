@@ -1,0 +1,35 @@
+[08:50:02] XT-START probe
+    | >> aged-uefi-Xprobe: started AGED-UEFI VM, pid 274281, user-mode network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-Xprobe/serial.log
+[08:50:18] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts
+>> aged-uefi-Xprobe: booted after 16s of waiting
+[08:50:18] guest: g-probe.sh 
+    | session 1: Name=plasmalogin VTNr=0 Seat= Remote=no Class=manager-early Active=yes 
+    | session 2: Name=student VTNr=5 Seat=seat0 Remote=no Class=user Active=no 
+    | session 3: Name=student VTNr=0 Seat= Remote=no Class=manager Active=yes 
+    | session 4: Name=testu VTNr=6 Seat=seat0 Remote=no Class=user Active=yes 
+    | session 5: Name=testu VTNr=0 Seat= Remote=no Class=manager Active=yes 
+    | session c1: Name=plasmalogin VTNr=1 Seat=seat0 Remote=no Class=greeter Active=no 
+    | kiri-update-check.service start: student=yes testu=yes
+    | kiri-update-install.service start: student=auth testu=yes
+    | kiri-update-check@metered.service start: student=auth testu=yes
+    | kiri-update-install@unprotected.service start: student=auth testu=auth
+    | kiri-update-restore.service start: student=yes testu=yes
+    | undo: student=auth testu=auth
+    | set: student=auth testu=auth
+    | set-protected: student=auth testu=auth
+    | set-connection-cost: student=yes testu=yes
+    | usb-import: student=auth testu=auth
+    | Seat=seat0
+    | Class=user
+    | Active=yes
+    | Call failed: Access denied as the requested operation requires interactive authentication. However, interactive authentication has not been enabled by the calling program.
+    | rc=1
+    | session 1: Name=plasmalogin VTNr=0 Seat= Remote=no Class=manager-early Active=yes 
+    | session 2: Name=student VTNr=5 Seat=seat0 Remote=no Class=user Active=no 
+    | session 3: Name=student VTNr=0 Seat= Remote=no Class=manager Active=yes 
+    | session 4: Name=testu VTNr=6 Seat=seat0 Remote=no Class=user Active=no 
+    | session 5: Name=testu VTNr=0 Seat= Remote=no Class=manager Active=yes 
+    | session c1: Name=plasmalogin VTNr=1 Seat=seat0 Remote=no Class=greeter Active=no 
+    | [exit 0]
+[08:50:46] XT-DONE probe

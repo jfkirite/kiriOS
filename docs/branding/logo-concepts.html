@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>kiriOS logo concepts</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;padding:24px;background:#fff;color:#1a1a1a}
+h1{font-size:22px;font-weight:500;margin:0 0 4px}.lead{color:#555;margin:0 0 16px;font-size:14px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.c{border:1px solid #e5e5e5;border-radius:12px;padding:16px 20px}
+.c h3{margin:0 0 2px;font-size:16px;font-weight:500}.c p{margin:0 0 10px;font-size:13px;color:#555;line-height:1.5}
+.r{display:flex;gap:8px;margin-bottom:10px}.lt{flex:1;background:#F6EFE3;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:10px;height:96px;--fg:#0B3954;--ac:#12A4A6;--hi:#F2784B;--sun:#E9A93A}
+.dk{width:96px;background:#0B3954;border-radius:8px;display:flex;align-items:center;justify-content:center;--fg:#F6EFE3;--ac:#3CC8C4;--hi:#F2784B;--sun:#F7C548}
+.wm{font-size:30px;font-weight:500;color:#0B3954;letter-spacing:-0.5px}.wm span{color:#12A4A6;font-weight:400}
+.sm{display:flex;align-items:center;gap:10px;font-size:12px;color:#555}.sm .ic{background:#F6EFE3;border-radius:6px;display:flex;--fg:#0B3954;--ac:#12A4A6;--hi:#F2784B;--sun:#E9A93A}
+</style></head><body>
+<h1>kiriOS logo concepts</h1><p class="lead">Draft concepts for choosing a direction. Reply with the number you like (or mix ideas). The chosen one gets refined and turned into proper vector files.</p>
+<div class="g" id="g"></div>
+<script>
+const I={
+tiare:`<g transform="translate(50 50)">${[0,60,120,180,240,300].map(a=>`<path transform="rotate(${a})" d="M0 0 C-6 -14 -2 -34 10 -38 C18 -26 14 -10 0 0Z" style="fill:var(--ac)"/>`).join('')}<circle r="7" style="fill:var(--sun)"/></g>`,
+vaka:`<path d="M34 76 C22 54 22 30 36 12 C40 34 54 50 78 56 C62 64 48 70 34 76Z" style="fill:var(--hi)"/><path d="M36 12 L36 80" style="stroke:var(--fg);stroke-width:4;stroke-linecap:round;fill:none"/><path d="M16 82 Q50 94 86 82" style="stroke:var(--fg);stroke-width:6;stroke-linecap:round;fill:none"/><path d="M10 92 Q24 86 38 92 T66 92 T92 92" style="stroke:var(--ac);stroke-width:4;stroke-linecap:round;fill:none"/>`,
+lagoon:`<circle cx="50" cy="50" r="42" style="fill:var(--ac)"/><circle cx="62" cy="36" r="11" style="fill:var(--sun)"/><path d="M8 58 Q22 48 36 58 T64 58 T92 58 L92 70 Q78 92 50 92 Q22 92 8 70Z" style="fill:var(--fg)"/><path d="M14 72 Q28 64 42 72 T70 72 T88 70" style="stroke:var(--ac);stroke-width:4;fill:none;stroke-linecap:round"/>`,
+stars:`${Array.from({length:15},(_,i)=>{const a=i*24*Math.PI/180;return `<circle cx="${(50+40*Math.sin(a)).toFixed(1)}" cy="${(50-40*Math.cos(a)).toFixed(1)}" r="4.2" style="fill:var(--sun)"/>`}).join('')}<path d="M40 26 L40 74 M40 54 L60 34 M46 50 L62 74" style="stroke:var(--fg);stroke-width:8;stroke-linecap:round;stroke-linejoin:round;fill:none"/>`,
+wave:`<path d="M30 16 L30 84" style="stroke:var(--fg);stroke-width:10;stroke-linecap:round"/><path d="M30 58 C46 58 50 40 66 34 C76 30 84 36 84 44 C84 52 74 54 70 48" style="stroke:var(--ac);stroke-width:10;stroke-linecap:round;fill:none"/><path d="M44 62 L70 84" style="stroke:var(--hi);stroke-width:10;stroke-linecap:round"/>`,
+tivaevae:`<rect x="8" y="8" width="84" height="84" rx="18" style="fill:var(--ac)"/><g transform="translate(50 50)">${[0,90,180,270].map(a=>`<path transform="rotate(${a})" d="M0 -4 C-12 -14 -10 -32 0 -36 C10 -32 12 -14 0 -4Z" style="fill:var(--sun)"/><path transform="rotate(${a+45})" d="M0 -10 L4 -28 L0 -34 L-4 -28Z" style="fill:var(--fg)"/>`).join('')}<circle r="5" style="fill:var(--hi)"/></g>`};
+const C=[
+['tiare','Tiare flower','The tiare māori (gardenia), worn every day across the Cook Islands. Petals spin like a pinwheel to suggest movement.'],
+['vaka','Vaka sail','A voyaging canoe with a crab-claw sail: Pacific navigation, carrying people forward.'],
+['lagoon','Lagoon sun','Sun over the lagoon inside a round badge. Simple and friendly; reads well as a small app icon.'],
+['stars','Fifteen islands','A ring of 15 stars for the 15 islands around a bold k. Close to the national flag, so check with local leaders first.'],
+['wave','Wave k','The letter k made from a mast and a breaking wave. The most modern and tech-looking option.'],
+['tivaevae','Tivaevae tile','A patchwork-quilt flower (tivaevae) in a rounded square, like a quilt square. Warm and handmade-feeling.']];
+const S=(k,n)=>`<svg width="${n}" height="${n}" viewBox="0 0 100 100" aria-hidden="true">${I[k]}</svg>`;
+document.getElementById('g').innerHTML=C.map(([k,n,d],i)=>`<div class="c"><h3>${i+1}. ${n}</h3><p>${d}</p><div class="r"><div class="lt">${S(k,64)}<div class="wm">kiri<span>OS</span></div></div><div class="dk">${S(k,64)}</div></div><div class="sm"><span class="ic">${S(k,32)}</span><span class="ic">${S(k,22)}</span><span>Desktop icon sizes</span></div></div>`).join('');
+</script></body></html>

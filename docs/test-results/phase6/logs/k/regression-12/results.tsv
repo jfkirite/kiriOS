@@ -1,0 +1,4 @@
+time	test	fw	outcome	failed_checks	notes
+2026-12-09T11:25:02	K0-uefi	uefi	PASS	0	T: pacman + hooks 131s, transaction started -> install unit end 133s, 1 VM(s) running
+2026-12-09T11:32:24	K3-uefi	uefi	PASS	0	
+2026-12-09T11:40:07	K3-bios	bios	PASS	0	

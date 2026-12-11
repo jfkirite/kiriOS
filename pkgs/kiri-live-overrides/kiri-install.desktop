@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Install kiriOS
+GenericName=System Installer
+Comment=Install kiriOS on this computer (no internet needed)
+Keywords=install;installer;setup;calamares;kiriOS;
+Exec=/usr/bin/kiri-install-launcher
+TryExec=/usr/bin/calamares
+Icon=kirios
+Terminal=false
+StartupNotify=true
+Categories=Qt;System;
+X-AppStream-Ignore=true

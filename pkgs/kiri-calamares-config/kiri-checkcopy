@@ -1,0 +1,38 @@
+#!/bin/bash
+# kiri-checkcopy TARGET-ROOT: make sure unpackfs really copied the live system.
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Runs right after unpackfs (shellprocess@kiri_checkcopy). unpackfs copies the
+# live system from /run/archiso/airootfs with rsync; if that mount was missing
+# or the copy stopped early, every later step would fail with a confusing
+# message. Stopping here gives one clear reason instead ("the copy is
+# incomplete") while nothing has been configured yet.
+
+set -u
+KIRI_STEP=kiri-checkcopy
+# shellcheck source=kiri-common.sh
+. "$(dirname "$(readlink -f "$0")")/kiri-common.sh"
+kiri_root "${1:-}"
+
+missing=0
+# A few files every kiriOS system has. pacman, bash and the kernel prove the
+# big /usr copy finished; passwd and pacman.conf prove /etc did.
+for p in /usr/bin/pacman /usr/bin/bash /etc/passwd /etc/pacman.conf; do
+    if [ -e "$ROOT$p" ]; then
+        log "found $p"
+    else
+        warn "missing $p"
+        missing=1
+    fi
+done
+if compgen -G "$ROOT/usr/lib/modules/*/vmlinuz" >/dev/null; then
+    log "found a kernel in /usr/lib/modules"
+else
+    warn "no kernel (vmlinuz) under /usr/lib/modules"
+    missing=1
+fi
+
+[ "$missing" = 0 ] || die "the copied system is incomplete; the installation cannot continue"
+log "copied system looks complete"
+exit 0

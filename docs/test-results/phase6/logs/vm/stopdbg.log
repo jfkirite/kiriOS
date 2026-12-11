@@ -1,0 +1,43 @@
+[09:20:14] XT-START stopdbg
+    | >> aged-uefi-Xsdbg: started AGED-UEFI VM, pid 308008, user-mode network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-Xsdbg/serial.log
+[09:20:32] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts
+>> aged-uefi-Xsdbg: booted after 18s of waiting
+    | K: mirrors=Server = http://10.0.2.2:9131/repo/d1/$repo/os/$arch Server = http://10.0.2.2:8091/kiri 
+    | K: nm-metered=u 2
+    | K: dl1={"code": "ok", "result": {"apps": null, "system_bytes": 2163257355}, "verb": "download"}
+    | K: remaining=865551189
+    | * kiri-update-download.service - kiriOS: download updates
+    |      Loaded: loaded (/usr/lib/systemd/system/kiri-update-download.service; static)
+    |      Active: activating (start) since Wed 2026-12-09 09:21:48 -10; 15s ago
+    |         Job: 2002
+    |  Invocation: 0a5f65cb1a264cc192aae6ecfad77048
+    |    Main PID: 3777 (kiri-update-hel)
+    |       Tasks: 4 (limit: 4650)
+    |      Memory: 58.3M (peak: 108.6M)
+    |         CPU: 4.809s
+    |      CGroup: /system.slice/kiri-update-download.service
+    |              |-3777 /usr/bin/python3 -I /usr/lib/kiri-update/kiri-update-helper download
+    |              |-3960 pacman --noprogressbar --color never --config /run/kiri-update/pacman.conf --dbpath /var/cache/kiri-update/db --gpgdir /var/cache/kiri-update/db/gnupg --logfile /dev/null --noconfirm -Sw --nodeps --nodeps core/linux-firmware-whence core/linux-firmware-amd core/linux-firmware-amdgpu
+    | Starting kiriOS: download updates...
+    | {"code": "ok", "result": {"apps": null, "system_bytes": 2163257355}, "verb": "download"}
+    | kiri-update-download.service: Deactivated successfully.
+    | Finished kiriOS: download updates.
+    | kiri-update-download.service: Consumed 47.132s CPU time over 56.977s wall clock time, 1.9G memory peak.
+    | Starting kiriOS: download updates...
+    | K: conn=c0da61bc-4a05-34bb-bc1c-1dfac07d9eda
+    | GENERAL.METERED:no
+    | Connection successfully reapplied to device 'enp0s2'.
+    | reapply-rc=0
+    | activating
+    | GENERAL.METERED:yes
+    | u 1
+    | failed
+    | download: paused-connection-changed
+    | {"code": "paused-connection-changed", "detail": null, "verb": "download"}
+    | kiri-update-download.service: Main process exited, code=exited, status=30/n/a
+    | kiri-update-download.service: Failed with result 'exit-code'.
+    | Failed to start kiriOS: download updates.
+    | kiri-update-download.service: Consumed 6.072s CPU time over 17.299s wall clock time, 143M memory peak.
+    | [exit 0]
+[09:22:19] XT-RESULT stopdbg: PASS

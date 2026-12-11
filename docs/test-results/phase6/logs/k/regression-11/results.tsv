@@ -1,0 +1,18 @@
+time	test	fw	outcome	failed_checks	notes
+2026-12-09T08:35:03	K0-uefi	uefi	PASS	0	T: pacman + hooks 140s, transaction started -> install unit end 142s, 1 VM(s) running
+2026-12-09T08:42:41	K1-uefi	uefi	PASS	0	plan download 2163257355 B; still to fetch after the cut 1577387956 B;on disk at the cut 679532631 B; kept after the reboot 585869399 B;second download fetched 1577387956 B (expected exactly the remaining 1577387956 B);servers handed out 1577387956 B of package files in the second download; -Sup still needed 1577387956 B (plan remaining 1577387956 B)
+2026-12-09T08:55:35	K2b-uefi	uefi	PASS	0	
+2026-12-09T09:05:01	K3-uefi	uefi	PASS	0	
+2026-12-09T09:16:11	K6-uefi	uefi	PASS	0	
+2026-12-09T09:24:24	K9c-uefi	uefi	PASS	0	
+2026-12-09T09:34:25	K10-uefi	uefi	PASS	0	
+2026-12-09T09:54:39	K12-uefi	uefi	PASS	0	normal entry refused by GRUB (no kernel on @ during the transaction); back to the menu
+2026-12-09T10:04:44	K11-uefi-095440	uefi	PASS	0	K11 draw 1: delay 9.6s after transaction started (window 0-138s);first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3
+2026-12-09T10:15:10	K11-uefi-100444	uefi	PASS	0	K11 draw 1: delay 113.4s after transaction started (window 0-138s);first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3
+2026-12-09T10:18:33	K11-uefi-101510	uefi	PASS	0	K11 draw 1: delay 26.1s after transaction started (window 0-138s);first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3
+2026-12-09T10:22:38	K11-uefi-101833	uefi	PASS	0	K11 draw 1: delay 45.2s after transaction started (window 0-138s);first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3
+2026-12-09T10:26:25	K11-uefi-102238	uefi	PASS	0	K11 draw 1: delay 44.7s after transaction started (window 0-138s);first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3
+2026-12-09T10:35:44	K3-bios	bios	PASS	0	
+2026-12-09T10:45:28	K10-bios	bios	PASS	0	
+2026-12-09T10:54:31	K11-bios-104528	bios	PASS	0	K11 draw 1: delay 30.4s after transaction started (window 0-138s);first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3
+2026-12-09T10:59:20	K11-bios-105431	bios	PASS	0	K11 draw 1: delay 101.5s after transaction started (window 0-138s);first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3

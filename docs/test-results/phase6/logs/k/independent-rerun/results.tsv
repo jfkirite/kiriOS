@@ -1,0 +1,9 @@
+time	test	fw	outcome	failed_checks	notes
+2026-12-09T06:57:17	K6-uefi	uefi	PASS	0	
+2026-12-09T06:59:24	K11-uefi-065005	uefi	PASS	0	K11 delay 143.1s after transaction started;first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3
+2026-12-09T07:06:50	K11-bios-065717	bios	PASS	0	K11 delay 101.1s after transaction started;first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3
+2026-12-09T07:08:24	K11-uefi-065926	uefi	PASS	0	K11 delay 166.9s after transaction started;first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3
+2026-12-09T07:12:15	K11-uefi-070826	uefi	PASS	0	K11 delay 151.9s after transaction started;first boot: subvol=@; journal phase=done pre=3
+2026-12-09T07:24:23	K12-uefi	uefi	PASS	0	normal entry refused by GRUB (no kernel on @ during the transaction); back to the menu
+2026-12-09T07:28:43	K11-uefi-150	uefi	PASS	0	K11 delay 150s after transaction started;first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3
+2026-12-09T07:30:58	K11-uefi-072431	uefi	PASS	0	K11 delay 21.8s after transaction started;first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3

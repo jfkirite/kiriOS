@@ -1,0 +1,22 @@
+#!/bin/bash
+# kiriOS TEST IMAGE ONLY (injected by scripts/test-update-vm.sh prepare).
+# Prints one line to the first serial port once graphical.target is reached:
+#   KIRI-BOOT-OK subvol=<value of subvol= in rootflags> <overlay lowerdir or -> <uname -r>
+# The harness waits for this line ("wait-boot"). No console=ttyS0 is needed:
+# we write to /dev/ttyS0 directly.
+subvol=-
+for w in $(</proc/cmdline); do
+    case "${w}" in
+        rootflags=*)
+            IFS=, read -ra opts <<<"${w#rootflags=}"
+            for o in "${opts[@]}"; do [[ "${o}" == subvol=* ]] && subvol="${o#subvol=}"; done ;;
+    esac
+done
+lower=-
+if [[ "$(findmnt -no FSTYPE /)" == overlay ]]; then
+    IFS=, read -ra opts <<<"$(findmnt -no OPTIONS /)"
+    for o in "${opts[@]}"; do [[ "${o}" == lowerdir=* ]] && lower="${o#lowerdir=}"; done
+fi
+line="KIRI-BOOT-OK subvol=${subvol} ${lower} $(uname -r)"
+echo "${line}"
+printf '%s\n' "${line}" > /dev/ttyS0

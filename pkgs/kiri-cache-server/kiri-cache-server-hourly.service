@@ -1,0 +1,8 @@
+[Unit]
+Description=kiriOS office update cache: data-use estimate and firewall check
+ConditionPathExists=!/run/archiso
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/kiri-cache-server/kiri-cache-server hourly
+Nice=10

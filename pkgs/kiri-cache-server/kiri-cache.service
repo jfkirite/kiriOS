@@ -1,0 +1,14 @@
+<?xml version="1.0" standalone='no'?>
+<!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+<!-- kiriOS (kiri-cache-server): announces the office update cache to kiriOS client
+     PCs. kiri-update-admin copies this file to /etc/avahi/services/ only while the
+     cache is on, and removes the uplink line unless the admin ticked "This office's
+     internet is unlimited". Keep the txt-record line exactly as it is. -->
+<service-group>
+  <name replace-wildcards="yes">kiriOS update cache on %h</name>
+  <service protocol="ipv4">
+    <type>_kiri-cache._tcp</type>
+    <port>9129</port>
+    <txt-record>uplink=unlimited</txt-record>
+  </service>
+</service-group>

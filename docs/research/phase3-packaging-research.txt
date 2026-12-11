@@ -1,0 +1,285 @@
+
+##### check:printing
+
+== (a) CUPS unit to enable: cups.service, not cups.socket alone | verified
+REC: Enable cups.service. Its [Install] section has Also=cups.socket cups.path and WantedBy=printer.target multi-user.target. Do not enable cups.socket on its own: the socket only covers /run/cups/cups.sock, so a client that talks to localhost:631 (browser admin UI, some IPP clients) would not start cupsd. Once cupsd is running it also binds localhost:631 because of cupsd.conf. The CachyOS installer already enables 'cups' and 'avahi-daemon' (mandatory:false). For `pacman -S kiri-printing` on an existing system, have post_install run `systemctl enable cups.service avahi-daemon.service`. Put this in post_install only, so a user's later disable is respected.
+FILES: cups 2:2.4.20-2: usr/lib/systemd/system/cups.service, cups.socket; etc/cups/cupsd.conf. cachyos-calamares/src/modules/services-systemd/services-systemd.conf lines 12-18. Re-checked with `sudo pacman -Sw --cachedir /tmp/pkc cups` then bsdtar -xOf (script scratchpad/chk_prt.sh).
+RISK: Confirmed: upstream archiso/packages_desktop.x86_64 lists avahi (line 6) and nss-mdns (line 124) but not cups. Netinstall 'Printing-Support' and 'Support for HP Printer/Scanner' are both selected:false. kiri-meta or the ISO list must pull in kiri-printing, otherwise the installer's cups enable silently does nothing.
+
+== (a) avahi-daemon | verified
+REC: Enable avahi-daemon.service; its Also= enables avahi-daemon.socket as well. The upstream installer already enables it.
+FILES: avahi 1:0.9rc5-2 usr/lib/systemd/system/avahi-daemon.service
+RISK: See the resolved mDNS finding below. Its premise is weaker than first reported.
+
+== (a) ipp-usb starts on demand; do NOT enable it | verified
+REC: Depend on ipp-usb but do not enable ipp-usb.service. Its udev rules add SYSTEMD_WANTS=ipp-usb.service on USB 'add' for 7/1/4 interfaces (and HP ff0901). At boot, systemd-udev-trigger replays 'add' events, so already-connected printers are covered too.
+FILES: ipp-usb 0.9.34-2: usr/lib/udev/rules.d/71-ipp-usb.rules, usr/lib/systemd/system/ipp-usb.service; package has no .INSTALL (bsdtar -tf | grep -c INSTALL = 0)
+RISK: Correction and precision: hplip's 56-hpmud.rules only matches HP devices (ATTR{idVendor}=="03f0", ID_USB_INTERFACES '*:0701??:*|*:ffcc00:'). It also sets libsane_matched=yes and runs /usr/bin/hp-config_usb_printer on add. Overlap with ipp-usb is therefore an HP-only concern; on other brands only ipp-usb acts. Runtime behaviour on HP MFPs is untested.
+
+== (a) cups-browsed: optional, not needed for driverless network printers | UNVERIFIED
+REC: Ship cups-browsed in depends so it is on the offline ISO, and leave it disabled. Document `sudo systemctl enable --now cups-browsed` for offices with legacy CUPS-shared queues. The packaged default CreateIPPPrinterQueues=LocalOnly only auto-creates queues for local IPP-over-USB printers.
+FILES: cups-browsed 2.1.1-1 etc/cups/cups-browsed.conf; pacman -Si cups optdepends
+RISK: Still unverified: that CUPS 2.4 temporary (DNS-SD) queues show up in the KDE/Qt and LibreOffice dialogs without cups-browsed. LibreOffice and older Qt print dialogs enumerate with cupsGetDests and do usually show them, but this needs a VM test with ippeveprinter.
+
+== (a) systemd-resolved mDNS vs Avahi: the premise is overstated; the drop-in is optional and clashes with pacredir | UNVERIFIED
+REC: The drop-in /usr/lib/systemd/resolved.conf.d/50-kiri-avahi.conf ([Resolve] MulticastDNS=no) is safe and conflict-free as a belt-and-braces measure, but it is NOT established that a double responder exists today. resolved runs mDNS on a link only if BOTH the global and the per-link setting are on. NM's per-link value defaults to 'default', which falls back to resolved's own per-link default. From my knowledge that per-link default is off (resolvectl usually shows '-mDNS' on NM links); I did not verify this at runtime. Preferred approach: ship the drop-in, but put it in kiri-printing and not in a defaults package. Do NOT ship it if kiriOS later adopts pacredir for the LAN update cache (Phase 6). Check on the Phase 3 VM with `resolvectl status` and `ss -ulpn sport = :5353` before deciding.
+FILES: systemd 262.2-1 etc/systemd/resolved.conf line 35 '#MulticastDNS=yes'; man resolved.conf(5): 'Multicast DNS will be enabled on a link only if the per-link and the global setting is on.' networkmanager 1.58.1-3 nm-settings-nmcli(5) connection.mdns: '"default" (-1) ... If unspecified, "default" ultimately depends on the DNS plugin... For systemd-resolved, the default is configurable via MulticastDNS= setting in resolved.conf.' `pacman -F usr/lib/systemd/resolved.conf.d/` gives no owner outside the systemd-tests mkosi tree. `pacman -F etc/systemd/resolved.conf.d/` gives extra/pacredir and pacredir-avahi 0.7.16-2, which ship etc/systemd/resolved.conf.d/01-pacredir-MulticastDNS-yes.conf. cachyos-settings 1:1.4.9-1 .INSTALL SERVICES=("ananicy-cpp" "systemd-resolved" "systemd-oomd"); usr/lib/NetworkManager/conf.d/dns.conf 'dns=systemd-resolved'; 90-systemd.preset line 43 'enable systemd-resolved.service'.
+RISK: NEW: pacredir (extra, 'redirect pacman requests, assisted by mDNS service discovery') is a candidate for the Phase 6 LAN cache. It deliberately sets MulticastDNS=yes via a 01- drop-in. Our 50- drop-in sorts later and would override it, breaking pacredir. Note this in docs. Also, a systemd-resolved restart from .install on a live system briefly drops DNS; prefer `systemctl try-reload-or-restart` and accept that the change applies at the next boot during installer chroot runs (systemctl in a chroot is a no-op for restarts).
+
+== (b) nsswitch.conf hosts line: idempotent add and remove | verified
+REC: Same approach (kiri-printing.install: ADD in post_install and post_upgrade, REMOVE in pre_remove; filesystem keeps etc/nsswitch.conf in backup=). Improve the ADD guard: it currently skips only if 'mdns_minimal' is present, so a hosts line that already has 'mdns4_minimal' gets a second mDNS entry. Use the guard /mdns(4|6)?(_minimal)?/ instead:
+sed -i -E '/^hosts:/{/[[:space:]]mdns(4|6)?(_minimal)?([[:space:]]|$)/!s/^(hosts:[[:space:]]*(mymachines[[:space:]]+)?)/\1mdns_minimal [NOTFOUND=return] /}' /etc/nsswitch.conf
+The REMOVE should only strip the exact token we add (as now), so a user's own mdns4 entries are left alone.
+FILES: filesystem 2025.10.12-1 etc/nsswitch.conf and .PKGINFO; test in scratchpad/chk_prt2.sh
+RISK: Wiki placement is still from memory. Because mdns_minimal sits before resolve, *.local names resolve via Avahi. That is fine, and resolved does not handle .local unless its mDNS is on. In the Calamares install the .install runs inside the target chroot, where sed works fine.
+
+== (c) Groups: CUPS admin, USB printers, scanners, and what the installer sets | verified
+REC: No extra group handling in kiri-printing. Admin comes from SystemGroup 'sys root wheel' and the @SYSTEM requirement. The installer's defaultGroups already include wheel, sys and lp. USB scanners get uaccess ACLs.
+FILES: cups etc/cups/cups-files.conf:22; cupsd.conf lines 42/49/56/74 'Require user @SYSTEM' / '@OWNER @SYSTEM'; usr/lib/sysusers.d/cups.conf; systemd usr/lib/udev/rules.d/70-uaccess.rules:19-20; sysusers.d/basic.conf 'g lp'; sane 1.4.0-4 66-saned.rules, sysusers.d/sane.conf 'u! saned'; cachyos-calamares users.conf defaultGroups lines 17-34
+RISK: Extra users created later through KDE Users are not in sys/wheel, so they cannot add printers without an admin password (expected behaviour). uaccess only applies to the active seat.
+
+== (d) cups-filters 2.x split; package list corrections | verified
+REC: As stated: cups 2.4.20 plus cups-filters 2.0.1 (which pulls libcupsfilters and libppd) provide the driverless backend and PPD generator. splix, brlaser, epson-inkjet-printer-escpr and -escpr2 are AUR-only. Add foomatic-db-gutenprint-ppds, cups-pk-helper and python-pysmbc. On KDE prefer skanpage.
+FILES: pacman -Si on builder; pacman -Fl cups-filters | grep driverless
+RISK: foomatic-db-gutenprint-ppds is about 99 MiB installed, which matters for the 6 GB ISO budget; gutenprint plus CUPS's own driverless support may make it optional. skanpage pulls qt6-webengine and tesseract; these are probably already present on KDE, but this was not checked.
+
+== (e) hplip optional deps and the HP binary plugin | verified
+REC: As stated. hplip's optdepends are confirmed. Adding python-pyqt5 costs about 19.8 MB of download (qt5-base 14.1 MB, python-pyqt5 3.7 MB, qt5-translations 1.95 MB, python-pyqt5-sip) on a system where other Qt5 deps are already cached; the installed size is larger. Do not pre-build hplip-plugin until the licence has been reviewed.
+FILES: pacman -Si hplip; pacman -Sp --print-format '%n %s' python-pyqt5; hplip 2:3.26.6-2 file list
+RISK: The pyqt5 size counts download bytes only for packages not already in the builder cache; it is not the installed size. The HPLIP plugin licence was not reviewed.
+
+== Recommended kiri-printing file and script layout (no file conflicts) | verified
+REC: Ship only unowned paths: /usr/lib/systemd/resolved.conf.d/50-kiri-avahi.conf (optional, see the pacredir caveat), and optionally /usr/share/libalpm/hooks/kiri-nsswitch.hook plus /usr/lib/kiri/nsswitch-mdns. Use kiri-printing.install for the nsswitch add/remove and the one-time service enables. Do not touch /etc/cups/*. /etc/papersize belongs to libpaper and is in its backup= list, so kiri-pacific-defaults can write 'a4' to it from .install (only if the file still holds the stock comment-only content), and pacman will preserve the edit.
+FILES: pacman -F etc/nsswitch.conf gives core/filesystem 2025.10.12-1; pacman -F etc/papersize gives extra/libpaper 2.2.8-1; libpaper .PKGINFO 'backup = etc/papersize'; stock content '# Simply write the paper name. See man 1 paper and "paper --no-size --all" for possible values'
+RISK: usr/lib/systemd/resolved.conf.d/ is unowned, but etc/systemd/resolved.conf.d/ is owned by pacredir. Our drop-in would override pacredir's MulticastDNS=yes if both are installed. Not verified: how CUPS picks its default media (DefaultPaperSize in cupsd/cups-files or the locale). Check in the VM after setting en_NZ and /etc/papersize=a4.
+
+OPEN: ["Runtime check needed on the Phase 3 VM: does resolved actually run mDNS on NM links by default (`resolvectl status` showing +mDNS/-mDNS, `ss -ulpn 'sport = :5353'`)? If not, the 50-kiri-avahi.conf drop-in is only defensive and may be dropped, especially if pacredir is chosen for the Phase 6 LAN cache.", 'Confirm that driverless IPP network printers appear in KDE and LibreOffice print dialogs without cups-browsed.', 'Should python-pyqt5 (about 20 MB download including qt5-base) be a hard dependency for the HP GUI tools?', 'Is foomatic-db-gutenprint-ppds (about 99 MiB installed) worth the ISO space, given gutenprint plus driverless support?', 'Licence review is still needed for epson-inkjet-printer-escpr2 and hplip-plugin redistribution.', 'How do ipp-usb and hplip (56-hpmud.rules, HP vendor 03f0 only) interact on real HP MFPs?']
+
+##### check:aurdrivers
+
+== Repo status: none of the vendor/AUR drivers are in official Arch or CachyOS repos | verified
+REC: Pre-build splix, brlaser and epson-inkjet-printer-escpr into [kiri] under their AUR names, as PLAN.md section 6 says. kiri-printing keeps depending on them, since only [kiri] provides them.
+FILES: wsl kirios-build: grep '^\[' /etc/pacman.conf; pacman -Si splix brlaser epson-inkjet-printer-escpr epson-inkjet-printer-escpr2 hplip-plugin cnijfilter2 kyocera-cups epsonscan2; pacman -F /usr/lib/cups/filter/{epson-escpr,rastertobrlaser,rastertospl}
+RISK: Only the builder's enabled repos were checked. The cachyos-v3/v4/core-v3/extra-v3 repos were not enabled, but they only rebuild packages that already exist.
+
+== splix: PREBUILD | verified
+REC: PREBUILD. pkgs/aur/splix, version 2.0.2-4. Copy the PKGBUILD together with splix.install and splix-ldflags.patch from the AUR git tree. Keep depends=(libcups cups gcc-libs ghostscript jbigkit) and makedepends=(krb5).
+FILES: curl https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=splix; the AUR cgit tree lists splix.install and splix-ldflags.patch; source https://github.com/OpenPrinting/splix/releases/download/2.0.2/splix-2.0.2.tar.xz
+RISK: It only covers older Samsung SPL lasers. Newer Samsung/HP ULD drivers are under an EULA, so document them only.
+
+== brlaser: PREBUILD | verified
+REC: PREBUILD. pkgs/aur/brlaser, version 6.2.8-1, cmake build, depends cups ghostscript. Keep check(). Record in docs that upstream is the Owl-Maintain fork.
+FILES: AUR PKGBUILD?h=brlaser (url=https://github.com/Owl-Maintain/brlaser); source https://github.com/Owl-Maintain/brlaser/archive/refs/tags/v6.2.8.tar.gz; GitHub API repos/pdewacht/brlaser
+RISK: The fork is community-maintained, so watch it. The model list was not re-checked.
+
+== epson-inkjet-printer-escpr (ESC/P-R v1): PREBUILD | verified
+REC: PREBUILD. pkgs/aur/epson-inkjet-printer-escpr, version 1.8.10-1. Keep the exact DLAGENTS line (curl --user-agent Firefox). Add 'install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname/"', because the AUR PKGBUILD has no licence install line.
+FILES: AUR PKGBUILD?h=epson-inkjet-printer-escpr: grep -n -i 'licen|COPYING' matches only line 18 license=('GPL-2.0-or-later'); DLAGENTS=('https::/usr/bin/curl --user-agent Firefox -qgb "" -fLC - ...')
+RISK: New risk: Epson's CDN is fussy about the user-agent. With UA 'Mozilla/5.0 Firefox' the same CDN returned a 534-byte non-archive. With exactly 'Firefox' it returned the real file (tested on escpr2). Builds will break if Epson changes this. Mirror the source with each [kiri] release, which also covers the GPL source offer.
+
+== epson-inkjet-printer-escpr2: DOCUMENT-ONLY | verified
+REC: DOCUMENT-ONLY. Do not pre-build it, ship it in [kiri] or the ISO, or serve it from a LAN cache. Owners should try driverless IPP (and ipp-usb) first. Otherwise they build it locally from the AUR and accept the Epson EULA.
+FILES: curl -sfL --user-agent Firefox https://download-center.epson.com/f/module/9d94d78a-8f8c-44da-adbb-4b9026bcf218/epson-inkjet-printer-escpr2-1.2.44-1.tar.gz; bsdtar -tvf; bsdtar -xOf '*/COPYING.EPSON'
+RISK: The PLAN.md section 7 escpr2 note can now be closed. A LAN cache must not hand a locally built escpr2 package to other sites.
+
+== Epson scanners (epsonscan2): DOCUMENT-ONLY | UNVERIFIED
+REC: DOCUMENT-ONLY. Default to sane-airscan (plus ipp-usb). epsonscan2 is a manual AUR step.
+FILES: AUR RPC info epsonscan2
+RISK: The verdict rests on the licence field, not on EULA text that was read. The AUR package is currently flagged out of date, so a local build may fail.
+
+== HP: hplip in repo, hplip-plugin DOCUMENT-ONLY | verified
+REC: Keep extra/hplip in kiri-printing and do not ship hplip-plugin. Document the offline route: `hp-plugin -p /path/to/hplip-<ver>-plugin.run` (it also accepts a directory). The file must be named exactly hplip-<installed hplip version>-plugin.run.
+FILES: Extracted the openprinting.org hplip-3.26.6-plugin.run with tail -n +592 | bsdtar -x, without executing it, then grep license.txt. Downloaded extra/hplip 2:3.26.6-2 and read usr/share/hplip/plugin.py lines 76, 91-101, 136-155.
+RISK: New risk: the plugin version must match the installed hplip version exactly. After an hplip update from [extra], an old plugin on a USB stick is rejected, and the installed plugin may stop matching until IT staff get the new .run. Document this. The 403 may only mean a UA was missing, so 'CI build may fail' is unconfirmed.
+
+== Canon: cnijfilter2 / cnrdrvcups-lb, DOCUMENT-ONLY | UNVERIFIED
+REC: DOCUMENT-ONLY. Try IPP Everywhere/AirPrint plus sane-airscan first. Otherwise build cnijfilter2 or cnrdrvcups-lb locally from the AUR.
+FILES: AUR RPC info cnijfilter2
+RISK: The cnrdrvcups-lb licence text has not been read. The IPP coverage per model is general knowledge.
+
+== Brother: brlaser pre-built, per-model EULA varies (correction to PLAN.md) | verified
+REC: As proposed. The MFC-L2710DW EULA allows redistribution, so per-model brother-* drivers can be pre-built after reading each model's licence. Default to DOCUMENT-ONLY until a model is checked.
+FILES: curl https://download.brother.com/welcome/dlf103525/mfcl2710dwpdrv-4.0.0-1.i386.rpm; bsdtar -xOf '*LICENSE_ENG.txt'
+RISK: Only one model was checked. The rpm is i386-named but contains per-arch binaries. Check each model separately.
+
+== Kyocera: kyocera-cups DOCUMENT-ONLY; foomatic covers many models | UNVERIFIED
+REC: As proposed: foomatic PPDs or IPP by default, and kyocera-cups as a manual AUR step.
+FILES: pacman -Fl foomatic-db-ppds | grep -c '/Kyocera/.*\.ppd'
+RISK: The copyright text in the kyodialog deb is still unread. The verdict rests on finding no grant, not on a prohibition clause that was read.
+
+== Ricoh family: no vendor package needed | verified
+REC: Nothing to pre-build. Use foomatic-db-ppds PS/PCL PPDs or IPP Everywhere.
+FILES: pacman -Fl foomatic-db-ppds | grep -c '/Ricoh/.*\.ppd'
+RISK: These are file counts, not distinct models. Match them against real office copiers.
+
+== HARDWARE-TESTED.md printer section structure | verified
+REC: As proposed. Add to the HP row: for an offline install, hp-plugin -p <usb path>/hplip-<exact hplip version>-plugin.run, and re-do it after hplip version bumps.
+FILES: C:/Users/Jay/Documents/KiriOS/docs/PLAN.md section 7
+RISK: Rule for the LAN cache: never serve locally built EULA packages (escpr2, hplip-plugin, cnijfilter2, epsonscan2, kyocera-cups) between sites.
+
+== Build/CI notes for the three PREBUILD packages | verified
+REC: As proposed: makechrootpkg, pinned checksums, mirror the sources and patches with each [kiri] release, and track updates through the AUR RPC weekly.
+FILES: https://aur.archlinux.org/rpc/v5/info?arg[]=splix&arg[]=brlaser&arg[]=epson-inkjet-printer-escpr&arg[]=epson-inkjet-printer-escpr2
+RISK: Epson CDN user-agent fragility (see the escpr finding). Longer term, the CUPS/OpenPrinting move away from PPDs (CUPS 3, PAPPL printer applications) will eventually affect PPD-based escpr, splix and brlaser. Today's extra/cups 2.4.x with libppd is fine.
+
+OPEN: ['Is the developers.hp.com 403 only a missing user-agent? The AUR hplip-plugin PKGBUILD sets a custom _user_agent; my test with it was blocked by the sandbox.', 'Kyocera: the kyodialog copyright text is still unread.', 'Canon cnrdrvcups-lb LICENSE.canon.txt is unread, and the cnijfilter2 blob/licence claims were not re-checked in this pass.', 'epsonscan2 plugin EULA text is unread, and the AUR package is currently flagged out of date.', 'Which brother-<model> drivers are common locally? Each LICENSE_ENG.txt must be read before pre-building.', "Does the user accept the Owl-Maintain brlaser fork as upstream? The original pdewacht repo's last release was v6 on 2019-09-22 and its last push was 2023-08-02.", 'Should [kiri] releases mirror the GPL source tarballs, or provide a written offer?']
+
+##### check:defaults
+
+== (a1) A4 paper: /etc/papersize | verified
+REC: Confirmed, keep as is. Do NOT ship /etc/papersize: libpaper owns it and lists it in backup=. In kiri-pacific-defaults.install post_install, call an idempotent function that writes 'a4' as the FIRST line, and only when the first non-blank line is empty or starts with '#':
+_kiri_papersize() { local first; first=$(grep -m1 -vE '^[[:space:]]*$' /etc/papersize 2>/dev/null); case "$first" in ''|\#*) printf 'a4\n' > /etc/papersize ;; esac; }
+Overwrite the whole file. Never append after the stock comment line. Calling it in post_upgrade as well is harmless, because it never overrides a real value such as 'letter'.
+FILES: pacman -F /etc/papersize; bsdtar -xOf libpaper-2.2.8-1 .PKGINFO etc/papersize; re-test script C:/Users/Jay/AppData/Local/Temp/claude/s/731496385775/scratchpad/chk2.sh (it bind-mounts a fake /etc in a private mount namespace and runs the extracted libpaper 'paper'); function test in C:/Users/Jay/AppData/Local/Temp/claude/s/731496385775/scratchpad/chk4.sh
+RISK: The stock comment-only file breaks 'paper' and 'paperconf' on every Arch system. Any caller that treats a paperconf failure as fatal, instead of falling back to the locale, will misbehave until the file is rewritten. Our edit makes later libpaper changes to the file arrive as .pacnew, which is expected for a backup= file.
+
+== (a2) CUPS default paper | verified
+REC: Unchanged: ship nothing for CUPS and do not edit cupsd.conf. 'DefaultPaperSize Auto' plus libpaper (a1) or the en_NZ locale gives A4.
+FILES: pacman -Si cups
+RISK: Still unverified: that cupsd Auto calls libpaper before the locale (not checked in source). Driverless/IPP Everywhere queues may use the printer's own media-default, so this must be checked on real hardware in Phase 9.
+
+== (a3) LibreOffice paper size and language | verified
+REC: Unchanged. No LibreOffice config is needed. Leave ooSetupSystemLocale/ooLocale empty. hunspell-en_gb already provides en_NZ, so correct PLAN.md section 7. The optional kiri.xcd is a fallback only and is untested.
+FILES: pacman -Fl hunspell-en_gb | grep -i nz
+RISK: Under an en_US locale, LibreOffice will default to Letter unless (a1) has written a4. That is one more reason to apply (a1). kiri.xcd has not been loaded in a running LibreOffice.
+
+== (b) Locales en_NZ / mi_NZ / en_US | verified
+REC: Confirmed. Use the idempotent _kiri_locales function in post_install only. The decoded script text must be: re=${l//./\.} and sed -i -E "s/^#[[:space:]]*(${re})[[:space:]]*$/\1/". Note that the JSON in the original finding shows doubled backslashes; do not copy that literally. Run locale-gen only when something changed. Calamares sets /etc/locale.conf (LANG).
+FILES: bsdtar -xOf glibc-2.44+r95+ga19add984c22-1 .PKGINFO, etc/locale.gen, usr/share/libalpm/hooks/10-glibc-locale-gen.hook; C:/Users/Jay/AppData/Local/Temp/claude/s/731496385775/scratchpad/chk4.sh
+RISK: Minor: in a pacstrap or Calamares transaction that installs glibc and kiri-pacific-defaults together, locale-gen runs twice (once from our post_install, once from the glibc hook afterwards). That is harmless, just slower. The sed also strips trailing spaces, which is fine. The edit means future glibc changes to locale.gen arrive as .pacnew (normal for backup= files).
+
+== (c) Keyboard US + NZ Maori | verified
+REC: Unchanged, with the same caveat. Prefer setting X11Layout='us,nz' and X11Variant=',mao' through Calamares/locale1 in Phase 4 over shipping /etc/xdg/kxkbrc, because on Wayland a system-wide kxkbrc overrides the layout chosen in the installer. If kxkbrc is shipped, use the content given; it is unowned.
+FILES: pacman -F /etc/xdg/kxkbrc (no owner)
+RISK: Not verified at runtime: the KWin behaviour (that Use= is ignored), the default layout-switch shortcut, and whether the tray indicator appears. Needs a VM check.
+
+== (d1) cachyos-rate-mirrors: entry country and timer | verified
+REC: Confirmed. Ship /etc/conf.d/cachyos-rate-mirrors.env (unowned, listed in backup=) with RATE_MIRRORS_ENTRY_COUNTRY=NZ, plus the drop-in /usr/lib/systemd/system/cachyos-rate-mirrors.service.d/50-kiri-opt-in.conf containing [Unit] ConditionPathExists=/etc/kiri/auto-rate-mirrors. Do not rely on systemctl disable or presets.
+FILES: bsdtar -xOf cachyos-rate-mirrors-27-1 .INSTALL usr/bin/cachyos-rate-mirrors
+RISK: The ConditionPathExists drop-in also skips a manual 'systemctl start cachyos-rate-mirrors.service', so the welcome app must run /usr/bin/cachyos-rate-mirrors directly (pkexec). The env file is a new file at an unowned path, so if CachyOS ever ships that path, a pacman file conflict would follow; watch it during upstream sync. Calamares update-mirrorlist must be skipped on offline installs.
+
+== (d2) cachy-update timer and tray | verified
+REC: Unchanged. Remove cachy-update and the arch-update.timer entry from our Calamares netinstall and services-systemd config in Phase 4. For existing systems, choose either conflicts=('cachy-update') in kiri-update, or the unowned overrides: a mask at /etc/systemd/user/arch-update.timer and /etc/skel/.config/autostart/arch-update-tray.desktop with Hidden=true.
+FILES: bsdtar -tf cachy-update-4.5.1-1; grep arch-update cachyos-calamares/src/modules/services-systemd/services-systemd.conf
+RISK: The skel override reaches only new users. A global user mask blocks users who deliberately want arch-update.
+
+== (e) paccache keep=2 and timesyncd | verified
+REC: Confirmed. Use the ExecStart override drop-in /usr/lib/systemd/system/paccache.service.d/50-kiri.conf ([Service] ExecStart= then ExecStart=/usr/bin/paccache -r -k2 $PACCACHE_ARGS). Do not edit /etc/conf.d/pacman-contrib. Enable paccache.timer and systemd-timesyncd.service via preset in post_install (see h).
+FILES: bsdtar -xOf pacman-contrib-1.13.1-2.1 .PKGINFO usr/lib/systemd/system/paccache.service etc/conf.d/pacman-contrib usr/bin/paccache; systemd-262.2-1 90-systemd.preset
+RISK: Only the CachyOS build of pacman-contrib was re-checked (it is the one installed, since [cachyos] comes first). The Arch 1.13.1-1 claim is taken from the researcher.
+
+== (f) Discover background checks and notifications | verified
+REC: Unchanged. Keep discover and plasma-meta out of all dependencies. Optionally ship /etc/xdg/PlasmaDiscoverUpdates, plus a skel autostart override with Hidden=true.
+FILES: pacman -Si plasma-meta
+RISK: The skel override reaches new users only.
+
+== (g) Flatpak background updates | verified
+REC: Unchanged. No config is needed, because flatpak ships no update timer.
+FILES: pacman -Fl flatpak | grep '\.timer$'
+RISK: Installing plasma-meta brings in discover and flatpak-kcm (see f).
+
+== (h) Enabling services from a package; ParallelDownloads | verified
+REC: Confirmed. Ship /usr/lib/systemd/system-preset/80-kiri.preset and run 'systemctl preset <units>' in post_install only. Suggestion: put the cups.socket, avahi-daemon.service and ipp-usb.service lines in kiri-printing's own preset, so each package enables only units its own dependencies provide. ParallelDownloads: set it to 3 in the Phase 4 target pacman.conf template. Optionally, run an exact-match sed for 'ParallelDownloads = 5' on existing systems.
+FILES: pacman -F -x '^usr/lib/systemd/system-preset/'; bsdtar -xOf systemd-262.2-1 99-default.preset; bsdtar -xOf pacman-7.1.0.r9.g54d9411-6 etc/pacman.conf .PKGINFO; pacman-conf --config test files (C:/Users/Jay/AppData/Local/Temp/claude/s/731496385775/scratchpad/chk3.sh)
+RISK: Watch for 'nut-systemd.preset': it sorts by filename AFTER 80-kiri and before 90-systemd, but it does not affect our units. 'systemctl preset' on a unit whose package isn't installed fails ('Unit ... does not exist'), so each preset call must list only units guaranteed by that package's depends, or append '|| true'.
+
+OPEN: ['Keyboard: should we ship a system-wide /etc/xdg/kxkbrc (on Wayland it overrides the layout picked in the installer), or set us,nz / ,mao through Calamares/locale1 in Phase 4?', "Should kiri-update declare conflicts=('cachy-update'), or only mask its user timer and hide its tray for new users?", "cachyos-rate-mirrors: should we use the opt-in ConditionPathExists drop-in (recommended), or a hard mask that prints 'unit is masked' on each upgrade?", 'Still untested at runtime: kiri.xcd loading in LibreOffice; KWin ignoring Use= on Wayland; the Plasma layout indicator and shortcut; CUPS Auto paper order (libpaper versus locale) and driverless media-default. These need a VM or real-hardware check. (libpaper parsing of /etc/papersize is now verified.)']
+
+##### check:branding
+
+== 1a. How cachyos-hooks rebrands os-release / lsb-release / issue | verified
+REC: Confirmed. Assume CachyOS will keep rewriting these files and fix them up after its hooks run. Do not patch, divert or replace cachyos-hooks: it ships /usr/bin/update-initramfs, which Calamares and the plymouth hook call.
+FILES: cachyos-hooks 2026.10.23-1 [cachyos]. `pacman -Fl cachyos-hooks` lists exactly these files: /usr/bin/update-initramfs; hooks/{cachyos-branding, cachyos-plymouth-initramfs, cachyos-reboot-required, lsb-release, os-release}.hook; scripts/{cachyos-branding, cachyos-reboot-required}. The package has no .INSTALL file.
+Triggers (all PostTransaction on Install/Upgrade):
+- os-release.hook: Target=filesystem, runs `cachyos-branding os-release`.
+- lsb-release.hook: Target=lsb-release, runs `cachyos-branding lsb-release`.
+- cachyos-branding.hook: Target=cachyos-hooks, runs the script with no argument (does all three).
+The script uses `sed -i` to set NAME="CachyOS Linux", PRETTY_NAME="CachyOS", ID=cachyos, ID_LIKE=arch, ANSI_COLOR, the four URLs and LOGO=cachyos. It appends ID_LIKE=arch if missing, sets DISTRIB_ID=cachyos / DISTRIB_DESCRIPTION="CachyOS", and changes 'Arch Linux' to 'CachyOS Linux' in /etc/issue and /usr/share/factory/etc/issue.
+
+== 1b. Who owns /usr/lib/os-release, /etc/os-release, /etc/lsb-release and /etc/issue | verified
+REC: Confirmed. Write a complete regular file at /etc/os-release using a temp file plus `mv -f`, so a symlink there is replaced rather than written through. Never write /usr/lib/os-release. No change to /etc/issue is needed, because it already shows PRETTY_NAME.
+FILES: - `pacman -F /usr/lib/os-release`: core/filesystem 2025.10.12-1.
+- `pacman -F /etc/os-release`: no owner.
+- `pacman -F /etc/lsb-release`: extra/lsb-release 2.0.r55.a25a4fc-1. Its .PKGINFO has no backup line.
+- /etc/issue: owned by filesystem and listed in its backup array. Its content is `\S{PRETTY_NAME} \r (\l)`.
+- filesystem's backup array does not include os-release.
+- /usr/lib/tmpfiles.d contains `L /etc/os-release - - - - ../usr/lib/os-release`.
+
+== 1c. Hook name and triggers for kiri-branding | verified
+REC: Confirmed with corrections. Ship /usr/share/libalpm/hooks/zz-kiri-branding.hook and /usr/share/libalpm/scripts/kiri-branding, with Targets filesystem, lsb-release, cachyos-hooks and kiri-branding, When=PostTransaction.
+CORRECTION to post_remove: do not just run cachyos-branding over our file. That would leave our extra keys (VENDOR_NAME, BUILD_ID, LOGO) half-converted. Instead:
+1. `rm -f /etc/os-release`
+2. `ln -s ../usr/lib/os-release /etc/os-release`
+3. Then, if /usr/share/libalpm/scripts/cachyos-branding exists, run it. Its `sed -i` turns the symlink back into a CachyOS regular file, which is the normal CachyOS state.
+NEW RISK (offline install, important): CachyOS's offline Calamares path (settings_offline.conf) uses unpackfs, which copies the live squashfs. The only pacman step after that, packages@offline, has no operations (backend pacman, skip_if_no_internet: true, update_db false, update_system false). So on an offline install no pacman transaction runs on the target and our hook NEVER fires there. The target gets whatever /etc/os-release the live rootfs had. Two fixes are needed:
+(a) Put kiri-branding in the live ISO package list, so the hook rewrites the live image's /etc/os-release during mkarchiso's package install.
+(b) Belt and braces: in Phase 4, add a target shellprocess step that runs /usr/share/libalpm/scripts/kiri-branding.
+Also replace upstream airootfs/etc/os-release (NAME="CachyOS", ID=arch, LOGO=cachyos).
+FILES: - alpm-hooks(5) from pacman 7.1.0.r9.g54d9411-6: 'Hooks are run in alphabetical order of their file name, where the ordering ignores the suffix.'
+- `pacman -Fx '^usr/share/libalpm/hooks/z'`: zz-etckeeper-post-install (etckeeper), zz-sbctl (sbctl), zz-snap-pac-post (snap-pac 3.0.1-3). Nothing else sorts late, and zz-kiri sorts before zz-snap-pac-post.
+- cachyos-calamares/settings_offline.conf exec order: ... unpackfs ... packages@offline ... shellprocess@before, services-systemd, shellprocess.
+- src/modules/packages/packages_offline.conf has no operations.
+RISK: Without fix (a)/(b), an offline-installed kiriOS reports CachyOS (or ID=arch) until the next filesystem, lsb-release or cachyos-hooks upgrade. That would breach the trademark policy in os-release.
+
+== 1d. os-release contents and whether ID=kirios breaks CachyOS tools | verified
+REC: Use the os-release contents as proposed (ID=kirios, ID_LIKE="cachyos arch", LOGO=kirios, and so on). I did not re-run the grep over every CachyOS tool. I did confirm the load-bearing Limine point: Calamares writes `comment: machine-id=` before the entry title, so renaming the title is safe.
+ADDED RISK: trademark_policy.md line 60 forbids shipping the CachyOS name 'as the branding of another distribution ... in ... `os-release`'. ID_LIKE="cachyos arch" is a compatibility field, not branding, but it is a grey area and one more reason to consider ID_LIKE="arch" (see 3a).
+FILES: cachyos-calamares/src/modules/bootloader/main.py: `config_file.write(f"comment: machine-id={machine_id}\n")` followed by `config_file.write(f"/+CachyOS\n")`.
+RISK: Third-party tools that look up the distro by ID (AppStream/Discover, Steam, AUR helpers) are still UNVERIFIED.
+
+== 2. KDE About page (kcm-about-distrorc) | verified
+REC: Ship /etc/xdg/kcm-about-distrorc in kiri-branding, listed in backup=(), with LogoPath, Website and Variant=Based on CachyOS.
+FILES: `pacman -Fx 'kcm-about-distro'` returned no owner. cachyos-kde-settings 4.9-8 file list re-checked: only /etc/skel/.config/* plus usr/lib/sddm/sddm.conf.d/{general,zz-wayland}.conf.
+
+== 3a. fastfetch shows the CachyOS logo when ID_LIKE contains cachyos | verified
+REC: Confirmed. If ID_LIKE keeps 'cachyos', ship a FULL /etc/xdg/fastfetch/config.jsonc (the --gen-config output plus our logo file), listed in backup. Alternatively, set ID_LIKE="arch". This is a user decision.
+FILES: I re-ran scratchpad/br12.sh with fastfetch 2.72.0-1 against a bind-mounted test os-release:
+- ID=kirios, ID_LIKE="cachyos arch": CachyOS ASCII logo with 'OS: kiriOS x86_64'.
+- ID_LIKE="arch": Arch logo.
+`pacman -Fx 'etc/xdg/fastfetch|^etc/fastfetch'`: no owner.
+cachyos-fish-config 16-1 Depends On includes fastfetch.
+
+== 3b. Plymouth boot splash | verified
+REC: Confirmed, with one CORRECTION. The upstream plymouthcfg.conf has TWO theme keys: `plymouth_theme: cachyos-bootanimation` (line 27) AND `plymouth_theme_amdgpu: cachyos` (line 32), and the comment says the amdgpu key overrides plymouth_theme when an AMD GPU is detected. Our Phase 4 override must set or remove BOTH. Otherwise AMD machines get the CachyOS theme, or a missing theme if we drop the cachyos-plymouth packages.
+Keep the theme switch out of kiri-branding's .install.
+FILES: plymouth 26.134.222-6 [cachyos]: backup includes etc/plymouth/plymouthd.conf and etc/logrotate.d/bootlog. plymouthd.defaults has Theme=bgrt.
+Built-in themes: bgrt, details, fade-in, glow, script, solar, spinfinity, spinner, text, tribar.
+`pacman -F /etc/plymouth/plymouthd.conf` lists cachyos/plymouth, cachyos/plymouth-git and extra/plymouth.
+cachyos-calamares/src/modules/plymouthcfg/plymouthcfg.conf lines 27, 30 and 32.
+
+== 3c. Wallpaper, desktop defaults, login screen, welcome app | UNVERIFIED
+REC: Partly confirmed. cachyos-kde-settings 4.9-8 /etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc has icon=org.cachyos.hello at line 39 and Image=/PreviewImage= pointing to cachyos-wallpapers/north.png at lines 135-136.
+If we keep that package and do not install cachyos-hello, the panel launcher points at a missing app. That is one more reason to prefer option (A): drop cachyos-kde-settings in Phase 4 and ship our KDE defaults through /etc/xdg.
+Its .INSTALL only runs mkfontscale/fc-cache, glib-compile-schemas, gtk-update-icon-cache and dconf update. It writes no branding.
+FILES: bsdtar -xOf cachyos-kde-settings-4.9-8-any.pkg.tar.zst on the appletsrc file and on .INSTALL.
+`pacman -Sii cachyos-kde-settings`: Required By None.
+`pacman -Fx '^etc/xdg/plasmarc$'`: no owner.
+RISK: Dropping cachyos-kde-settings also drops its fonts, kwin and gtk defaults.
+
+== 3d. Limine bootloader name, splash and TARGET_OS_NAME | verified
+REC: Confirmed. This is all Phase 4 installer config: limineSplashLogo, efiBootloaderId, and a sed of `/+CachyOS` plus the '# CachyOS Limine theme' comment in /boot/limine.conf. kiri-branding only needs to ship the splash image.
+FILES: - limine-mkinitcpio-hook 1.41.0-1 /usr/lib/limine/limine-common-functions lines 133-163 load, in order: /usr/share/limine-entry-tool.d/*.conf (lowest priority), /etc/limine-entry-tool.conf, /etc/limine-entry-tool.d/*.conf, /etc/default/limine (highest priority).
+- bootloader.conf:75 efiBootloaderId: "cachyos"
+- bootloader.conf:89 limineSplashLogo: /usr/share/wallpapers/cachyos-wallpapers/limine-splash.png
+- main.py writes '# CachyOS Limine theme' and `/+CachyOS`.
+
+== 3e. Live ISO-only branding (Phase 4) | verified
+REC: Confirmed, and now more important (see 1c). On the offline (unpackfs) path, the live rootfs /etc/os-release is what ends up on the installed system. Upstream airootfs/etc/os-release currently has NAME="CachyOS", PRETTY_NAME="CachyOS", ID=arch, LOGO=cachyos and CachyOS URLs. Settings also set `branding: cachyos` in settings_offline.conf, which is the Calamares branding component to replace in Phase 4.
+FILES: scratchpad/cachyos-live-iso/archiso/airootfs/etc/os-release
+scratchpad/cachyos-calamares/settings_offline.conf (`branding: cachyos`, unpackfs)
+
+== Proposed kiri-branding file list | verified
+REC: Confirmed: every proposed path is unowned. Add one item: a Phase 4 Calamares shellprocess that runs /usr/share/libalpm/scripts/kiri-branding on the target, because hooks do not fire on the unpackfs path.
+FILES: `pacman -Fx 'share/(pixmaps|icons/hicolor/scalable/apps)/kirios|plymouth/themes/kiri|wallpapers/kiri|libalpm/(hooks|scripts)/.*kiri|share/kiri'` matched only usr/share/kiriki/* (the KDE dice game, a different directory) and nothing under our paths. kcm-about-distrorc, etc/xdg/fastfetch and etc/xdg/plasmarc are all unowned.
+Note: `usr/share/kiri` matches `kiriki` as a prefix only. /usr/share/kiri-branding is unowned.
+
+== BLOCKER: CachyOS Repository Usage Policy forbids redistribution by other distributions | verified
+REC: Confirmed. Raise this with the user before Phase 4/5.
+FILES: scratchpad/wiki/src/content/docs/policy/repository_policy.md
+- line 43: redistribution includes 'utilities that enable CachyOS repository'.
+- line 46: 'Redistribution of CachyOS repository is exclusively authorized to the CachyOS team only.'
+- line 50: redistribution 'in any unauthorized Linux distribution, including other Arch-based distributions, is STRICTLY PROHIBITED'.
+trademark_policy.md lines 58-60 confirmed.
+RISK: This conflicts with CLAUDE.md's core design (installed systems use the CachyOS repos, and the ISO carries an offline cache of CachyOS packages). Trademark line 58 also covers the 'repository' and 'kernel build' names.
+
+OPEN: ['CachyOS Repository Usage Policy (repository_policy.md lines 43-50) forbids other Arch-based distributions from redistributing the CachyOS repository. Should we seek written permission from CachyOS, or change the base model, before Phase 4/5?', 'ID_LIKE: keep "cachyos arch", which needs the full fastfetch override and is a trademark grey area in os-release, or use "arch" only?', 'Keep cachyos-kde-settings (CachyOS wallpaper and an org.cachyos.hello launcher in the skel appletsrc) or drop it and ship kiri defaults through /etc/xdg?', 'Public URLs for HOME_URL, SUPPORT_URL and BUG_REPORT_URL in os-release.', 'Needs a VM test: does zz-kiri-branding.hook fire in the same transaction that installs it? On an offline (unpackfs) install, does the target end up with the kiri os-release, which needs kiri-branding in the live package list or a target shellprocess? Do the plasmarc defaultWallpaperTheme setting and the Plasma update script work? How is Variant= displayed on the KDE About page?']

@@ -1,0 +1,1895 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR kiriOS project
+# This file is distributed under the same license as the kiri-welcome package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: kiri-welcome 2026.12.09\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-10 09:11-1000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. TRANSLATORS: app name (apps.json, org.onlyoffice.desktopeditors); keep the brand name
+#: datafiles.py:2
+msgid "OnlyOffice"
+msgstr ""
+
+#. TRANSLATORS: app note (apps.json, org.onlyoffice.desktopeditors)
+#: datafiles.py:4
+msgid "Best for Microsoft Word, Excel and PowerPoint files."
+msgstr ""
+
+#. TRANSLATORS: menu category (apps.json)
+#: datafiles.py:6
+msgid "Office"
+msgstr ""
+
+#. TRANSLATORS: app name (apps.json, com.github.IsmaelMartinez.teams_for_linux); keep the brand name
+#: datafiles.py:8
+msgid "Portal for Teams"
+msgstr ""
+
+#. TRANSLATORS: app note (apps.json, com.github.IsmaelMartinez.teams_for_linux)
+#: datafiles.py:10
+msgid "Unofficial app for Microsoft Teams. Teams also works in Firefox."
+msgstr ""
+
+#. TRANSLATORS: menu category (apps.json)
+#: datafiles.py:12 datafiles.py:18 datafiles.py:24
+msgid "Internet"
+msgstr ""
+
+#. TRANSLATORS: app name (apps.json, com.rtosta.zapzap); keep the brand name
+#: datafiles.py:14
+msgid "ZapZap (WhatsApp)"
+msgstr ""
+
+#. TRANSLATORS: app note (apps.json, com.rtosta.zapzap)
+#: datafiles.py:16
+msgid "Uses WhatsApp Web. You link it to your phone."
+msgstr ""
+
+#. TRANSLATORS: app name (apps.json, us.zoom.Zoom); keep the brand name
+#: datafiles.py:20
+msgid "Zoom"
+msgstr ""
+
+#. TRANSLATORS: app note (apps.json, us.zoom.Zoom)
+#: datafiles.py:22
+msgid "Downloads the program from zoom.us."
+msgstr ""
+
+#. TRANSLATORS: country name (countries.json, CK)
+#: datafiles.py:26
+msgid "Cook Islands"
+msgstr ""
+
+#. TRANSLATORS: country name (countries.json, NU)
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Niue)
+#: datafiles.py:28 datafiles.py:72
+msgid "Niue"
+msgstr ""
+
+#. TRANSLATORS: country name (countries.json, TK)
+#: datafiles.py:30
+msgid "Tokelau"
+msgstr ""
+
+#. TRANSLATORS: country name (countries.json, WS)
+#: datafiles.py:32
+msgid "Samoa"
+msgstr ""
+
+#. TRANSLATORS: country name (countries.json, TO)
+#: datafiles.py:34
+msgid "Tonga"
+msgstr ""
+
+#. TRANSLATORS: country name (countries.json, FJ)
+#: datafiles.py:36
+msgid "Fiji"
+msgstr ""
+
+#. TRANSLATORS: country name (countries.json, VU)
+#: datafiles.py:38
+msgid "Vanuatu"
+msgstr ""
+
+#. TRANSLATORS: country name (countries.json, PG)
+#: datafiles.py:40
+msgid "Papua New Guinea"
+msgstr ""
+
+#. TRANSLATORS: country name (countries.json, SB)
+#: datafiles.py:42
+msgid "Solomon Islands"
+msgstr ""
+
+#. TRANSLATORS: country name (countries.json, KI)
+#: datafiles.py:44
+msgid "Kiribati"
+msgstr ""
+
+#. TRANSLATORS: country name (countries.json, TV)
+#: datafiles.py:46
+msgid "Tuvalu"
+msgstr ""
+
+#. TRANSLATORS: country name (countries.json, NR)
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Nauru)
+#: datafiles.py:48 datafiles.py:98
+msgid "Nauru"
+msgstr ""
+
+#. TRANSLATORS: country name (countries.json, NC)
+#: datafiles.py:50
+msgid "New Caledonia"
+msgstr ""
+
+#. TRANSLATORS: country name (countries.json, PF)
+#: datafiles.py:52
+msgid "French Polynesia"
+msgstr ""
+
+#. TRANSLATORS: country name (countries.json, WF)
+#: datafiles.py:54
+msgid "Wallis and Futuna"
+msgstr ""
+
+#. TRANSLATORS: country name (countries.json, AS)
+#: datafiles.py:56
+msgid "American Samoa"
+msgstr ""
+
+#. TRANSLATORS: country name (countries.json, GU)
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Guam)
+#: datafiles.py:58 datafiles.py:112
+msgid "Guam"
+msgstr ""
+
+#. TRANSLATORS: country name (countries.json, MH)
+#: datafiles.py:60
+msgid "Marshall Islands"
+msgstr ""
+
+#. TRANSLATORS: country name (countries.json, FM)
+#: datafiles.py:62
+msgid "Micronesia"
+msgstr ""
+
+#. TRANSLATORS: country name (countries.json, PW)
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Palau)
+#: datafiles.py:64 datafiles.py:122
+msgid "Palau"
+msgstr ""
+
+#. TRANSLATORS: country name (countries.json, NZ)
+#: datafiles.py:66
+msgid "New Zealand"
+msgstr ""
+
+#. TRANSLATORS: country name (countries.json, AU)
+#: datafiles.py:68
+msgid "Australia"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Rarotonga)
+#: datafiles.py:70
+msgid "Rarotonga"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Fakaofo)
+#: datafiles.py:74
+msgid "Fakaofo"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Apia)
+#: datafiles.py:76
+msgid "Apia"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Tongatapu)
+#: datafiles.py:78
+msgid "Tongatapu"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Fiji)
+#: datafiles.py:80
+msgid "Suva"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Efate)
+#: datafiles.py:82
+msgid "Port Vila"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Port_Moresby)
+#: datafiles.py:84
+msgid "Port Moresby"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Bougainville)
+#: datafiles.py:86
+msgid "Bougainville"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Guadalcanal)
+#: datafiles.py:88
+msgid "Honiara"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Tarawa)
+#: datafiles.py:90
+msgid "Tarawa (Gilbert Islands)"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Kanton)
+#: datafiles.py:92
+msgid "Kanton (Phoenix Islands)"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Kiritimati)
+#: datafiles.py:94
+msgid "Kiritimati (Line Islands)"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Funafuti)
+#: datafiles.py:96
+msgid "Funafuti"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Noumea)
+#: datafiles.py:100
+msgid "Nouméa"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Tahiti)
+#: datafiles.py:102
+msgid "Tahiti"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Marquesas)
+#: datafiles.py:104
+msgid "Marquesas Islands"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Gambier)
+#: datafiles.py:106
+msgid "Gambier Islands"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Wallis)
+#: datafiles.py:108
+msgid "Wallis"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Pago_Pago)
+#: datafiles.py:110
+msgid "Pago Pago"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Majuro)
+#: datafiles.py:114
+msgid "Majuro"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Pohnpei)
+#: datafiles.py:116
+msgid "Pohnpei"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Chuuk)
+#: datafiles.py:118
+msgid "Chuuk"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Kosrae)
+#: datafiles.py:120
+msgid "Kosrae"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Pacific/Auckland)
+#: datafiles.py:124
+msgid "Auckland"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Australia/Sydney)
+#: datafiles.py:126
+msgid "Sydney, Canberra"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Australia/Melbourne)
+#: datafiles.py:128
+msgid "Melbourne"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Australia/Brisbane)
+#: datafiles.py:130
+msgid "Brisbane"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Australia/Adelaide)
+#: datafiles.py:132
+msgid "Adelaide"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Australia/Darwin)
+#: datafiles.py:134
+msgid "Darwin"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Australia/Perth)
+#: datafiles.py:136
+msgid "Perth"
+msgstr ""
+
+#. TRANSLATORS: time zone place name (countries.json, Australia/Hobart)
+#: datafiles.py:138
+msgid "Hobart"
+msgstr ""
+
+#. TRANSLATORS: language name (countries.json, en_NZ.UTF-8)
+#: datafiles.py:140
+msgid "English (New Zealand)"
+msgstr ""
+
+#. TRANSLATORS: language name (countries.json, en_AU.UTF-8)
+#: datafiles.py:142
+msgid "English (Australia)"
+msgstr ""
+
+#. TRANSLATORS: language name (countries.json, en_US.UTF-8)
+#: datafiles.py:144
+msgid "English (United States)"
+msgstr ""
+
+#. TRANSLATORS: language name (countries.json, en_GB.UTF-8)
+#: datafiles.py:146
+msgid "English (United Kingdom)"
+msgstr ""
+
+#. TRANSLATORS: language name (countries.json, fr_FR.UTF-8)
+#: datafiles.py:148
+msgid "French"
+msgstr ""
+
+#. TRANSLATORS: language name (countries.json, niu_NU)
+#: datafiles.py:150
+msgid "Niuean"
+msgstr ""
+
+#. TRANSLATORS: language name (countries.json, sm_WS)
+#: datafiles.py:152
+msgid "Samoan"
+msgstr ""
+
+#. TRANSLATORS: language name (countries.json, to_TO)
+#: datafiles.py:154
+msgid "Tongan"
+msgstr ""
+
+#. TRANSLATORS: language name (countries.json, bi_VU)
+#: datafiles.py:156
+msgid "Bislama"
+msgstr ""
+
+#. TRANSLATORS: language name (countries.json, tpi_PG)
+#: datafiles.py:158
+msgid "Tok Pisin"
+msgstr ""
+
+#. TRANSLATORS: printer brand (printers.json, epson)
+#: datafiles.py:160
+msgid "Epson"
+msgstr ""
+
+#. TRANSLATORS: printer help (printers.json, epson)
+#: datafiles.py:162
+msgid ""
+"kiriOS includes Epson's free driver for most Epson inkjet printers, and most "
+"Epson printers sold since about 2015 work without any driver. Some newer "
+"inkjets and some Epson scanners need a driver from Epson. kiriOS can't "
+"include it because Epson doesn't allow it. Most of these printers still work "
+"with the steps above. Ask your IT person, or see the guide."
+msgstr ""
+
+#. TRANSLATORS: printer brand (printers.json, hp)
+#: datafiles.py:164
+msgid "HP"
+msgstr ""
+
+#. TRANSLATORS: printer help (printers.json, hp)
+#: datafiles.py:166
+msgid ""
+"kiriOS includes HP's free printer software (HPLIP), so almost every HP "
+"printer works. A few LaserJet printers need an extra part from HP for "
+"scanning or faxing. kiriOS can't include it because HP doesn't allow it. Ask "
+"your IT person, or see the guide."
+msgstr ""
+
+#. TRANSLATORS: printer brand (printers.json, canon)
+#: datafiles.py:168
+msgid "Canon"
+msgstr ""
+
+#. TRANSLATORS: printer help (printers.json, canon)
+#: datafiles.py:170
+msgid ""
+"Most Canon printers sold since about 2015 work without any driver, on the "
+"network or by USB. Some older Canon inkjets and office printers need a "
+"driver from Canon. kiriOS can't include it because Canon doesn't allow it. "
+"Most of these printers still work with the steps above. Ask your IT person, "
+"or see the guide."
+msgstr ""
+
+#. TRANSLATORS: printer brand (printers.json, brother)
+#: datafiles.py:172
+msgid "Brother"
+msgstr ""
+
+#. TRANSLATORS: printer help (printers.json, brother)
+#: datafiles.py:174
+msgid ""
+"kiriOS includes a free driver for Brother black-and-white laser printers, "
+"and most Brother printers sold since about 2015 work without any driver. If "
+"yours is not found, use the steps above."
+msgstr ""
+
+#. TRANSLATORS: printer brand (printers.json, kyocera)
+#: datafiles.py:176
+msgid "Kyocera"
+msgstr ""
+
+#. TRANSLATORS: printer help (printers.json, kyocera)
+#: datafiles.py:178
+msgid ""
+"Most Kyocera office printers work without any driver, or with the general "
+"drivers kiriOS includes. A few models need a driver from Kyocera. kiriOS "
+"can't include it because Kyocera doesn't allow it. Most of these printers "
+"still work with the steps above. Ask your IT person, or see the guide."
+msgstr ""
+
+#. TRANSLATORS: printer brand (printers.json, samsung)
+#: datafiles.py:180
+msgid "Samsung"
+msgstr ""
+
+#. TRANSLATORS: printer help (printers.json, samsung)
+#: datafiles.py:182
+msgid ""
+"kiriOS includes a free driver for older Samsung laser printers. Newer "
+"Samsung printers are made by HP and work like HP printers."
+msgstr ""
+
+#. TRANSLATORS: printer brand (printers.json, ricoh)
+#: datafiles.py:184
+msgid "Ricoh"
+msgstr ""
+
+#. TRANSLATORS: printer help (printers.json, ricoh)
+#: datafiles.py:186
+msgid ""
+"Most Ricoh office printers work without any driver, or with the general "
+"drivers kiriOS includes. If yours is not found, use the steps above."
+msgstr ""
+
+#. TRANSLATORS: printer brand (printers.json, other)
+#: datafiles.py:188 uiwindow.py:831
+msgid "Other"
+msgstr ""
+
+#. TRANSLATORS: printer help (printers.json, other)
+#: datafiles.py:190
+msgid ""
+"Most printers sold since about 2015 work without any driver, on the network "
+"or by USB. kiriOS also includes general drivers for many older printers. If "
+"yours is not found, use the steps above, or ask your IT person."
+msgstr ""
+
+#: uimain.py:131 uitext.py:292 uiwindow.py:423 uiwindow.py:745
+msgid "Welcome to kiriOS"
+msgstr ""
+
+#: uimain.py:162 uiwindow.py:1316 uiwindow.py:1947
+msgid "Something went wrong"
+msgstr ""
+
+#: uimain.py:163
+msgid ""
+"Something went wrong in this window. Nothing was changed. Please tell your "
+"IT person."
+msgstr ""
+
+#: uitext.py:68
+msgid "less than 1 MB"
+msgstr ""
+
+#: uitext.py:101
+#, python-brace-format
+msgid ""
+"Install {app}? Download: up to {download} (less if you already have other "
+"apps). Space needed: up to {space}."
+msgstr ""
+
+#: uitext.py:108
+#, python-brace-format
+msgid ""
+"You are on mobile data or a hotspot. Downloading up to {size} could cost "
+"money."
+msgstr ""
+
+#: uitext.py:110
+#, python-brace-format
+msgid ""
+"kiriOS doesn't know if this connection costs money. Downloading up to {size} "
+"could cost money."
+msgstr ""
+
+#: uitext.py:115
+#, python-brace-format
+msgid "Downloading {app}… {done} of up to {total}"
+msgstr ""
+
+#: uitext.py:120
+#, python-brace-format
+msgid "{app} is installed. You'll find it in the menu under {category}."
+msgstr ""
+
+#: uitext.py:126
+#, python-brace-format
+msgid ""
+"{app} needs up to {space}, and kiriOS keeps 1 GB free so the computer keeps "
+"working. Only {free} is free now. Free up space first, then try again."
+msgstr ""
+
+#: uitext.py:133
+msgid "There isn't enough free space. Nothing more was installed."
+msgstr ""
+
+#: uitext.py:134
+msgid ""
+"The internet connection was lost. What's already downloaded is kept, so "
+"trying again later costs less."
+msgstr ""
+
+#: uitext.py:136
+msgid "You stopped the download. What's already downloaded is kept."
+msgstr ""
+
+#: uitext.py:137
+msgid "The administrator password was not given. Nothing was installed."
+msgstr ""
+
+#: uitext.py:139
+msgid "This app is not available right now. Nothing was installed."
+msgstr ""
+
+#: uitext.py:140
+msgid "This app is already installed."
+msgstr ""
+
+#: uitext.py:141
+msgid "The app could not be installed. Nothing was changed. Try again later."
+msgstr ""
+
+#: uitext.py:148 uitext.py:155
+msgid "The built-in drivers. Nothing extra is needed."
+msgstr ""
+
+#: uitext.py:149
+msgid "NVIDIA's driver for modern cards."
+msgstr ""
+
+#: uitext.py:150
+msgid "NVIDIA's 580 driver for GTX 900 and 1000 series cards."
+msgstr ""
+
+#: uitext.py:151
+msgid ""
+"The built-in open driver (nouveau). NVIDIA no longer makes a driver for this "
+"card."
+msgstr ""
+
+#: uitext.py:153
+msgid ""
+"This NVIDIA card is not in kiriOS's list, so the graphics setup is left as "
+"it is. If the screen works, nothing needs to be done."
+msgstr ""
+
+#: uitext.py:163
+msgid "Graphics: virtual machine display"
+msgstr ""
+
+#: uitext.py:166
+#, python-brace-format
+msgid "Graphics card made by {maker} – no extra driver needed"
+msgstr ""
+
+#: uitext.py:168
+msgid "Graphics card – no extra driver needed"
+msgstr ""
+
+#: uitext.py:174
+msgid "No download needed: everything is already on this computer."
+msgstr ""
+
+#: uitext.py:175
+#, python-brace-format
+msgid "Download: about {size}."
+msgstr ""
+
+#: uitext.py:180
+#, python-brace-format
+msgid ""
+"Download: about {size}. Keep the computer switched on. It must restart "
+"afterwards."
+msgstr ""
+
+#: uitext.py:183
+msgid ""
+"No download needed. Keep the computer switched on. It must restart "
+"afterwards."
+msgstr ""
+
+#: uitext.py:185 uiwindow.py:1460 uiwindow.py:1475 uiwindow.py:1883
+msgid "An administrator password will be asked for."
+msgstr ""
+
+#: uitext.py:190
+#, python-brace-format
+msgid ""
+"You are on mobile data or a hotspot. Downloading about {size} could cost "
+"money."
+msgstr ""
+
+#: uitext.py:192
+#, python-brace-format
+msgid ""
+"kiriOS doesn't know if this connection costs money. Downloading about {size} "
+"could cost money."
+msgstr ""
+
+#: uitext.py:197
+#, python-brace-format
+msgid "The driver needs {need} of free space and only {free} is free."
+msgstr ""
+
+#: uitext.py:204
+msgid ""
+"kiriOS can't tell whether the charger is plugged in. Please plug it in and "
+"try again."
+msgstr ""
+
+#: uitext.py:207
+msgid "The computer is running on its battery. Plug in the charger first."
+msgstr ""
+
+#: uitext.py:208
+#, python-brace-format
+msgid "The battery is at {percent} %. Plug in the charger first."
+msgstr ""
+
+#. TRANSLATORS: {zone} is a place name, {offset} is like "UTC−10".
+#: uitext.py:216
+#, python-brace-format
+msgid "Time zone: {zone} ({offset})"
+msgstr ""
+
+#: uitext.py:220
+#, python-brace-format
+msgid "Time {time} · Date {date} · Money {money} · Paper {paper}"
+msgstr ""
+
+#: uitext.py:225
+#, python-brace-format
+msgid "Country: {country} · Time now: {time} ({zone} time)"
+msgstr ""
+
+#: uitext.py:230
+#, python-brace-format
+msgid "Dates look like {date} · Money looks like {money} · Paper: {paper}"
+msgstr ""
+
+#: uitext.py:235
+#, python-brace-format
+msgid ""
+"Use {language} for dates, numbers and money (the desktop stays in English)"
+msgstr ""
+
+#: uitext.py:240
+#, python-brace-format
+msgid "Clock: {zone} ({offset})"
+msgstr ""
+
+#: uitext.py:244
+#, python-brace-format
+msgid "Dates, numbers and money: {language}"
+msgstr ""
+
+#: uitext.py:248
+#, python-brace-format
+msgid "Language of the desktop: {language}"
+msgstr ""
+
+#: uitext.py:255
+#, python-brace-format
+msgid "{label} ({size})"
+msgstr ""
+
+#: uitext.py:256
+#, python-brace-format
+msgid "Windows drive ({size})"
+msgstr ""
+
+#. TRANSLATORS: the state of a drive ("Open" = it is open now), not the
+#. button "Open" (a verb), which has no context.
+#: uitext.py:262 uitext.py:265
+msgctxt "drive state"
+msgid "Not open"
+msgstr ""
+
+#: uitext.py:263
+msgctxt "drive state"
+msgid "Open, read-only"
+msgstr ""
+
+#: uitext.py:264
+msgctxt "drive state"
+msgid "Open"
+msgstr ""
+
+#: uitext.py:272
+msgid "Updates: this computer is up to date."
+msgstr ""
+
+#: uitext.py:275
+#, python-brace-format
+msgid "Updates are ready, {size} to download."
+msgstr ""
+
+#: uitext.py:276
+msgid "Updates are downloaded and ready to install."
+msgstr ""
+
+#: uitext.py:278
+msgid ""
+"Updates: not checked yet. Open Updates when you are on an unlimited "
+"connection."
+msgstr ""
+
+#: uitext.py:281
+msgid "Updates need your attention."
+msgstr ""
+
+#: uitext.py:282
+msgid "Couldn't read the update status."
+msgstr ""
+
+#. TRANSLATORS: polkit, action org.kirios.hwdetect.install (description)
+#: uitext.py:287
+msgid "Install the graphics driver"
+msgstr ""
+
+#. TRANSLATORS: polkit, action org.kirios.hwdetect.install (message)
+#: uitext.py:289
+msgid ""
+"Installing a graphics driver changes the system. Please enter the "
+"administrator password."
+msgstr ""
+
+#: uitext.py:293
+msgid "Printers, apps, video calls, shared folders, Windows drives and more"
+msgstr ""
+
+#: uitext.py:294
+msgid "Check my graphics driver"
+msgstr ""
+
+#: uitext.py:295
+msgid "Find the graphics card and install the right driver for it"
+msgstr ""
+
+#: uiwindow.py:348
+msgid "Show details"
+msgstr ""
+
+#: uiwindow.py:430
+msgid ""
+"You are trying kiriOS. Nothing you do here is saved. To add apps or drivers, "
+"install it with the “Install kiriOS” icon."
+msgstr ""
+
+#: uiwindow.py:432
+msgid "Install kiriOS"
+msgstr ""
+
+#: uiwindow.py:434
+msgid ""
+"You are not connected to the internet. Everything here still works except "
+"installing apps and drivers."
+msgstr ""
+
+#: uiwindow.py:446
+msgid "Show this window when I sign in"
+msgstr ""
+
+#: uiwindow.py:452 uiwindow.py:1925
+msgid "Help"
+msgstr ""
+
+#: uiwindow.py:453 uiwindow.py:1938
+msgid "About kiriOS"
+msgstr ""
+
+#: uiwindow.py:454
+msgid "Close"
+msgstr ""
+
+#: uiwindow.py:614
+msgid "Please wait until this has finished, or press Stop."
+msgstr ""
+
+#: uiwindow.py:746
+msgid ""
+"What would you like to do? Every button opens a simple page or the right "
+"settings window."
+msgstr ""
+
+#: uiwindow.py:749 uiwindow.py:941
+msgid "Printer or scanner"
+msgstr ""
+
+#: uiwindow.py:749
+msgid "Set up a printer, or scan a page"
+msgstr ""
+
+#: uiwindow.py:751 uiwindow.py:1007 uiwindow.py:1365
+msgid "Get more apps"
+msgstr ""
+
+#: uiwindow.py:751
+msgid "OnlyOffice, apps for Teams and WhatsApp, and more"
+msgstr ""
+
+#: uiwindow.py:753 uiwindow.py:994
+msgid "Video calls"
+msgstr ""
+
+#: uiwindow.py:753
+msgid "Zoom, Teams and Google Meet work in Firefox"
+msgstr ""
+
+#: uiwindow.py:755
+msgid "A folder on another computer in your office"
+msgstr ""
+
+#: uiwindow.py:755
+msgid "Open a shared folder"
+msgstr ""
+
+#: uiwindow.py:757 uiwindow.py:1063
+msgid "A Windows drive won't open"
+msgstr ""
+
+#: uiwindow.py:757
+msgid "Help for drives used with Windows"
+msgstr ""
+
+#: uiwindow.py:759
+msgid "Check your computer uses the right one"
+msgstr ""
+
+#: uiwindow.py:759 uiwindow.py:1156
+msgid "Graphics driver"
+msgstr ""
+
+#: uiwindow.py:761
+msgid "Change your country, time zone and formats"
+msgstr ""
+
+#: uiwindow.py:761
+msgid "Country, time and money"
+msgstr ""
+
+#: uiwindow.py:763
+msgid "Office update cache, faster server, USB"
+msgstr ""
+
+#: uiwindow.py:763 uiwindow.py:1824
+msgid "Updates and downloads"
+msgstr ""
+
+#: uiwindow.py:773
+msgid "For the administrator: these ask for the administrator password"
+msgstr ""
+
+#: uiwindow.py:776 uiwindow.py:1856
+msgid "Not available while you are trying kiriOS."
+msgstr ""
+
+#: uiwindow.py:778 uiwindow.py:1859
+msgid "Show all apps on Flathub"
+msgstr ""
+
+#: uiwindow.py:779 uiwindow.py:1888
+msgid "Make this computer the office update cache…"
+msgstr ""
+
+#: uiwindow.py:781 uiwindow.py:1890
+msgid "Users"
+msgstr ""
+
+#: uiwindow.py:782 uiwindow.py:1891
+msgid "App permissions"
+msgstr ""
+
+#. TRANSLATORS: "Kia orana" is the Cook Islands Maori greeting; keep it as it is.
+#: uiwindow.py:809
+msgid "Kia orana! Welcome to kiriOS."
+msgstr ""
+
+#: uiwindow.py:810
+msgid ""
+"We'll check a few things so your computer is ready. This takes about a "
+"minute."
+msgstr ""
+
+#: uiwindow.py:812
+msgid "Start"
+msgstr ""
+
+#: uiwindow.py:813
+msgid "Skip, take me to the main page"
+msgstr ""
+
+#: uiwindow.py:821
+msgid "Is this right?"
+msgstr ""
+
+#: uiwindow.py:829
+msgid "unknown"
+msgstr ""
+
+#: uiwindow.py:837 uiwindow.py:1715
+msgid "A4"
+msgstr ""
+
+#: uiwindow.py:838
+msgid "Yes, this is right"
+msgstr ""
+
+#. TRANSLATORS: a button: change the country, time zone and formats.
+#: uiwindow.py:840
+msgid "Change"
+msgstr ""
+
+#. TRANSLATORS: a button: skip this step and go on to the next one.
+#: uiwindow.py:842 uiwindow.py:907
+msgid "Skip"
+msgstr ""
+
+#: uiwindow.py:853
+msgid "Your computer is ready"
+msgstr ""
+
+#: uiwindow.py:854
+msgid "These checks use only this computer. They don't use the internet."
+msgstr ""
+
+#: uiwindow.py:858
+msgid "Checking the graphics driver…"
+msgstr ""
+
+#: uiwindow.py:860
+msgid "Graphics: the right graphics driver is in use."
+msgstr ""
+
+#: uiwindow.py:862
+msgid "Graphics: a better graphics driver is available."
+msgstr ""
+
+#: uiwindow.py:863
+msgid "Show me"
+msgstr ""
+
+#: uiwindow.py:865
+msgid "Graphics: couldn't check the graphics driver."
+msgstr ""
+
+#: uiwindow.py:868
+msgid "Checking the printing service…"
+msgstr ""
+
+#: uiwindow.py:870
+msgid ""
+"Printing: printers on your network and USB printers are found by themselves."
+msgstr ""
+
+#: uiwindow.py:873
+msgid "Printing: the printing service is off."
+msgstr ""
+
+#: uiwindow.py:874 uiwindow.py:944
+msgid "Open printer settings"
+msgstr ""
+
+#: uiwindow.py:876
+msgid ""
+"Safety copies: before every update, kiriOS saves a copy so you can go back."
+msgstr ""
+
+#: uiwindow.py:879
+msgid "Safety copies are not available on this computer."
+msgstr ""
+
+#: uiwindow.py:883 uiwindow.py:1193 uiwindow.py:1950
+msgid "Open Updates"
+msgstr ""
+
+#: uiwindow.py:885
+msgid "Finish"
+msgstr ""
+
+#: uiwindow.py:892
+msgid "Is this internet connection unlimited?"
+msgstr ""
+
+#: uiwindow.py:894
+#, python-brace-format
+msgid "Connection: {name}"
+msgstr ""
+
+#: uiwindow.py:894
+msgid "this connection"
+msgstr ""
+
+#: uiwindow.py:895
+msgid ""
+"Choose “Prepaid / pay per MB” for mobile data, a phone hotspot, a pocket Wi-"
+"Fi or a prepaid 4G router. kiriOS then never downloads updates on this "
+"connection without asking."
+msgstr ""
+
+#: uiwindow.py:899
+msgid "Unlimited data"
+msgstr ""
+
+#: uiwindow.py:900
+msgid "Prepaid / pay per MB"
+msgstr ""
+
+#: uiwindow.py:901
+msgid "I'm not sure"
+msgstr ""
+
+#: uiwindow.py:904
+msgid ""
+"“I'm not sure” counts as “Prepaid / pay per MB”. You can change this later "
+"in Updates, Settings."
+msgstr ""
+
+#: uiwindow.py:909 uiwindow.py:1295 uiwindow.py:1445 uiwindow.py:1462
+#: uiwindow.py:1663 uiwindow.py:1732 uiwindow.py:1756
+msgid "Cancel"
+msgstr ""
+
+#: uiwindow.py:919
+msgid "Saving your answer…"
+msgstr ""
+
+#: uiwindow.py:942
+msgid ""
+"Most printers appear by themselves: on the network, or when you plug them in "
+"with USB. You don't need a driver disc. Try printing first."
+msgstr ""
+
+#: uiwindow.py:945
+msgid "Show print jobs"
+msgstr ""
+
+#: uiwindow.py:946
+msgid "Scan a page"
+msgstr ""
+
+#: uiwindow.py:947
+msgid "Add a printer by hand"
+msgstr ""
+
+#: uiwindow.py:948
+msgid "Only if your printer is not in the printer settings list:"
+msgstr ""
+
+#: uiwindow.py:950 uiwindow.py:956
+msgid "My printer isn't found"
+msgstr ""
+
+#: uiwindow.py:952 uiwindow.py:989 uiwindow.py:1009 uiwindow.py:1047
+#: uiwindow.py:1090 uiwindow.py:1151 uiwindow.py:1159 uiwindow.py:1167
+#: uiwindow.py:1210 uiwindow.py:1400 uiwindow.py:1486 uiwindow.py:1591
+#: uiwindow.py:1605 uiwindow.py:1619 uiwindow.py:1642 uiwindow.py:1849
+#: uiwindow.py:1857 uiwindow.py:1894 uiwindow.py:1934 uiwindow.py:1942
+#: uiwindow.py:1958
+msgid "Back"
+msgstr ""
+
+#: uiwindow.py:957
+msgid ""
+"1. Check that the printer is switched on. A network printer must be on the "
+"same network as this computer; a USB printer must be plugged in."
+msgstr ""
+
+#: uiwindow.py:959
+msgid "2. Wait a minute, then look again."
+msgstr ""
+
+#: uiwindow.py:960 uiwindow.py:1086
+msgid "Look again"
+msgstr ""
+
+#: uiwindow.py:961
+msgid ""
+"3. Add it by its IP address: in the printer settings choose “Add printer” "
+"and type the printer's address. Most printers show it on their screen under "
+"Network or Wi-Fi settings, or print it on a “network configuration” page."
+msgstr ""
+
+#: uiwindow.py:965
+msgid "4. Help for your printer's brand:"
+msgstr ""
+
+#: uiwindow.py:968
+msgid "Printer brand"
+msgstr ""
+
+#: uiwindow.py:983
+#, python-brace-format
+msgid "Open {brand}'s support page"
+msgstr ""
+
+#: uiwindow.py:984
+msgid "Open the printer list (OpenPrinting)"
+msgstr ""
+
+#: uiwindow.py:986
+msgid ""
+"kiriOS never downloads or installs printer drivers from a website by itself."
+msgstr ""
+
+#: uiwindow.py:995
+msgid ""
+"Zoom, Microsoft Teams and Google Meet work in Firefox. Open the meeting link "
+"from your email or calendar and choose “Join from your browser”. Nothing "
+"needs to be installed."
+msgstr ""
+
+#: uiwindow.py:998
+msgid "Open Zoom in Firefox"
+msgstr ""
+
+#: uiwindow.py:999
+msgid "Open Teams in Firefox"
+msgstr ""
+
+#: uiwindow.py:1000
+msgid "Open Google Meet"
+msgstr ""
+
+#: uiwindow.py:1002
+msgid "Test my microphone and speakers"
+msgstr ""
+
+#: uiwindow.py:1003
+msgid "Check that the microphone and speakers work before a call:"
+msgstr ""
+
+#: uiwindow.py:1005
+msgid ""
+"Prefer an app? Unofficial apps for Teams (Portal for Teams) and WhatsApp "
+"(ZapZap) are in “Get more apps”."
+msgstr ""
+
+#: uiwindow.py:1014
+msgid "Open a folder on another computer"
+msgstr ""
+
+#: uiwindow.py:1015
+msgid ""
+"Type the address your IT person gave you, for example \\\\office-"
+"pc\\documents."
+msgstr ""
+
+#: uiwindow.py:1019
+msgid "Address of the shared folder"
+msgstr ""
+
+#. TRANSLATORS: a button (a verb): open the shared folder, drive or app.
+#: uiwindow.py:1024 uiwindow.py:1081 uiwindow.py:1383 uiwindow.py:1590
+msgid "Open"
+msgstr ""
+
+#: uiwindow.py:1029
+msgid "That doesn't look like a shared-folder address."
+msgstr ""
+
+#: uiwindow.py:1031
+msgid ""
+"The folder opens in Dolphin. In Dolphin, right-click the folder and choose "
+"“Add to Places” to find it again."
+msgstr ""
+
+#: uiwindow.py:1033
+msgid ""
+"You may be asked for a user name and password. Tick “Remember” to save them "
+"safely."
+msgstr ""
+
+#: uiwindow.py:1035
+msgid "Look for shared folders on this network"
+msgstr ""
+
+#: uiwindow.py:1037
+msgid "Some networks don't show their computers here. Then type the address."
+msgstr ""
+
+#: uiwindow.py:1041
+msgid "Recently opened:"
+msgstr ""
+
+#: uiwindow.py:1064
+msgid ""
+"A drive that was used with Windows sometimes won't open, or opens only for "
+"reading. This happens when Windows did not shut down fully."
+msgstr ""
+
+#: uiwindow.py:1067
+msgid "Looking for Windows drives…"
+msgstr ""
+
+#: uiwindow.py:1069
+msgid ""
+"No Windows drive was found. Plug in the drive, wait a few seconds, then look "
+"again."
+msgstr ""
+
+#: uiwindow.py:1083 uiwindow.py:1137
+msgid "Open the folder"
+msgstr ""
+
+#: uiwindow.py:1087
+msgid "How to fix it for good"
+msgstr ""
+
+#: uiwindow.py:1100
+msgid "Opening the drive…"
+msgstr ""
+
+#: uiwindow.py:1107
+msgid "Couldn't open this drive"
+msgstr ""
+
+#: uiwindow.py:1108
+msgid ""
+"Even opening it only for reading did not work. Show the details to your IT "
+"person."
+msgstr ""
+
+#: uiwindow.py:1125
+msgid "Windows is still holding this drive"
+msgstr ""
+
+#: uiwindow.py:1128
+msgid ""
+"Windows was put to sleep or hibernated, so it did not shut down fully. "
+"Changing files now could damage them."
+msgstr ""
+
+#: uiwindow.py:1131
+msgid ""
+"Windows did not shut down fully. This happens with “Fast Startup” or when "
+"Windows was put to sleep or hibernated. Changing files now could damage them."
+msgstr ""
+
+#: uiwindow.py:1135
+msgid ""
+"It was opened read-only: you can read and copy files, but not change them."
+msgstr ""
+
+#: uiwindow.py:1140
+msgid "Open it to read and copy files"
+msgstr ""
+
+#: uiwindow.py:1142
+msgid "To use it normally:"
+msgstr ""
+
+#: uiwindow.py:1143
+msgid ""
+"Start Windows, then hold Shift while you click Shut down. To stop this "
+"happening again, turn off “Fast Startup” in Windows (Control Panel, Power "
+"Options, “Choose what the power buttons do”)."
+msgstr ""
+
+#: uiwindow.py:1146
+msgid "Show me step by step"
+msgstr ""
+
+#: uiwindow.py:1158
+msgid "Checking your graphics card…"
+msgstr ""
+
+#: uiwindow.py:1163
+msgid "kiriOS couldn't read your graphics card. Please tell your IT person."
+msgstr ""
+
+#: uiwindow.py:1166 uiwindow.py:1210
+msgid "Check again"
+msgstr ""
+
+#: uiwindow.py:1169
+msgid "Graphics found in this computer:"
+msgstr ""
+
+#: uiwindow.py:1177
+msgid "No graphics card was found."
+msgstr ""
+
+#: uiwindow.py:1178
+#, python-brace-format
+msgid "Recommended driver: {driver}"
+msgstr ""
+
+#: uiwindow.py:1181
+msgid ""
+"This computer has two graphics chips. To start an app on the NVIDIA card, "
+"right-click it and choose “Run on discrete GPU”."
+msgstr ""
+
+#: uiwindow.py:1184
+msgid "Your computer is using the right graphics driver."
+msgstr ""
+
+#: uiwindow.py:1186
+msgid ""
+"A better driver is available. It makes the screen faster and videos smoother."
+msgstr ""
+
+#: uiwindow.py:1190
+msgid "Working out the download size…"
+msgstr ""
+
+#: uiwindow.py:1192
+msgid "Install updates first, then try again."
+msgstr ""
+
+#: uiwindow.py:1198
+msgid "To install drivers, install kiriOS first."
+msgstr ""
+
+#: uiwindow.py:1199
+msgid "Install the better driver…"
+msgstr ""
+
+#. TRANSLATORS: {tool} is an app's brand name (NVIDIA Settings, LACT)
+#: uiwindow.py:1204
+#, python-brace-format
+msgid "Open {tool}"
+msgstr ""
+
+#: uiwindow.py:1208
+msgid "Details for IT support"
+msgstr ""
+
+#: uiwindow.py:1222
+msgid "An update is running"
+msgstr ""
+
+#: uiwindow.py:1223
+msgid "An update is running or did not finish. Try again when it has finished."
+msgstr ""
+
+#: uiwindow.py:1226
+msgid "Restart the computer first, then try again."
+msgstr ""
+
+#: uiwindow.py:1253
+msgid "Please plug in the charger"
+msgstr ""
+
+#: uiwindow.py:1273 uiwindow.py:1482
+msgid "There isn't enough free space"
+msgstr ""
+
+#: uiwindow.py:1280 uiwindow.py:1467
+msgid "This connection may cost money"
+msgstr ""
+
+#: uiwindow.py:1282
+msgid ""
+"You can also wait until you are on an unlimited connection, for example at "
+"the office or school."
+msgstr ""
+
+#: uiwindow.py:1284 uiwindow.py:1476
+msgid "Wait for a free connection"
+msgstr ""
+
+#: uiwindow.py:1285 uiwindow.py:1477
+msgid "Download anyway"
+msgstr ""
+
+#: uiwindow.py:1290
+msgid "Install the better driver?"
+msgstr ""
+
+#: uiwindow.py:1294 uiwindow.py:1461
+msgid "Install"
+msgstr ""
+
+#: uiwindow.py:1313 uiwindow.py:1766
+msgid "Nothing was changed"
+msgstr ""
+
+#: uiwindow.py:1314
+msgid "The administrator password was not given. Nothing was changed."
+msgstr ""
+
+#: uiwindow.py:1317
+msgid ""
+"The driver could not be installed because of an internal error. Nothing was "
+"changed. Show the details to your IT person."
+msgstr ""
+
+#: uiwindow.py:1320
+msgid "The driver could not be installed"
+msgstr ""
+
+#: uiwindow.py:1321
+msgid ""
+"The driver could not be installed. Nothing was changed. Try again later."
+msgstr ""
+
+#: uiwindow.py:1333
+msgid "Still not right"
+msgstr ""
+
+#: uiwindow.py:1334
+msgid ""
+"The driver was installed, but kiriOS still recommends a change. Ask your IT "
+"person."
+msgstr ""
+
+#: uiwindow.py:1341
+msgid "Installing the graphics driver"
+msgstr ""
+
+#: uiwindow.py:1342
+msgid "Installing the driver. Do not switch off the computer."
+msgstr ""
+
+#: uiwindow.py:1343
+msgid ""
+"This can take 5 to 15 minutes on older computers. A safety copy is saved "
+"first, so you can go back if something goes wrong."
+msgstr ""
+
+#: uiwindow.py:1348 uiwindow.py:1586 uiwindow.py:1805
+msgid "Done"
+msgstr ""
+
+#: uiwindow.py:1349
+msgid "The driver is installed. Restart the computer to use the new driver."
+msgstr ""
+
+#: uiwindow.py:1351
+msgid "Restart now"
+msgstr ""
+
+#. TRANSLATORS: a button: not now, later (restart or sign out).
+#: uiwindow.py:1353 uiwindow.py:1818
+msgid "Later"
+msgstr ""
+
+#: uiwindow.py:1366
+msgid ""
+"These apps come from Flathub on the internet. kiriOS shows the download size "
+"and asks before anything is downloaded."
+msgstr ""
+
+#: uiwindow.py:1369
+msgid "To add apps, install kiriOS first."
+msgstr ""
+
+#: uiwindow.py:1375
+msgid "Unofficial app: not made by the company whose service it uses."
+msgstr ""
+
+#: uiwindow.py:1378
+msgid "Not checked by Flathub."
+msgstr ""
+
+#: uiwindow.py:1381
+msgid "Installed"
+msgstr ""
+
+#: uiwindow.py:1386
+msgid "Not available right now"
+msgstr ""
+
+#: uiwindow.py:1388 uiwindow.py:1866
+msgid "Checking…"
+msgstr ""
+
+#: uiwindow.py:1390
+msgid "Install…"
+msgstr ""
+
+#: uiwindow.py:1392
+msgid "Checking the size uses a little data."
+msgstr ""
+
+#: uiwindow.py:1394
+msgid "More apps: open Discover"
+msgstr ""
+
+#: uiwindow.py:1395
+msgid ""
+"Discover does not check whether you are on mobile data. Apps there can be "
+"large."
+msgstr ""
+
+#: uiwindow.py:1397
+msgid "Open Discover"
+msgstr ""
+
+#: uiwindow.py:1442
+#, python-brace-format
+msgid "Checking the size of {app}"
+msgstr ""
+
+#: uiwindow.py:1444
+msgid "Checking the size. This uses a little data."
+msgstr ""
+
+#: uiwindow.py:1456
+#, python-brace-format
+msgid "Install {app}?"
+msgstr ""
+
+#: uiwindow.py:1469
+msgid ""
+"The connection changed while downloading, so the download was stopped. "
+"What's already downloaded is kept."
+msgstr ""
+
+#: uiwindow.py:1485 uiwindow.py:1601 uiwindow.py:1843 uiwindow.py:1952
+msgid "Free up space"
+msgstr ""
+
+#: uiwindow.py:1562
+#, python-brace-format
+msgid "Installing {app}"
+msgstr ""
+
+#: uiwindow.py:1564 uiwindow.py:1801 uiwindow.py:1900
+msgid "Waiting for the administrator password…"
+msgstr ""
+
+#: uiwindow.py:1572
+msgid "Download progress"
+msgstr ""
+
+#: uiwindow.py:1575
+msgid ""
+"You can keep working. If the power goes off, what's already downloaded is "
+"kept."
+msgstr ""
+
+#: uiwindow.py:1577
+msgid "Stop"
+msgstr ""
+
+#: uiwindow.py:1597
+msgid "Already installed"
+msgstr ""
+
+#: uiwindow.py:1597
+msgid "Not installed"
+msgstr ""
+
+#: uiwindow.py:1607
+msgid "Try again"
+msgstr ""
+
+#: uiwindow.py:1612
+msgid "You are not connected to the internet"
+msgstr ""
+
+#: uiwindow.py:1614
+msgid "Connect to the internet to download the driver. Nothing was downloaded."
+msgstr ""
+
+#: uiwindow.py:1617
+msgid ""
+"Connect to the internet to install this app. Apps come from Flathub on the "
+"internet. Nothing was downloaded."
+msgstr ""
+
+#: uiwindow.py:1639
+msgid "Where is this computer?"
+msgstr ""
+
+#: uiwindow.py:1641
+msgid "The installer asks for your country. Install kiriOS first."
+msgstr ""
+
+#: uiwindow.py:1647
+msgid "Country"
+msgstr ""
+
+#: uiwindow.py:1651
+msgid "Other…"
+msgstr ""
+
+#: uiwindow.py:1658
+msgid "Choose your time zone and formats in System Settings."
+msgstr ""
+
+#: uiwindow.py:1659
+msgid "Date and time settings"
+msgstr ""
+
+#: uiwindow.py:1661
+msgid "Region and language settings"
+msgstr ""
+
+#: uiwindow.py:1669
+msgid "Time zone"
+msgstr ""
+
+#: uiwindow.py:1685
+msgid ""
+"French formats for dates, numbers and money; the desktop stays in English"
+msgstr ""
+
+#: uiwindow.py:1687
+msgid "Use French for everything"
+msgstr ""
+
+#: uiwindow.py:1695
+msgid "More choices:"
+msgstr ""
+
+#: uiwindow.py:1708 uiwindow.py:1728
+msgid "This language isn't installed on this computer."
+msgstr ""
+
+#: uiwindow.py:1711
+msgid "Preview:"
+msgstr ""
+
+#: uiwindow.py:1718
+msgid ""
+"The desktop and the apps will be in French after you sign out and in again."
+msgstr ""
+
+#: uiwindow.py:1722
+msgid "The language of the desktop stays as it is."
+msgstr ""
+
+#: uiwindow.py:1723
+msgid "Keyboard settings"
+msgstr ""
+
+#: uiwindow.py:1729
+msgid "Use these settings"
+msgstr ""
+
+#: uiwindow.py:1743
+msgid "Change the country settings?"
+msgstr ""
+
+#: uiwindow.py:1753
+msgid ""
+"This changes the clock and the standard formats for everyone on this "
+"computer. An administrator password will be asked for."
+msgstr ""
+
+#: uiwindow.py:1755
+msgid "Change it"
+msgstr ""
+
+#: uiwindow.py:1767
+msgid "Only the clock was changed"
+msgstr ""
+
+#: uiwindow.py:1768
+msgid "The administrator password was not given, or the change was refused."
+msgstr ""
+
+#: uiwindow.py:1769
+msgid "The clock has changed, but the formats could not be changed."
+msgstr ""
+
+#: uiwindow.py:1800
+msgid "Changing the settings"
+msgstr ""
+
+#: uiwindow.py:1806
+msgid ""
+"The clock has changed. Dates and money will look new after you sign out and "
+"in again."
+msgstr ""
+
+#: uiwindow.py:1809
+msgid "You chose your own formats before. They stay as they are."
+msgstr ""
+
+#: uiwindow.py:1810
+msgid "Open Region & Language settings"
+msgstr ""
+
+#: uiwindow.py:1814
+msgid "Sign out now"
+msgstr ""
+
+#: uiwindow.py:1826
+msgid "See and install updates. kiriOS always asks first and shows the size."
+msgstr ""
+
+#: uiwindow.py:1826
+msgid "Updates"
+msgstr ""
+
+#: uiwindow.py:1828
+msgid "Connect to the office update cache"
+msgstr ""
+
+#: uiwindow.py:1829
+msgid ""
+"In an office or school, one computer can download updates once for all the "
+"others. Use it to save data."
+msgstr ""
+
+#: uiwindow.py:1831
+msgid "Find a faster download server"
+msgstr ""
+
+#: uiwindow.py:1832
+msgid ""
+"Tries a few download servers near the Pacific and uses the fastest. Uses "
+"about 1 MB."
+msgstr ""
+
+#: uiwindow.py:1834
+msgid "Update from a USB stick"
+msgstr ""
+
+#: uiwindow.py:1835
+msgid ""
+"Install updates that another kiriOS computer copied to a USB stick. No "
+"internet needed."
+msgstr ""
+
+#: uiwindow.py:1837
+msgid "Copy updates to a USB stick"
+msgstr ""
+
+#: uiwindow.py:1838
+msgid ""
+"Copy this computer's downloaded updates to a USB stick for other computers."
+msgstr ""
+
+#: uiwindow.py:1840
+msgid "Go back to before an update"
+msgstr ""
+
+#: uiwindow.py:1841
+msgid ""
+"If something stopped working after an update, go back to the safety copy "
+"from before it."
+msgstr ""
+
+#: uiwindow.py:1843
+msgid "Delete old downloaded updates to free space on the disk."
+msgstr ""
+
+#: uiwindow.py:1854
+msgid "For the administrator"
+msgstr ""
+
+#: uiwindow.py:1860
+msgid ""
+"Normally kiriOS shows only apps whose maker Flathub has confirmed "
+"(“verified”). “Show all apps” also lists apps that nobody has checked (for "
+"example Zoom). Some, like Zoom, download parts directly from the company. "
+"Only do this if you know which app you need."
+msgstr ""
+
+#: uiwindow.py:1868
+msgid "Flathub is not set up on this computer."
+msgstr ""
+
+#: uiwindow.py:1871
+msgid "Now: only verified apps are shown."
+msgstr ""
+
+#: uiwindow.py:1875
+msgid "Now: the administrator has set a different Flathub filter."
+msgstr ""
+
+#: uiwindow.py:1878
+msgid "Now: all Flathub apps are shown, including unverified ones."
+msgstr ""
+
+#: uiwindow.py:1881
+msgid "Show all apps"
+msgstr ""
+
+#: uiwindow.py:1881
+msgid "Show only verified apps"
+msgstr ""
+
+#: uiwindow.py:1887
+msgid "More for the administrator"
+msgstr ""
+
+#: uiwindow.py:1903
+msgid "Done. Close Discover and open it again to see the change."
+msgstr ""
+
+#: uiwindow.py:1908
+msgid "Nothing was changed."
+msgstr ""
+
+#: uiwindow.py:1914
+msgid "Refreshing the app list…"
+msgstr ""
+
+#: uiwindow.py:1918
+msgid ""
+"Done. The app list will refresh next time you're on an unlimited connection. "
+"Then close Discover and open it again."
+msgstr ""
+
+#: uiwindow.py:1926
+msgid "Open the kiriOS guide"
+msgstr ""
+
+#: uiwindow.py:1927
+msgid "The guide is on this computer, so it opens without the internet."
+msgstr ""
+
+#: uiwindow.py:1929
+msgid "A short tour of the desktop, from KDE."
+msgstr ""
+
+#: uiwindow.py:1929
+msgid "Plasma basics"
+msgstr ""
+
+#: uiwindow.py:1931
+msgid ""
+"Still stuck? Ask the person who looks after your computers. Many windows "
+"have a “Show details” button: show that to them."
+msgstr ""
+
+#: uiwindow.py:1939
+#, python-brace-format
+msgid "kiriOS {version}"
+msgstr ""
+
+#: uiwindow.py:1940
+msgid "Based on Arch Linux."
+msgstr ""
+
+#: uiwindow.py:1941
+msgid "kiriOS is made for the Cook Islands and the Pacific."
+msgstr ""

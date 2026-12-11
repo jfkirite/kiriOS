@@ -1,0 +1,3 @@
+[    5.741827] test-standardpc kiri-update[452]: boot: removed 2 leftover download dirs
+KIRI-BOOT-OK subvol=@ - 6.18.67-1-lts
+[    5.799106] test-standardpc kiri-update[452]: {"code": "ok", "result": {"mode": "normal", "phase": "done", "snapshot": null, "updated": "2026-12-09T16:25:42+00:00"}, "verb": "boot"}

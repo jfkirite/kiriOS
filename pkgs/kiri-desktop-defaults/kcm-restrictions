@@ -1,0 +1,12 @@
+# kiriOS (kiri-desktop-defaults, Phase 6 review): one place for updates.
+# System Settings' "Software Update" page (kcm_updates, from Discover) holds
+# Discover's update settings; on kiriOS updates go through "Updates"
+# (kiri-update), so the page is hidden. KDE kiosk: KAuthorized::authorizeControlModule
+# reads [KDE Control Module Restrictions] from the program's own config (cascaded
+# with kdeglobals). The same file is installed as /etc/xdg/systemsettingsrc
+# (System Settings), /etc/xdg/plasmashellrc (search in the application launcher)
+# and /etc/xdg/krunnerrc (KRunner), because /etc/xdg/kdeglobals is owned by an
+# Arch package (deepin-kwin). "[$i]" locks it, so it cannot be undone per user.
+# An admin can still open it with: systemsettings kcm_updates
+[KDE Control Module Restrictions][$i]
+kcm_updates=false

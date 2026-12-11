@@ -1,0 +1,8 @@
+# kiriOS (user unit): started by kiri-update-notify.path.
+[Unit]
+Description=kiriOS: updates tray icon
+ConditionPathExists=!/run/archiso
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/kiri-update --tray-if-needed

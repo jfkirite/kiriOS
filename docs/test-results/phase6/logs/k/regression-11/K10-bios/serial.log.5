@@ -1,0 +1,13 @@
+[    4.909643] test-standardpc kiri-update[444]: {"code": "ok", "result": {"mode": "normal", "phase": "restored", "snapshot": null, "updated": "2026-12-09T20:42:22+00:00"}, "verb": "boot"}
+KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts
+[    9.276754] test-standardpc kiri-update[718]: journal: restored -> snapshotting
+[    9.325976] test-standardpc kiri-update[718]: journal: snapshotting -> armed
+[    9.583264] test-standardpc kiri-update[718]: recovery entry written for snapshot 4
+[    9.613137] test-standardpc kiri-update[718]: journal: armed -> installing
+[   11.798221] test-standardpc kiri-update[718]: pacman -S --needed --noconfirm -> 0
+[  157.574745] test-standardpc kiri-update[718]: pacman -Su --noconfirm -> 0
+[  157.594425] test-standardpc kiri-update[718]: journal: installing -> installed
+[  158.508015] test-standardpc kiri-update[718]: recovery entry removed
+[  158.533904] test-standardpc kiri-update[718]: journal: installed -> checks-passed
+[  158.655516] test-standardpc kiri-update[718]: journal: checks-passed -> done
+[  158.822299] test-standardpc kiri-update[718]: {"code": "ok", "result": {"apps": null, "phase": "done", "restart_needed": true}, "verb": "finish"}

@@ -1,0 +1,115 @@
+# kiriOS live/installer ISO package list.
+#
+# IMPORTANT: Calamares installs kiriOS by COPYING this live system to the disk,
+# so everything listed here ends up on every installed PC. Only the live-only
+# packages named in Calamares' packages@kiri_removelive step are removed again
+# (kiri-live-overrides, kiri-calamares-config, calamares, ckbcomp,
+# mkinitcpio-archiso, memtest86+, memtest86+-efi, edk2-shell, syslinux,
+# livecd-sounds; livecd-sounds is only used by the speech boot entry).
+# That is why releng's rescue and command-line tools are dropped: nobody
+# should need a terminal, and every package costs download data on updates.
+# The full keep/drop table vs releng is in docs/UPSTREAM-DIFF.md.
+#
+# Names checked with 'pacman -Si' on the Arch builder on 2026-12-08.
+
+# ---- kept from archiso 92-1 releng ----------------------------------------
+alsa-utils
+amd-ucode
+base
+bolt
+brltty
+btrfs-progs
+cryptsetup
+diffutils
+dmidecode
+dnsmasq
+dosfstools
+e2fsprogs
+edk2-shell
+efibootmgr
+espeakup
+exfatprogs
+fatresize
+grub
+intel-ucode
+less
+linux-firmware
+linux-firmware-marvell
+livecd-sounds
+lvm2
+memtest86+
+memtest86+-efi
+mkinitcpio
+mkinitcpio-archiso
+modemmanager
+mtools
+nano
+ntfsprogs
+parted
+ppp
+reflector
+rsync
+smartmontools
+sof-firmware
+squashfs-tools
+sudo
+syslinux
+usb_modeswitch
+usbmuxd
+usbutils
+wireless-regdb
+wpa_supplicant
+xdg-utils
+
+# ---- kiriOS ------------------------------------------------------------------
+# Stable kernel (owner requirement) instead of releng's 'linux'; headers so
+# DKMS drivers (NVIDIA 580xx legacy) can be built offline at install time.
+linux-lts
+linux-lts-headers
+
+# The whole kiriOS desktop: office, printing, Pacific defaults, drives,
+# branding, updater, driver detection, keyring and [kiri] mirrorlist.
+kiri-meta
+# Plasma desktop (kiri-desktop-defaults depends on it; listed so the ISO
+# never silently loses it) and the login manager it uses (D11).
+plasma-meta
+plasma-login-manager
+# Screen reader: the speech boot entry turns it on in the live desktop (D8,
+# kiri-live-overrides' kiri-live-screenreader), and it stays on installed
+# PCs because Plasma's Settings > Accessibility > Screen reader needs it.
+orca
+# Calamares' launcher runs the installer through XWayland (see
+# kiri-live-overrides); plasma-meta pulls this in today, listed to be sure.
+xorg-xwayland
+
+# Live session only (removed by the installer): auto-login, passwordless
+# admin, the "Install kiriOS" icon, the installer and its kiriOS settings.
+kiri-live-overrides
+kiri-calamares-config
+calamares
+ckbcomp
+
+# Installed-system boot and power-cut safety: GRUB with btrfs snapshots in
+# the boot menu, Windows detection for dual boot, snapper + snap-pac
+# (a snapshot before and after every update), and the boot splash.
+os-prober
+snapper
+snap-pac
+grub-btrfs
+# grub-btrfsd watches /.snapshots with inotifywait, but grub-btrfs does not
+# depend on inotify-tools.
+inotify-tools
+plymouth
+# Calamares finds plymouth with 'which plymouth'; 'which' is not in base.
+which
+
+# Games (owner decision 2026-12-10): Arch's native Steam from [multilib], the
+# 32-bit Mesa/Vulkan drivers it needs for Intel and AMD (NVIDIA's 32-bit driver
+# comes with kiri-hwdetect's driver set), and Feral GameMode (64 + 32 bit).
+# steam pulls in steam-devices (controller udev rules).
+steam
+lib32-mesa
+lib32-vulkan-radeon
+lib32-vulkan-intel
+gamemode
+lib32-gamemode

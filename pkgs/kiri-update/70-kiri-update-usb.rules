@@ -1,0 +1,8 @@
+# kiriOS (kiri-update): when a USB drive or SD card with a file system appears,
+# start the user unit kiri-update-usb.service in every logged-in user's session
+# (systemd SYSTEMD_USER_WANTS; block devices are tagged "systemd" by systemd's
+# own 99-systemd.rules). That unit only looks for kiriOS updates on the drive
+# after the desktop has mounted it, and offers them in the tray (design §7).
+# Nothing runs as root and nothing is mounted, copied or installed here.
+ACTION=="add", SUBSYSTEM=="block", ENV{ID_FS_USAGE}=="filesystem", ENV{ID_BUS}=="usb", ENV{SYSTEMD_USER_WANTS}+="kiri-update-usb.service"
+ACTION=="add", SUBSYSTEM=="block", ENV{ID_FS_USAGE}=="filesystem", KERNEL=="mmcblk[0-9]*", ENV{SYSTEMD_USER_WANTS}+="kiri-update-usb.service"

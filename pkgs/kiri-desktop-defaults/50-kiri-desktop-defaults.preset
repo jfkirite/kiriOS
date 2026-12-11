@@ -1,0 +1,13 @@
+# kiri-desktop-defaults: network, mobile data, Bluetooth and the firewall on at
+# boot (PLAN §7). Applied once at install time ("systemctl preset"); a later
+# "disable" by an admin is respected.
+# NetworkManager.service also enables NetworkManager-dispatcher.service and
+# NetworkManager-wait-online.service through its Also= line.
+enable NetworkManager.service
+enable ModemManager.service
+enable bluetooth.service
+enable firewalld.service
+# Login screen (Phase 4, D11): Plasma Login Manager. Its unit has
+# Alias=display-manager.service, so on a PC where another login manager
+# (e.g. sddm) is already enabled, the preset fails quietly and that one stays.
+enable plasmalogin.service

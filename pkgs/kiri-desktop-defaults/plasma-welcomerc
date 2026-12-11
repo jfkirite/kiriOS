@@ -1,0 +1,13 @@
+# kiri-desktop-defaults: KDE's Welcome Center stays quiet; kiriOS's own
+# "Welcome to kiriOS" window (kiri-welcome) greets new users instead, and its
+# Help page still opens KDE's tour ("Plasma basics").
+# - ShowUpdatePage=false: no "What's new" pop-up after Plasma updates.
+# - LastSeenVersion: plasma-welcome treats every user as already welcomed, so
+#   there are not two welcome windows at the first sign-in (docs/PHASE7-DESIGN.md
+#   §10.2) [verified 2026-12-09, Plasma 6.8.4]. An older value than the running
+#   Plasma is harmless while ShowUpdatePage=false.
+# KConfig also reads /etc/xdg, so this is the system-wide default and a user
+# can still change it.
+[General]
+ShowUpdatePage=false
+LastSeenVersion=6.8.4

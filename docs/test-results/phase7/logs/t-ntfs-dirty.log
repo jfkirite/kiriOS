@@ -1,0 +1,47 @@
+[16:17:18] XT-START t-ntfs-dirty
+[16:17:18] guest: g-ntfs2.sh 
+    | K: setdirty: flags@19890=0x0001
+    | flags@535821746=0x0001
+    | K: ntfsinfo: 
+    | K: [B2-dirty] testu udisksctl: Error mounting /dev/vdb1: GDBus.Error:org.freedesktop.UDisks2.Error.Failed: Error mounting /dev/vdb1 at /run/media/testu/WINDATA: wrong fs type, bad option, bad superblock on /dev/vdb1, missing codepage or helper program, or other error rc=1 
+    | K: [B2-dirty] findmnt: 
+    | K: [B2-dirty] dmesg: [  237.009817] ntfs3(vdb1): It is recommened to use chkdsk. [  237.012745] ntfs3(vdb1): volume is dirty and "force" flag is not set! 
+    | K: ntfsinfo: 
+    | K: [B2-dirty-ro] testu udisksctl -o ro: Mounted /dev/vdb1 at /run/media/testu/WINDATA rc=0 
+    | K: [B2-dirty-ro] findmnt: ntfs3 ro,nosuid,nodev,relatime,uid=1000,gid=1000,iocharset=utf8
+    | K: [B2-dirty-ro] dmesg: [  239.735983] ntfs3(vdb1): It is recommened to use chkdsk. 
+    | K: [B2-dirty-ro] write test: touch: cannot touch '/run/media/testu/WINDATA/written-by-testu': Read-only file system
+    | nowrite
+    | K: [B2-dirty-student] student udisksctl: Error mounting /dev/vdb1: GDBus.Error:org.freedesktop.UDisks2.Error.Failed: Error mounting /dev/vdb1 at /run/media/student/WINDATA: wrong fs type, bad option, bad superblock on /dev/vdb1, missing codepage or helper program, or other error rc=1 
+    | K: [B2-dirty-student] findmnt: 
+    | K: [B2-dirty-student] dmesg: [  243.230080] ntfs3(vdb1): It is recommened to use chkdsk. [  243.233397] ntfs3(vdb1): volume is dirty and "force" flag is not set! 
+    | K: [B2-dirty-student-ro] student udisksctl -o ro: Mounted /dev/vdb1 at /run/media/student/WINDATA rc=0 
+    | K: [B2-dirty-student-ro] findmnt: ntfs3 ro,nosuid,nodev,relatime,uid=1001,gid=1001,iocharset=utf8
+    | K: [B2-dirty-student-ro] dmesg: [  245.915390] ntfs3(vdb1): It is recommened to use chkdsk. 
+    | K: [B2-dirty-student-ro] write test: touch: cannot touch '/run/media/student/WINDATA/written-by-student': Read-only file system
+    | nowrite
+    | K: [D2-dirty-ntfs3g] testu udisksctl: Mounted /dev/vdb1 at /run/media/testu/WINDATA rc=0 
+    | K: [D2-dirty-ntfs3g] findmnt: fuseblk rw,nosuid,nodev,relatime,user_id=0,group_id=0,default_permissions,allow_other,blksize=4096
+    | K: [D2-dirty-ntfs3g] dmesg: 
+    | K: [D2-dirty-ntfs3g] write test: wrote
+    | K: ntfsinfo: 
+    | K: [D2-dirty-ntfs3g-student] student udisksctl: Mounted /dev/vdb1 at /run/media/student/WINDATA rc=0 
+    | K: [D2-dirty-ntfs3g-student] findmnt: fuseblk rw,nosuid,nodev,relatime,user_id=0,group_id=0,default_permissions,allow_other,blksize=4096
+    | K: [D2-dirty-ntfs3g-student] dmesg: 
+    | K: [D2-dirty-ntfs3g-student] write test: wrote
+    | K: dbus Mount({}) as testu: Call failed: Error mounting /dev/vdb1 at /run/media/testu/WINDATA: wrong fs type, bad option, bad superblock on /dev/vdb1, missing codepage or helper program, or other error rc=1 
+    | K: dbus Mount({options:ro}) as testu: s "/run/media/testu/WINDATA" rc=0 
+    | K: mountinfo ro flag: ro,nosuid,nodev,relatime ro,uid=1000,gid=1000,iocharset=utf8
+    | K: hibr dbus Mount({}) ntfs-3g first: s "/run/media/testu/WINDATA" rc=0 
+    | K: hibr mountinfo: fuseblk ro,nosuid,nodev,relatime
+    | K: udisksd: unsafe state. Please resume and shutdown Windows fully (no hibernation
+    | K: udisksd: or fast restarting.)
+    | K: udisksd: Could not mount read-write, trying read-only
+    | K: udisksd: Version 2026.11.30 external FUSE 29
+    | K: udisksd: Mounted /dev/vdb1 (Read-Only, label "WINDATA", NTFS 3.1)
+    | K: udisksd: Cmdline options: rw,nodev,nosuid,uhelper=udisks2,uid=1000,gid=1000,windows_names
+    | K: udisksd: Mount options: nodev,nosuid,uhelper=udisks2,allow_other,nonempty,relatime,ro,default_permissions,fsname=/dev/vdb1,blkdev,blksize=4096
+    | K: udisksd: Global ownership and permissions enforced, configuration type 7
+    | wipefs: /dev/vdb1: ignoring nested "dos" partition table on non-whole disk device
+    | wipefs: Use the --force option to force erase.
+    | [exit 0]

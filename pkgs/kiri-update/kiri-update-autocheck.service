@@ -1,0 +1,19 @@
+# kiriOS: automatic check. ExecCondition skips it (no network use at all) unless
+# the schedule is due, the internet is fully connected and the connection is
+# known to be unlimited (§5).
+[Unit]
+Description=kiriOS: automatic update check
+ConditionPathExists=!/run/archiso
+After=network-online.target NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecCondition=/usr/lib/kiri-update/kiri-update-helper autocheck-allowed
+ExecStart=/usr/lib/kiri-update/kiri-update-helper check --auto
+Environment=LC_ALL=C
+SyslogIdentifier=kiri-update
+KillMode=control-group
+KillSignal=SIGINT
+TimeoutStartSec=1h
+TimeoutStopSec=60
+Nice=10

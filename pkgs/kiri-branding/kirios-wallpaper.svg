@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3840 2160" width="3840" height="2160">
+  <title>kiriOS wallpaper</title>
+  <!-- kiriOS default wallpaper. Brand colours: navy #0B3954, teal #12A4A6,
+       light teal #3CC8C4, coral #F2784B, sand #F6EFE3 (docs/branding/README.md).
+       Calm navy-to-teal ocean with soft swell lines and a small vaka. No text. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#082C42"/>
+      <stop offset="0.55" stop-color="#0B3954"/>
+      <stop offset="1" stop-color="#0D5466"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="2880" cy="760" r="1500" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3CC8C4" stop-opacity="0.22"/>
+      <stop offset="0.5" stop-color="#12A4A6" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#12A4A6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0A3550"/>
+      <stop offset="1" stop-color="#072536"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="3840" height="2160" fill="url(#sky)"/>
+  <rect width="3840" height="2160" fill="url(#glow)"/>
+
+  <!-- Swell bands, back to front -->
+  <path d="M0 1450 C 700 1340 1300 1560 1960 1470 S 3240 1330 3840 1420 V 2160 H 0 Z"
+        fill="#12A4A6" fill-opacity="0.10"/>
+  <path d="M0 1610 C 760 1520 1380 1720 2060 1640 S 3320 1520 3840 1600 V 2160 H 0 Z"
+        fill="#12A4A6" fill-opacity="0.13"/>
+  <path d="M0 1790 C 820 1720 1520 1880 2220 1810 S 3420 1730 3840 1800 V 2160 H 0 Z"
+        fill="url(#deep)" fill-opacity="0.85"/>
+
+  <!-- Fine swell lines -->
+  <g fill="none" stroke="#3CC8C4" stroke-linecap="round">
+    <path d="M-40 1380 C 680 1270 1290 1490 1950 1400 S 3230 1260 3880 1350"
+          stroke-width="3" stroke-opacity="0.22"/>
+    <path d="M-40 1540 C 740 1450 1370 1650 2050 1570 S 3310 1450 3880 1530"
+          stroke-width="3" stroke-opacity="0.18"/>
+    <path d="M-40 1730 C 800 1660 1510 1820 2210 1750 S 3410 1670 3880 1740"
+          stroke-width="2.5" stroke-opacity="0.14"/>
+    <path d="M-40 1900 C 860 1840 1600 1990 2300 1925 S 3480 1850 3880 1915"
+          stroke-width="2" stroke-opacity="0.10"/>
+  </g>
+
+  <!-- Small vaka mark (on-dark colours), lower right, clear of a bottom panel.
+       Kept inside the centre 2700 x 1620 px (x 570..3270, y 270..1890) so
+       Plasma's default "Scaled and Cropped" keeps it whole on 16:10, 4:3, 5:4
+       and 21:9 screens (the shipped images are all 16:9): it covers about
+       x 2914..3063, y 1705..1852. -->
+  <g transform="translate(2900 1690) scale(1.7)" opacity="0.92">
+    <path d="M40 70 C29 53 27 33 37 10 C43 30 57 44 84 50 C67 58 53 63 40 70Z" fill="#F2784B"/>
+    <path d="M38 9 L42 76" stroke="#F6EFE3" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+    <path d="M12 74 L90 74 Q86 87 72 87 L30 87 Q16 87 12 74Z" fill="#F6EFE3"/>
+    <path d="M8 95 Q20 89 32 95 T56 95 T80 95 T96 94" stroke="#3CC8C4" stroke-width="4" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>

@@ -1,0 +1,15 @@
+#!/bin/sh
+# kiriOS (kiri-update): adds a static snippet to grub.cfg that sources
+# kiri-recovery.cfg when it exists. kiri-update writes that file (atomically)
+# only while an update is being installed and deletes it when the update
+# finishes or is repaired, so after a power cut GRUB starts the pre-update
+# snapshot by itself after 10 s. Runs after 00_header, so its default and
+# timeout win. A new file: no Arch file is edited. docs/PHASE6-DESIGN.md §8.2.
+set -e
+cat <<'EOF'
+### BEGIN kiriOS recovery entry (09_kiri_recovery) ###
+if [ -f "${prefix}/kiri-recovery.cfg" ]; then
+  source "${prefix}/kiri-recovery.cfg"
+fi
+### END kiriOS recovery entry ###
+EOF

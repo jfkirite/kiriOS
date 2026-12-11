@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  kiriOS (kiri-cache-server, docs/PHASE6-DESIGN.md §2.3, §6): the zone for the ONE
+  office connection an admin picks for "This computer is the office update cache".
+  Same rules as the default "kiri" zone (kiri-desktop-defaults), which is never
+  changed. The update cache port (service kiri-cache, 9129/tcp) is NOT listed here:
+  kiri-cache-server adds it at run time as a rich rule limited to the connection's
+  own IPv4 subnet, only while the cache is running.
+-->
+<zone>
+  <short>kiriOS office</short>
+  <description>kiriOS office network: like the kiriOS zone, and while this computer is the office update cache, other computers on the same local network can get updates from it.</description>
+  <service name="dhcpv6-client"/>
+  <service name="mdns"/>
+  <service name="ipp-client"/>
+  <service name="samba-client"/>
+  <service name="ws-discovery-client"/>
+  <service name="wsdd-discovery"/>
+  <forward/>
+</zone>

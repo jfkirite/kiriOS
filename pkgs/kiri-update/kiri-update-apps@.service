@@ -1,0 +1,16 @@
+# kiriOS: "Update apps only" on a metered or unknown connection (instance
+# "metered"; the helper accepts no other). polkit decides who may start it (§9).
+[Unit]
+Description=kiriOS: update apps (%i connection)
+ConditionPathExists=!/run/archiso
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/kiri-update/kiri-update-helper apps --instance=%i
+Environment=LC_ALL=C
+SyslogIdentifier=kiri-update
+KillMode=control-group
+KillSignal=SIGINT
+TimeoutStartSec=infinity
+TimeoutStopSec=120

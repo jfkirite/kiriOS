@@ -1,0 +1,42 @@
+[09:30:58] XT-START usb
+[09:30:58] stick: 8 GB FAT32 image (the usual format of a USB stick), label KIRISTICK
+    | >> aged-uefi-XusbA: started AGED-UEFI VM, pid 327440, user-mode network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-XusbA/serial.log
+[09:31:13] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts
+>> aged-uefi-XusbA: booted after 15s of waiting
+    | K: mirrors=Server = http://10.0.2.2:9131/repo/d1/$repo/os/$arch Server = http://10.0.2.2:8091/kiri 
+    | K: nm-metered=u 2
+    | K: check={"code": "ok", "result": {"blocked": false, "changed": true, "check_bytes": 9258947, "count": 389, "download_bytes": 2163257355, "held": false}, "verb": "check"
+    | K: download={"code": "ok", "result": {"apps": null, "system_bytes": 2163257355}, "verb": "download"}
+    | K: install={"code": "ok", "result": {"apps": null, "phase": "done", "restart_needed": true}, "verb": "finish"}
+    | K: journal=done
+    | total 24
+    | drwxr-xr-x 1 root root    46 Dec  9 09:31 .
+    | drwxr-xr-x 1 root root    58 Dec  9 09:35 ..
+    | -rw-r--r-- 1 root root 14975 Dec  9 09:31 arch-news.xml
+    | -rw-r--r-- 1 root root  5282 Dec  9 09:31 state.json
+    | [exit 0]
+[09:35:22] PASS: VM A updated (journal done)
+[09:35:22] guest: g-mount.sh 
+    | K: stick=/dev/sda part=/dev/sda rm/hotplug=1 0
+    | Mounted /dev/sda at /run/media/testu/KIRISTICK
+    | K: mountpoint=/run/media/testu/KIRISTICK fstype=vfat
+    | [exit 0]
+    | K: export-size {'bytes': 2172631253, 'free': 8573157376, 'packages': 389}
+    | K: export-oserror [Errno 22] Invalid argument: '/run/media/testu/KIRISTICK/kiriOS-updates/pkg/alsa-card-profiles-1:1.6.12-1-x86_64.pkg.tar.zst'
+    | /run/media/testu/KIRISTICK/kiriOS-updates:
+    | news
+    | pkg
+    | sync
+    | 
+    | /run/media/testu/KIRISTICK/kiriOS-updates/sync:
+    | core.db
+    | extra.db
+    | kiri.db
+    | kiri.db.sig
+    | K: stick-pkg-files=0
+    | K: encoded-names=0
+    | Error looking up object with path block_devices/sda1
+    | [exit 0]
+[09:35:27] FAIL: export to a FAT32 stick: K: export-oserror [Errno 22] Invalid argument: '/run/media/testu/KIRISTICK/kiriOS-updates/pkg/alsa-card-profiles-1:1.6.12-1-x86_64.pkg.tar.zst'
+[09:35:32] XT-RESULT usb: FAIL (1)

@@ -1,0 +1,3 @@
+# kiriOS (kiri-cache-server): the office update cache is OFF on every PC until an
+# admin switches it on in Updates -> Settings (docs/PHASE6-DESIGN.md §14 Q5).
+disable pacoloco.service

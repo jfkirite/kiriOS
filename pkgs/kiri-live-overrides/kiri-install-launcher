@@ -1,0 +1,112 @@
+#!/bin/bash
+# kiri-install-launcher: start the Calamares installer as root from the kiriOS
+# live session (Plasma 6.8, Wayland). Run by the "Install kiriOS" icon.
+# LIVE ISO only (package kiri-live-overrides, removed by the installer).
+#
+# Why this way:
+# - Calamares must run as root (it partitions disks and writes the new
+#   system). Upstream's own calamares.desktop (3.4.3) runs
+#   'pkexec calamares'. We use pkexec too, but through /usr/bin/env so a few
+#   session values can be passed explicitly (pkexec itself clears the
+#   environment); polkit then uses its generic pkexec action, which
+#   49-kiri-live.rules allows without a password. Only the Wayland fallback
+#   below differs.
+# - Under Plasma Wayland, DISPLAY points at KWin's XWayland server, so the
+#   root Calamares window is an X11 window shown through XWayland. This is the
+#   usual way root GUI apps run on Wayland: root is never given the live
+#   user's Wayland socket or runtime directory. The only user values root
+#   gets are DISPLAY/XAUTHORITY, the session bus address and the live user's
+#   config folder (for the keyboard layout, see below), plus the
+#   accessibility bus on the speech boot entry.
+#   Risks: on HiDPI screens an XWayland window may look a little blurry, and
+#   if XWayland were ever disabled, DISPLAY would be empty (see the fallback).
+# - No password prompt: polkit rule 49-kiri-live.rules gives the live user
+#   "yes" for every action while logged in at this computer.
+# - Fallback without XWayland: run Calamares as a native Wayland client on the
+#   live user's compositor socket (an absolute WAYLAND_DISPLAY path works
+#   without XDG_RUNTIME_DIR; root can open the socket). Qt then warns that
+#   root has no runtime directory and uses /tmp/runtime-root instead.
+set -u
+
+title="Install kiriOS"
+calamares=/usr/bin/calamares
+
+# Show a message in a window (the user never sees a terminal), and in the log.
+say_error() {
+    echo "kiri-install-launcher: $1" >&2
+    if command -v kdialog >/dev/null 2>&1; then
+        kdialog --title "${title}" --error "$1" >/dev/null 2>&1 || true
+    fi
+}
+
+if [[ ! -x "${calamares}" ]]; then
+    say_error "The installer (Calamares) is missing from this live system. Please download the kiriOS ISO again."
+    exit 1
+fi
+
+# One installer at a time: a second click while it starts up (it can take a
+# few seconds on old PCs) must not open a second copy.
+if pgrep -x calamares >/dev/null 2>&1; then
+    exit 0
+fi
+
+if [[ -n "${DISPLAY:-}" ]] && grep -qw 'accessibility=on' /proc/cmdline; then
+    # Speech boot entry: the Orca screen reader (kiri-live-screenreader) must
+    # be able to read the installer. Qt finds the accessibility bus through
+    # the session bus, which pkexec's clean root environment does not have,
+    # so hand root the live user's session bus and accessibility bus
+    # addresses (D-Bus lets root connect to another user's bus). This gives
+    # root nothing new: in the live session the live user is root anyway.
+    # Going through /usr/bin/env means polkit's generic pkexec action is
+    # used instead of Calamares' own; 49-kiri-live.rules allows it without a
+    # password and DISPLAY/XAUTHORITY are passed explicitly.
+    a11y_bus="$(busctl --user call org.a11y.Bus /org/a11y/bus org.a11y.Bus GetAddress 2>/dev/null \
+        | sed -n 's/^s "\(.*\)"$/\1/p')"
+    # XDG_CONFIG_HOME: see the normal case below (keyboard layout).
+    pkexec /usr/bin/env DISPLAY="${DISPLAY}" XAUTHORITY="${XAUTHORITY:-}" \
+        DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-}" \
+        XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-${HOME}/.config}" \
+        AT_SPI_BUS_ADDRESS="${a11y_bus}" QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1 \
+        "${calamares}" "$@"
+    rc=$?
+elif [[ -n "${DISPLAY:-}" ]]; then
+    # Normal case: XWayland. Two live-session values are handed to root on
+    # purpose, so that a keyboard layout picked on the installer's Keyboard
+    # page also changes the live desktop's layout (kiri-calamares-config
+    # keyboard.conf, configure.kwin: true). Otherwise a user who picks e.g.
+    # French would type the new account's password on the US layout and
+    # could not log in after the install.
+    #   XDG_CONFIG_HOME: Calamares rewrites the first kxkbrc it finds; this
+    #     makes that the live user's ~/.config/kxkbrc (ISO profile), not
+    #     root's.
+    #   DBUS_SESSION_BUS_ADDRESS: Calamares then tells KWin to reload the
+    #     layout on the live user's session bus (D-Bus lets root connect).
+    # This gives root nothing new: in the live session the live user is root
+    # anyway. Going through /usr/bin/env means polkit's generic pkexec action
+    # is used instead of Calamares' own; 49-kiri-live.rules allows it without
+    # a password, and DISPLAY/XAUTHORITY are passed explicitly.
+    pkexec /usr/bin/env DISPLAY="${DISPLAY}" XAUTHORITY="${XAUTHORITY:-}" \
+        DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-}" \
+        XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-${HOME}/.config}" \
+        "${calamares}" "$@"
+    rc=$?
+elif [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
+    sock="${WAYLAND_DISPLAY}"
+    [[ "${sock}" == /* ]] || sock="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/${sock}"
+    pkexec /usr/bin/env QT_QPA_PLATFORM=wayland WAYLAND_DISPLAY="${sock}" \
+        "${calamares}" "$@"
+    rc=$?
+else
+    say_error "No graphical session was found, so the installer cannot open its window."
+    exit 1
+fi
+
+# pkexec(1): 127 = not authorised or an error, 126 = the password dialog was
+# dismissed. Calamares' own errors are shown in its window and logged in
+# /root/.cache/calamares/session.log.
+case "${rc}" in
+    126|127)
+        say_error "The installer could not get administrator rights (pkexec error ${rc}). Please restart the computer and try again."
+        ;;
+esac
+exit "${rc}"

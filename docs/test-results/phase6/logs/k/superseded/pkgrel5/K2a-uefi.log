@@ -1,0 +1,48 @@
+[03:42:10] ==== K2a on UEFI (VM aged-uefi-K2a) ====
+    | >> aged-uefi-K2a: started AGED-UEFI VM, pid 3826319, user-mode network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-K2a/serial.log
+>> aged-uefi-K2a: booted after 15s of waiting
+[03:42:26] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts (16s after start)
+[03:42:26] guest: setup
+    | Connection successfully reapplied to device 'enp0s2'.
+    | K: nm-metered=u 2
+    | K: canary=0f280757e9a917d8
+    | K: versions=linux-lts 6.18.63-2 glibc 2.44+r50+g1848099f063e-1 mesa 1:26.2.7-1 plasma-workspace 6.8.2-1 kiri-update 2026.12.09-5 
+    | K: uname=6.18.63-2-lts
+    | K: failed-units=
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+[03:42:29] guest: check
+    | K: check-rc=0
+    | K: check-secs=10
+    | K: check-result={"code": "ok", "result": {"blocked": false, "changed": true, "check_bytes": 9258664, "count": 385, "download_bytes": 2154301069, "held": false}, "verb": "check"}
+    | K: plan=count 385 download_bytes 2154301069 installed_bytes 5237221271 kernel True restart True keyrings ['archlinux-keyring'] held False blocked None
+    | PASS: check unit
+    | [exit 0]
+[03:42:39] guest: download
+    | K: download-remaining-before=2154301069
+    | K: download-rc=0
+    | K: download-secs=26
+    | K: download-result={"code": "ok", "result": {"apps": null, "system_bytes": 2154301069}, "verb": "download"}
+    | K: download-remaining-after=0
+    | PASS: download unit
+    | [exit 0]
+[03:43:06] == K2a: snapper create done (orphan pre), journal still 'snapshotting'
+[03:43:06] guest: arm snapshotting - no
+    | K: pacman-log-offset=56314
+    | K: started=kiri-update-install.service pauses=snapshotting trigger=- freeze=no
+    | [exit 0]
+[03:43:09] at pause: KIRI-PAUSE snapshotting
+[03:43:09] guest: at-pause snapper-pre canary2
+    | K: orphan-pre=3 (kiri-id 2026-12-09T134309Z-b29a1c); journal phase snapshotting
+    | K: canary=13c06853c6ef1b24
+    | [exit 0]
+>> aged-uefi-K2a: QEMU pid 3826319 killed (-9)
+[03:43:10] POWER CUT at pause snapshotting
+    | >> aged-uefi-K2a: started AGED-UEFI VM, pid 3827112, user-mode network, kept overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-K2a/serial.log

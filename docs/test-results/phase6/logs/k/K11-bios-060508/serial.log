@@ -1,0 +1,3 @@
+[    3.320258] test-standardpc kiri-update[449]: boot: removed /var/lib/pacman/db.lck
+KIRI-BOOT-OK subvol=@snapshots/3/snapshot /tmp.zzhWO7 6.18.63-2-lts
+[    3.531717] test-standardpc kiri-update[449]: {"code": "ok", "result": {"mode": "safe", "phase": "installing", "snapshot": 3, "updated": "2026-12-09T16:06:40+00:00"}, "verb": "boot"}

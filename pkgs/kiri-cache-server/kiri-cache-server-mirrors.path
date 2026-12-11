@@ -1,0 +1,9 @@
+# kiriOS (kiri-cache-server): when the Arch mirrorlist changes ("Find a
+# faster download server"), let a running office cache
+# follow it at once instead of at the next reboot. Pulled in by pacoloco.service.
+[Unit]
+Description=kiriOS office update cache: follow mirrorlist changes
+ConditionPathExists=!/run/archiso
+
+[Path]
+PathChanged=/etc/pacman.d/mirrorlist

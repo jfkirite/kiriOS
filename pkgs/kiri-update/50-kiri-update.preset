@@ -1,0 +1,4 @@
+# kiriOS (kiri-update): automatic checks (they only run on unlimited
+# connections) and the boot-time tidy-up.
+enable kiri-update-autocheck.timer
+enable kiri-update-boot.service

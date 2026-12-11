@@ -1,0 +1,251 @@
+[09:24:24] ==== K10 on UEFI (VM aged-uefi-K10) ====
+    | >> aged-uefi-K10: started AGED-UEFI VM, pid 321911, user-mode network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-K10/serial.log
+>> aged-uefi-K10: booted after 13s of waiting
+[09:24:37] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts (13s after start)
+[09:24:37] guest: setup
+    | Connection successfully reapplied to device 'enp0s2'.
+    | K: nm-metered=u 2
+    | K: qkk-baseline=9 warning/error lines
+    | K: canary=211cbbe43d5fe467
+    | K: versions=linux-lts 6.18.63-2 glibc 2.44+r50+g1848099f063e-1 mesa 1:26.2.7-1 plasma-workspace 6.8.2-1 kiri-update 2026.12.09-11 
+    | K: uname=6.18.63-2-lts
+    | K: failed-units=
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+[09:25:54] guest: check
+    | K: check-rc=0
+    | K: check-secs=9
+    | K: check-result={"code": "ok", "result": {"blocked": false, "changed": true, "check_bytes": 9258947, "count": 389, "download_bytes": 2163257355, "held": false}, "verb": "check"}
+    | K: plan=count 389 download_bytes 2163257355 installed_bytes 5279153160 kernel True restart True keyrings ['archlinux-keyring'] held False blocked None
+    | PASS: check unit
+    | [exit 0]
+[09:26:03] guest: download
+    | K: download-remaining-before=2163257355
+    | K: download-rc=0
+    | K: download-secs=25
+    | K: download-result={"code": "ok", "result": {"apps": null, "system_bytes": 2163257355}, "verb": "download"}
+    | K: download-remaining-after=0
+    | PASS: download unit
+    | [exit 0]
+[09:26:30] guest: arm - pct:50 yes
+    | K: pacman-log-offset=64946
+    | K: started=kiri-update-install.service pauses=- trigger=pct:50 freeze=yes
+    | [exit 0]
+>> aged-uefi-K10: QEMU pid 321911 killed (-9)
+[09:27:10] POWER CUT at: KIRI-TRIG canary=891231713999ac70 pct:50 (194/388) upgrading union [frozen] KIRI-END
+    | >> aged-uefi-K10: started AGED-UEFI VM, pid 324755, user-mode network, kept overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-K10/serial.log
+>> aged-uefi-K10: booted after 17s of waiting
+[09:27:27] booted: KIRI-BOOT-OK subvol=@snapshots/3/snapshot /tmp.1xLzI7 6.18.63-2-lts (17s after start)
+[09:27:27] guest: state
+    | K: subvol=@snapshots/3/snapshot
+    | K: rootfs=overlay
+    | K: uname=6.18.63-2-lts
+    | K: safe=yes
+    | K: journal=phase=installing pre=3 id=2026-12-09T192634Z-3fc6f6 pacman_rc= reasons=
+    | K: boot-json={  "mode": "safe",  "phase": "installing",  "snapshot": 3,  "updated": "2026-12-09T19:27:25+00:00"}
+    | K: boot-unit=Result=success ExecMainStatus=0 
+    | K: recovery-cfg=absent
+    | K: db-lck=real=no staging=no
+    | K: download-dirs=0
+    | K: sync-bak=absent
+    | K: versions=linux-lts 6.18.63-2 glibc 2.44+r50+g1848099f063e-1 mesa 1:26.2.7-1 plasma-workspace 6.8.2-1 
+    | K: versions-vs-before=same
+    | K: sync-vs-before=same
+    | K: canary=891231713999ac70
+    | K: failed-units=
+    | K: system-state=running
+    | K: remount-fs=masked-runtime
+    | K: busy=unfinished
+    | rc=1
+    | K: snapshots=(overlay root: snapper does not work on /)
+    | --- kiri-update journal lines this boot:
+    | [    4.236985] test-standardpc kiri-update[452]: boot: removed /var/lib/pacman/db.lck
+    | [    4.241020] test-standardpc kiri-update[452]: boot: removed 2 leftover download dirs
+    | [    4.472059] test-standardpc kiri-update[452]: {"code": "ok", "result": {"mode": "safe", "phase": "installing", "snapshot": 3, "updated": "2026-12-09T19:27:25+00:00"}, "verb": "boot"}
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+[09:27:28] guest: expect-safe
+    | PASS: safety copy booted (@snapshots/3/snapshot)
+    | PASS: snapshot is journal N=3
+    | PASS: kiri.safe=1 on the command line
+    | PASS: root is overlay
+    | PASS: systemd-remount-fs masked-runtime
+    | PASS: no failed units
+    | PASS: boot.json mode safe
+    | PASS: safety copy has the old versions
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+[09:27:28] == K10: cut in the restore, before exch
+[09:27:28] guest: arm restore-before-exch - no kiri-update-restore.service
+    | K: pacman-log-offset=80555
+    | K: started=kiri-update-restore.service pauses=restore-before-exch trigger=- freeze=no
+    | [exit 0]
+>> aged-uefi-K10: QEMU pid 324755 killed (-9)
+[09:27:30] POWER CUT at pause restore-before-exch
+    | >> aged-uefi-K10: started AGED-UEFI VM, pid 325291, user-mode network, kept overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-K10/serial.log
+>> aged-uefi-K10: booted after 17s of waiting
+[09:27:47] booted: KIRI-BOOT-OK subvol=@snapshots/3/snapshot /tmp.PrZZsQ 6.18.63-2-lts (17s after start)
+[09:27:47] guest: state
+    | K: subvol=@snapshots/3/snapshot
+    | K: rootfs=overlay
+    | K: uname=6.18.63-2-lts
+    | K: safe=yes
+    | K: journal=phase=installing pre=3 id=2026-12-09T192634Z-3fc6f6 pacman_rc= reasons=
+    | K: boot-json={  "mode": "safe",  "phase": "installing",  "snapshot": 3,  "updated": "2026-12-09T19:27:46+00:00"}
+    | K: boot-unit=Result=success ExecMainStatus=0 
+    | K: recovery-cfg=absent
+    | K: db-lck=real=no staging=no
+    | K: download-dirs=0
+    | K: sync-bak=absent
+    | K: versions=linux-lts 6.18.63-2 glibc 2.44+r50+g1848099f063e-1 mesa 1:26.2.7-1 plasma-workspace 6.8.2-1 
+    | K: versions-vs-before=same
+    | K: sync-vs-before=same
+    | K: canary=891231713999ac70
+    | K: failed-units=
+    | K: system-state=running
+    | K: remount-fs=masked-runtime
+    | K: busy=unfinished
+    | rc=1
+    | K: snapshots=(overlay root: snapper does not work on /)
+    | --- kiri-update journal lines this boot:
+    | [    4.285722] test-standardpc kiri-update[452]: boot: removed /var/lib/pacman/db.lck
+    | [    4.516100] test-standardpc kiri-update[452]: {"code": "ok", "result": {"mode": "safe", "phase": "installing", "snapshot": 3, "updated": "2026-12-09T19:27:46+00:00"}, "verb": "boot"}
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+[09:27:48] guest: expect-safe
+    | PASS: safety copy booted (@snapshots/3/snapshot)
+    | PASS: snapshot is journal N=3
+    | PASS: kiri.safe=1 on the command line
+    | PASS: root is overlay
+    | PASS: systemd-remount-fs masked-runtime
+    | PASS: no failed units
+    | PASS: boot.json mode safe
+    | PASS: safety copy has the old versions
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+[09:27:48] == K10: cut in the restore, after exch
+[09:27:48] guest: arm restore-after-exch - no kiri-update-restore.service
+    | K: pacman-log-offset=80555
+    | K: started=kiri-update-restore.service pauses=restore-after-exch trigger=- freeze=no
+    | [exit 0]
+>> aged-uefi-K10: QEMU pid 325291 killed (-9)
+[09:27:49] POWER CUT at pause restore-after-exch
+    | >> aged-uefi-K10: started AGED-UEFI VM, pid 325850, user-mode network, kept overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-K10/serial.log
+>> aged-uefi-K10: booted after 13s of waiting
+[09:28:02] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts (13s after start)
+[09:28:02] guest: state
+    | K: subvol=@
+    | K: rootfs=btrfs
+    | K: uname=6.18.63-2-lts
+    | K: safe=no
+    | K: journal=phase=restored pre=3 id=2026-12-09T192634Z-3fc6f6 pacman_rc= reasons=["restore-finished-at-boot"]
+    | K: boot-json={  "mode": "restored",  "phase": "restored",  "restored": {    "journal_id": "2026-12-09T192634Z-3fc6f6",    "mode": "repair",    "restored": "2026-12-09T19:27:48+00:00",    "snapshot": 3,    "snapshot_date": "2026-12-09 19:26:34"  },  "snapshot": null,  "updated": "2026-12-09T19:28:00+00:00"}
+    | K: boot-unit=Result=success ExecMainStatus=0 
+    | K: recovery-cfg=absent
+    | K: db-lck=real=no staging=no
+    | K: download-dirs=0
+    | K: sync-bak=absent
+    | K: versions=linux-lts 6.18.63-2 glibc 2.44+r50+g1848099f063e-1 mesa 1:26.2.7-1 plasma-workspace 6.8.2-1 
+    | K: versions-vs-before=same
+    | K: sync-vs-before=same
+    | K: canary=891231713999ac70
+    | K: failed-units=
+    | K: system-state=running
+    | K: remount-fs=enabled-runtime
+    | K: busy=rc=0
+    | K: snapshots=0,single,,current,;2,single,,"kiriOS installed (aged test base, Arch 2026/11/14)",important=yes;
+    | --- kiri-update journal lines this boot:
+    | [    5.170238] test-standardpc kiri-update[448]: journal: installing -> restored
+    | [    5.229891] test-standardpc kiri-update[448]: boot: deleting orphan pre snapshots [3]
+    | [    5.261616] test-standardpc kiri-update[448]: renamed leftover @kiri-new to @kiri-old-20261209-092800
+    | [    5.318276] test-standardpc kiri-update[448]: {"code": "ok", "result": {"mode": "restored", "phase": "restored", "restored": {"journal_id": "2026-12-09T192634Z-3fc6f6", "mode": "repair", "restored": "2026-12-09T19:27:48+00:00", "snapshot": 3, "snapshot_date": "2026-12-09 19:26:34"}, "snapshot": null, "updated": "2026-12-09T19:28:00+00:00"}, "verb": "boot"}
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+[09:28:03] guest: verify-repaired 891231713999ac70
+    | PASS: root is @ (@)
+    | PASS: root is btrfs
+    | PASS: pacman -Dk clean
+    | PASS: old versions (= before the update)
+    | K: qkk-summary=385 packages checked, 1 with altered files, 9 warnings
+    | PASS: pacman -Qkk targets: no errors
+    | PASS: systemctl --failed empty
+    | PASS: no kiri-recovery.cfg
+    | PASS: no db.lck (real DB)
+    | PASS: no db.lck (staging DB)
+    | K: qkk-vs-baseline=9 lines before, 0 new
+    | PASS: pacman -Qkk: nothing new compared with before the update
+    | PASS: /home canary unchanged (891231713999ac70)
+    | K: journal=phase=restored
+    | K: boot-json={  "mode": "restored",  "phase": "restored",  "restored": {    "journal_id": "2026-12-09T192634Z-3fc6f6",    "mode": "repair",    "restored": "2026-12-09T19:27:48+00:00",    "snapshot": 3,    "snapshot_date": "2026-12-09 19:26:34"  },  "snapshot": null,  "updated": "2026-12-09T19:28:00+00:00"}
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+[09:30:11] guest: expect-restored
+    | PASS: journal restored
+    | K: top-level=@ @cache @home @kiri-old-20261209-092800 @log @snapshots @swap 
+    | PASS: no @kiri-new left
+    | PASS: old root kept as @kiri-old-20261209-092800 
+    | K: default-subvol=ID 5 (FS_TREE)
+    | [exit 0]
+[09:30:11] guest: poweroff
+    | poweroff in 1s
+    | [exit 0]
+    | >> aged-uefi-K10: started AGED-UEFI VM, pid 326971, no network, kept overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-K10/serial.log
+>> aged-uefi-K10: booted after 13s of waiting
+[09:30:44] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts (13s after start)
+[09:30:44] guest: finish
+    | PASS: no network card (offline)
+    | K: remaining-before=0
+    | PASS: nothing left to download (0 bytes)
+    | K: install-rc=0
+    | K: install-secs=187
+    | K: install-result={"code": "ok", "result": {"apps": null, "phase": "done", "restart_needed": true}, "verb": "finish"}
+    | PASS: install unit (offline)
+    | PASS: journal done
+    | PASS: pacman --dbpath $S -Qu empty (pacman exit 1, nothing listed)
+    | PASS: pending plan empty (count 0)
+    | PASS: no kiri-recovery.cfg
+    | K: cache-files=before=778 after=780 (paccache may remove old versions)
+    | K: versions=linux-lts 6.18.67-1 glibc 2.44+r78+gfcfb867c58ab-1 mesa 1:26.3.1-3 plasma-workspace 6.8.4-1 
+    | K: snapshots=0,single,,current;2,single,,"kiriOS installed (aged test base, Arch 2026/11/14)";4,pre,,Before update;5,post,4,After update;
+    | [exit 0]
+[09:33:54] guest: poweroff
+    | poweroff in 1s
+    | [exit 0]
+    | >> aged-uefi-K10: started AGED-UEFI VM, pid 327959, no network, kept overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-K10/serial.log
+>> aged-uefi-K10: booted after 14s of waiting
+[09:34:12] booted: KIRI-BOOT-OK subvol=@ - 6.18.67-1-lts (14s after start)
+[09:34:12] guest: after-finish-boot
+    | PASS: normal @ after the update
+    | PASS: running the new kernel 6.18.67-1-lts
+    | PASS: modinfo -k 6.18.67-1-lts nvidia: 580.196.11
+    | PASS: systemctl --failed empty
+    | K: versions=linux-lts 6.18.67-1 glibc 2.44+r78+gfcfb867c58ab-1 mesa 1:26.3.1-3 plasma-workspace 6.8.4-1 
+    | [exit 0]
+[09:34:13] guest: poweroff
+    | poweroff in 1s
+    | [exit 0]
+[09:34:25] ==== K10 UEFI: PASS (0 failed checks, rc 0, 10 min) ====
+>> aged-uefi-K10: removed /home/builder/kirios-vm/p6/run/aged-uefi-K10

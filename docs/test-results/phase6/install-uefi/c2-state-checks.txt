@@ -1,0 +1,96 @@
+===C2-BEGIN
++ ps -eo user,pid,args
++ grep --color=auto -i kiri
++ grep --color=auto -v grep
++ ls --color=auto /etc/xdg/autostart/
++ grep --color=auto -i kiri
+org.kirios.Update.tray.desktop
++ systemctl --user --failed --no-pager
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
++ systemctl --user list-units --no-pager
++ grep --color=auto -i kiri
+  sys-devices-pci0000:00-0000:00:1f.2-ata2-host1-target1:0:0-1:0:0:0-block-sr0.device loaded active plugged   QEMU_DVD-ROM KIRIOS_202612
+  run-media-testu-KIRIOS_202612.mount                                                 loaded active mounted   /run/media/testu/KIRIOS_202612
+  kiri-update-notify.path                                                             loaded active waiting   kiriOS: watch for update news
++ cat /usr/lib/systemd/system/kiri-update-autocheck.timer
+# kiriOS: when to consider an automatic check (the service decides whether to run).
+[Unit]
+Description=kiriOS: automatic update check
+ConditionPathExists=!/run/archiso
+
+[Timer]
+OnBootSec=20min
+OnUnitActiveSec=6h
+RandomizedDelaySec=1h
+
+[Install]
+WantedBy=timers.target
++ systemctl status kiri-update-autocheck.timer --no-pager
+● kiri-update-autocheck.timer - kiriOS: automatic update check
+     Loaded: loaded (/usr/lib/systemd/system/kiri-update-autocheck.timer; enabled; preset: enabled)
+     Active: active (waiting) since Wed 2026-12-09 14:25:19 -10; 6min ago
+ Invocation: 8b34c3bc831f4c0990c66a204ca86de3
+    Trigger: Wed 2026-12-09 15:25:16 -10; 53min left
+   Triggers: ● kiri-update-autocheck.service
+
+Dec 09 14:25:19 testu-standardpc systemd[1]: Started kiriOS: automatic update check.
++ ls --color=auto /var/log/ /var/log/kiri-update/
+/var/log/:
+audit
+boot.log
+btmp
+Calamares.log
+cups
+firewalld
+journal
+kiri-hwdetect.log
+kiri-update
+lastlog
+old
+pacman.log
+private
+samba
+snapper.log
+wtmp
+
+/var/log/kiri-update/:
++ ls --color=auto -la /var/cache/kiri-update/ /run/kiri-update/
+/run/kiri-update/:
+total 8
+drwxr-xr-x  3 root root 120 Dec  9 14:25 .
+drwxr-xr-x 36 root root 780 Dec  9 14:27 ..
+-rw-r--r--  1 root root 102 Dec  9 14:25 boot.json
+-rw-r--r--  1 root root   0 Dec  9 14:25 lock
+-rw-r--r--  1 root root 995 Dec  9 14:25 status.json
+drwxr-xr-x  2 root root  40 Dec  9 14:25 top
+
+/var/cache/kiri-update/:
+total 0
+drwxr-xr-x 1 root root   4 Dec  9 13:46 .
+drwxr-xr-x 1 root root 136 Dec  9 13:46 ..
+drwxr-xr-x 1 root root   8 Dec  9 13:46 db
++ cat /run/kiri-update/boot.json
+{
+  "mode": "normal",
+  "phase": null,
+  "snapshot": null,
+  "updated": "2026-12-10T00:25:19+00:00"
+}
++ nmcli general
+STATE         CONNECTIVITY  WIFI-HW  WIFI     WWAN-HW  WWAN     METERED 
+disconnected  unknown       missing  enabled  missing  enabled  unknown 
++ grep --color=auto -c . /etc/pacman.d/mirrorlist
+37
++ grep --color=auto -v -E '^#|^$' /etc/pacman.conf
++ grep --color=auto -E '^\[|Include|Server'
+[options]
+[core]
+Include = /etc/pacman.d/mirrorlist
+[extra]
+Include = /etc/pacman.d/mirrorlist
+[kiri]
+Include = /etc/pacman.d/kiri-mirrorlist
++ set +x
+===C2-END

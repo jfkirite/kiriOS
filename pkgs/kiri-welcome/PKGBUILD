@@ -1,0 +1,117 @@
+# Maintainer: kiriOS project
+#
+# The "Welcome to kiriOS" window (docs/PHASE7-DESIGN.md): big plain buttons for
+# printers and scanners, apps from Flathub (size shown, ask first, metered-aware),
+# video calls, shared folders, Windows (NTFS) drives, the graphics driver, the
+# country/time zone/formats, the update tools, help. Opens once per user at the
+# first sign-in (opt-in tick box to keep it). Root work only through polkit-checked
+# services (flatpak-system-helper, timedated, localed, UDisks2, kiri-hwdetect,
+# kiri-update-admin). gettext domain kiri-welcome, ready for Cook Islands Maori (rar).
+
+pkgname=kiri-welcome
+pkgver=2026.12.09
+pkgrel=6
+pkgdesc='kiriOS: the Welcome window (printers, apps, calls, shared folders, drivers, country)'
+arch=('any')
+url='https://kirios.invalid/'   # TODO: project URL once hosting is decided
+license=('GPL-3.0-or-later')
+# Every program the window starts is in launch.py's allow-list; tests/test_static.py
+# checks that the package of each one is listed here.
+depends=(
+    'python' 'python-pyqt6' 'python-gobject' 'flatpak'
+    'kiri-update>=2026.12.09-15' 'kiri-hwdetect>=2026.12.08-4'
+    'kcmutils' 'systemsettings' 'plasma-workspace' 'plasma-desktop' 'plasma-pa' 'flatpak-kcm'
+    'dolphin' 'kio-extras' 'udisks2' 'networkmanager' 'polkit'
+    'firefox' 'print-manager' 'skanpage' 'system-config-printer'
+    'discover' 'plasma-welcome' 'xdg-utils' 'gtk3' 'pacman' 'systemd' 'glibc'
+    'hwdata'      # pci.ids: the maker's name of a graphics card kiri-hwdetect doesn't know
+)
+makedepends=('gettext')
+# kiri-pacific-defaults: tests/test_static.py checks that its post_install generates
+# every locale the country picker offers (installed into the build chroot).
+checkdepends=('python-pyqt6' 'python-gobject' 'ttf-dejavu' 'tzdata' 'glibc'
+              'kiri-pacific-defaults>=2026.12.08-2')
+source=(
+    '__init__.py' 'appsui.py' 'backend.py' 'cost.py' 'country.py' 'firstrun.py'
+    'flathubfilter.py' 'flatpakworker.py' 'graphics.py' 'launch.py' 'live.py' 'ntfs.py'
+    'paths.py' 'shares.py' 'uimain.py' 'uitext.py' 'uiwindow.py'
+    'apps.json' 'countries.json' 'printers.json'
+    'kiri-welcome' 'kiri-welcome-flatpak'
+    'org.kirios.Welcome.desktop' 'org.kirios.Welcome.autostart.desktop'
+    'org.kirios.Welcome.svg'
+)
+sha256sums=('12db3e26129eeb1a0bc363c670809312d4d1ec5be59518cb550b39046da31666'
+            'f40b1209d0ec92e4470e46f757b8741829fe59f22c7df8c1f2b7605df0a968cd'
+            'bb2f7e24e5a6a3555777e619a4c059464e07c689d1bb6f34d9c6a66969975e10'
+            'cdfad45d68d7b900d909b3ce19f46cc90990ba25b97d41d821ef385a2297c98d'
+            '5fb0586f0801a75a4d5443a9b033909f26605196e46a72ab44ddf08be5deb504'
+            '7e5848c13a2606cc77c39f667c7303c08d53bf568ed470abf32b0eea4bf76c55'
+            'b846b9347e1e709def7b139c157a92193161a85f8211ecb784128a4615e3db45'
+            '92a345debaa7c0e28981b573ab35f5830109325c5416e87a3797a26a334a842d'
+            '8088d09e5e90ce17ee48edda9f154d22efae4d400fd23f649fa3351d066b8cd4'
+            '90ae664e54f4559c89720fdcee77954bd412ab018ef21b771f9e66943a025fb8'
+            '6b87b009ea6fb011cb818e5d8ffa29b22891de137ea9151c6695917f1bc97b5c'
+            '1fc21fb6cb18773a96aa1ecfb9e4dbf1fee8924c2445ca7b59f7f35f0ba4bba8'
+            '2901195b844685c658ce836c085cb3f7309cd122b23f52400a50fa821320d5b1'
+            '8360d8779158fa46e1a7ad68f65c2a1432f5a65aecc9569645942f7c0326b32b'
+            '586ef59d52408cc3c8eb364304a2f6c257e47ffd7654f3b8e448458e9908130d'
+            'acf369705bf1652bed7451d8a9e66cea0c9728b6f179335486a8422fa9e5d1ed'
+            '8aee1043498348a454ff9235a8967068d345dadf62e7f373b4f1f955a718c4e4'
+            'b107244c9d1766ca600f1be23b5f3e3bdbce78d7ce05b2d5fc0b346ab2931017'
+            '7977a531eded45364348458804b4e005babbc9311163a3578d3c957312bc8b14'
+            '6965a1e469ff41d3f7cbed9e0e820b87153eef8e3e0696e5f4d1eefd1ed2858f'
+            'cc03965eb31c69f4ba3b596f9158ee83628c3bc91332af41cf2ae71ca6eb12c9'
+            'df56948133525407e0e4183573424190f8fea4cf8cc5570fb9da3d1c6ac8ece7'
+            '708ac592ffe6ccd475b45bc5f8dbda1c7cf507ad56536ef9d77a72d4cac34407'
+            'db9491dd8a445338f38b5538bf1be5e0c17617bb24ba16b8c1d936848d524d54'
+            'b5b36d667e300291db541ff2cf17946235e503e8d4d4ada24fa57214a2e7a255')
+
+build() {
+    rm -rf lib locale
+    mkdir -p lib/kiri_welcome
+    local f
+    for f in "${source[@]}"; do
+        [[ $f == *.py ]] && cp "$f" lib/kiri_welcome/
+    done
+    python -m compileall -q lib/kiri_welcome
+    # Reviewed translations only (po/LINGUAS); none yet.
+    local lang
+    for lang in $(grep -v '^#' "${startdir}/po/LINGUAS" || true); do
+        install -dm755 "locale/${lang}/LC_MESSAGES"
+        msgfmt --check -o "locale/${lang}/LC_MESSAGES/kiri-welcome.mo" "${startdir}/po/${lang}.po"
+    done
+}
+
+check() {
+    # KIRI_REQUIRE_GUI_TESTS=1: the offscreen GUI tests fail instead of being
+    # skipped if python-pyqt6 is missing. KIRI_WELCOME_REQUIRE_SYSTEM=1: the
+    # checks against glibc's locale list and the installed kiri-update must run.
+    KIRI_WELCOME_LIB="${srcdir}/lib" KIRI_UPDATE_LIB=/usr/lib/kiri-update \
+        KIRI_REQUIRE_GUI_TESTS=1 KIRI_WELCOME_REQUIRE_SYSTEM=1 \
+        bash "${startdir}/tests/run-tests.sh"
+}
+
+package() {
+    local lib="${pkgdir}/usr/lib/kiri-welcome"
+    install -dm755 "${lib}"
+    cp -r lib/kiri_welcome "${lib}/"
+    find "${lib}/kiri_welcome" -type d -exec chmod 755 {} +
+    find "${lib}/kiri_welcome" -type f -exec chmod 644 {} +
+    install -m755 kiri-welcome-flatpak "${lib}/kiri-welcome-flatpak"
+    install -Dm755 kiri-welcome "${pkgdir}/usr/bin/kiri-welcome"
+    local f
+    for f in apps.json countries.json printers.json; do
+        install -Dm644 "$f" "${pkgdir}/usr/share/kiri-welcome/$f"
+    done
+    install -Dm644 org.kirios.Welcome.desktop \
+        "${pkgdir}/usr/share/applications/org.kirios.Welcome.desktop"
+    install -Dm644 org.kirios.Welcome.autostart.desktop \
+        "${pkgdir}/etc/xdg/autostart/org.kirios.Welcome.desktop"
+    install -Dm644 org.kirios.Welcome.svg \
+        "${pkgdir}/usr/share/icons/hicolor/scalable/apps/org.kirios.Welcome.svg"
+    if [[ -d locale ]]; then
+        cp -r locale "${pkgdir}/usr/share/"
+    fi
+    install -Dm644 "${startdir}/po/kiri-welcome.pot" \
+        "${pkgdir}/usr/share/kiri-welcome/po/kiri-welcome.pot"
+}

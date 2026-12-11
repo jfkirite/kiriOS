@@ -1,0 +1,53 @@
+[09:13:48] XT-START remedy
+    | >> aged-uefi-Xrem: started AGED-UEFI VM, pid 299443, user-mode network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-Xrem/serial.log
+[09:14:04] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts
+>> aged-uefi-Xrem: booted after 16s of waiting
+    | K: mirrors=Server = http://10.0.2.2:9131/repo/d1/$repo/os/$arch Server = http://10.0.2.2:8091/rem1 
+    | K: nm-metered=u 2
+    | (2/3) Noting the change for the kiriOS updater...
+    | (3/3) Performing snapper post snapshots for the following configurations...
+    | ==> root: 4
+    | /usr/share/kiri-test/conflict.txt is owned by kiri-test-a 1-1
+    | K: mirrors=Server = http://10.0.2.2:9131/repo/d1/$repo/os/$arch Server = http://10.0.2.2:8091/rem2-nofix 
+    | K: check={"code": "ok", "result": {"blocked": false, "changed": true, "check_bytes": 9259136, "count": 390, "download_bytes": 2163262956, "held": false}, "verb": "check"}
+    | K: plan count=390 held=False reasons=[] remedies=[] blocked=None conflict_check=ok
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+[09:14:22] FAIL: conflict not blocked: K: plan count=390 held=False reasons=[] remedies=[] blocked=None conflict_check=ok
+    | K: fp=5dcefba9f287e499
+    | K: dl={"code": "ok", "result": {"apps": null, "system_bytes": 2163262956}, "verb": "download"}
+    | K: install={"code": "pacman-failed", "detail": {"changed": true, "output": "3.0.24-5  vlc-plugin-mpg123-3.0.24-5  vlc-plugin-mtp-3.0.24-5  vlc-plugin-musepack-3.0.24-5  vlc-plugin-nfs-3.0.24-5  vlc-plugin-notify-3.0.24-5  vlc-plugin-ogg-3.0.24-5  vlc-plugin-opu
+    | K: fp=2a7b4b7cccee04a5
+    | kiri-test-b 1-1
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | Job for kiri-update-install.service failed because the control process exited with error code.
+    | See "systemctl status kiri-update-install.service" and "journalctl -xeu kiri-update-install.service" for details.
+    | [exit 0]
+[09:15:16] FAIL: install without remedy: K: install={"code": "pacman-failed", "detail": {"changed": true, "output": "3.0.24-5  vlc-plugin-mpg123-3.0.24-5  vlc-plugin-mtp-3.0.24-5  vlc-plugin-musepack-3.0.24-5  vlc-plugin-nfs-3.0.24-5  vlc-plugin-notify-3.0.24-5  vlc-plugin-ogg-3.0.24-5  vlc-plugin-opu
+    | K: mirrors=Server = http://10.0.2.2:9131/repo/d1/$repo/os/$arch Server = http://10.0.2.2:8091/rem2-fix 
+    | K: check={"code": "ok", "result": {"blocked": false, "changed": true, "check_bytes": 11973, "count": 390, "download_bytes": 5624, "held": false}, "verb": "check"}
+    | K: plan count=390 held=False reasons=[] remedies=[{'news': 'kiri-test-conflict', 'ops': [{'globs': ['/usr/share/kiri-test/conflict.txt'], 'op': 'overwrite'}], 'status': 'cleared-with-remedy'}] blocked=None conflict_check=ok
+    | [exit 0]
+[09:15:26] PASS: with the overwrite remedy in the signed policy: not held, not blocked, remedy applied in the plan
+    | K: dl={"code": "ok", "result": {"apps": null, "system_bytes": 0}, "verb": "download"}
+    | K: install={"code": "unfinished", "detail": {"phase": "failed-checks"}, "verb": "install"}
+    | K: journal=failed-checks
+    | kiri-test-a 1-1
+    | kiri-test-b 1-1
+    | /usr/share/kiri-test/conflict.txt is owned by kiri-test-a 1-1
+    | [2026-12-09T09:14:07-1000] [PACMAN] Running 'pacman --noconfirm -U http://10.0.2.2:8091/rem1/kiri-test-a-1-1-any.pkg.tar.zst http://10.0.2.2:8091/rem1/kiri-test-b-1-1-any.pkg.tar.zst'
+    | [2026-12-09T09:14:09-1000] [ALPM] installed kiri-test-a (1-1)
+    | [2026-12-09T09:14:09-1000] [ALPM] installed kiri-test-b (1-1)
+    | 3,pre,,pacman --noconfirm -U http://10.0.2.2:8091/rem1/kiri-test-a-1-1-any.pkg.
+    | 4,post,3,kiri-test-a kiri-test-b
+    | 5,pre,,Before update
+    | Job for kiri-update-install.service failed because the control process exited with error code.
+    | See "systemctl status kiri-update-install.service" and "journalctl -xeu kiri-update-install.service" for details.
+    | [exit 0]
+[09:15:29] FAIL: install with remedy
+[09:15:32] XT-RESULT remedy: FAIL (3)

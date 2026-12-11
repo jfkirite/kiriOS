@@ -1,0 +1,17 @@
+// kiriOS updater: OPTIONAL rules, copied to /etc/polkit-1/rules.d/ by
+// "kiri-update-admin set-protected install.nonadmin_can_install true" and
+// removed again with "... false" (polkit rules can't read update.conf).
+// While present, every active local user may install updates (and update
+// apps) without the administrator password, like Windows Update. The fixed
+// full upgrade is all they can start; the helper's rules still apply.
+polkit.addRule(function (action, subject) {
+    if (!subject.local || !subject.active)
+        return polkit.Result.NOT_HANDLED;
+    if (action.id == "org.freedesktop.systemd1.manage-units" &&
+        action.lookup("verb") == "start") {
+        var unit = action.lookup("unit");
+        if (unit == "kiri-update-install.service" || unit == "kiri-update-apps.service")
+            return polkit.Result.YES;
+    }
+    return polkit.Result.NOT_HANDLED;
+});

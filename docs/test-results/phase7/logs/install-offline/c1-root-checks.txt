@@ -1,0 +1,110 @@
+===C1-BEGIN
++ date
+Wed 09 Dec 2026 19:51:16 -10
++ uname -r
+6.18.67-1-lts
++ pacman -Q kiri-welcome kiri-update kiri-hwdetect kiri-branding hwdata
+warning: database file for 'core' does not exist (use '-Sy' to download)
+[?25lwarning: database file for 'extra' does not exist (use '-Sy' to download)
+warning: database file for 'kiri' does not exist (use '-Sy' to download)
+kiri-welcome 2026.12.09-5
+kiri-update 2026.12.09-18
+kiri-hwdetect 2026.12.08-4
+kiri-branding 2026.12.08-4
+hwdata 0.412-1
+[?25h+ ip -br link
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
++ nmcli -t general status
+disconnected:unknown:missing:enabled:missing:enabled:unknown
++ nmcli networking connectivity
+unknown
++ timedatectl show -p Timezone
+Timezone=Pacific/Rarotonga
++ cat /etc/locale.conf
+LANG=en_NZ.UTF-8
+LC_ADDRESS=en_NZ.UTF-8
+LC_IDENTIFICATION=en_NZ.UTF-8
+LC_MEASUREMENT=en_NZ.UTF-8
+LC_MONETARY=en_NZ.UTF-8
+LC_NAME=en_NZ.UTF-8
+LC_NUMERIC=en_NZ.UTF-8
+LC_PAPER=en_NZ.UTF-8
+LC_TELEPHONE=en_NZ.UTF-8
+LC_TIME=en_NZ.UTF-8
++ cat /home/testu/.config/kiri-welcomerc
+[General]
+ShowOnStartup=false
+
++ cat /etc/xdg/autostart/org.kirios.Welcome.desktop
+[Desktop Entry]
+Type=Application
+Name=Welcome to kiriOS
+Comment=Printers, apps, video calls, shared folders, Windows drives and more
+Exec=/usr/bin/kiri-welcome --autostart
+Icon=org.kirios.Welcome
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-condition=kiri-welcomerc:General:ShowOnStartup:true
++ id testu
+uid=1000(testu) gid=1000(testu) groups=1000(testu),998(wheel),96(scanner),989(lp),982(users)
++ grep -i -E 'kiri.welcome|kiri_welcome|traceback|error'
++ grep -v -i -E 'kwin_wayland|xdg-desktop-portal|baloo'
+++ id -u testu
++ journalctl -b -o short-monotonic _UID=1000
++ head -60
+[  151.961968] testu-standardpc pipewire[847]: mod.rt: RTKit error: org.freedesktop.DBus.Error.ServiceUnknown
+[  151.962474] testu-standardpc pipewire[847]: mod.rt: RTKit error: org.freedesktop.DBus.Error.ServiceUnknown
+[  151.962630] testu-standardpc pipewire[847]: mod.rt: RTKit error: org.freedesktop.DBus.Error.ServiceUnknown
+[  151.962971] testu-standardpc wireplumber[849]: mod.rt: RTKit error: org.freedesktop.DBus.Error.ServiceUnknown
+[  151.963407] testu-standardpc wireplumber[849]: mod.rt: RTKit error: org.freedesktop.DBus.Error.ServiceUnknown
+[  151.963467] testu-standardpc wireplumber[849]: mod.rt: RTKit error: org.freedesktop.DBus.Error.ServiceUnknown
+[  151.985833] testu-standardpc wireplumber[849]: mod.rt: RTKit error: org.freedesktop.DBus.Error.ServiceUnknown
+[  151.985935] testu-standardpc wireplumber[849]: mod.rt: RTKit error: org.freedesktop.DBus.Error.ServiceUnknown
+[  151.985979] testu-standardpc wireplumber[849]: mod.rt: RTKit error: org.freedesktop.DBus.Error.ServiceUnknown
+[  152.348200] testu-standardpc pipewire-pulse[944]: mod.rt: RTKit error: org.freedesktop.DBus.Error.ServiceUnknown
+[  152.348697] testu-standardpc pipewire-pulse[944]: mod.rt: RTKit error: org.freedesktop.DBus.Error.ServiceUnknown
+[  152.348804] testu-standardpc pipewire-pulse[944]: mod.rt: RTKit error: org.freedesktop.DBus.Error.ServiceUnknown
+[  153.185219] testu-standardpc polkit-kde-authentication-agent-1[887]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Unable to open /proc/887/root")
+[  153.185421] testu-standardpc xembedsniproxy[889]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.xembedsniproxy'")
+[  153.185542] testu-standardpc kactivitymanagerd[875]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.ActivityManager'")
+[  153.185733] testu-standardpc gmenudbusmenuproxy[884]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.gmenudbusmenuproxy'")
+[  153.186714] testu-standardpc org_kde_powerdevil[888]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.org_kde_powerdevil'")
+[  153.190588] testu-standardpc python3[1083]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[  153.190636] testu-standardpc xembedsniproxy[889]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.xembedsniproxy'")
+[  153.190778] testu-standardpc polkit-kde-authentication-agent-1[887]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Unable to open /proc/887/root")
+[  153.190932] testu-standardpc ksecretd[756]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[  153.190980] testu-standardpc org_kde_powerdevil[888]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[  153.191250] testu-standardpc kactivitymanagerd[875]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.ActivityManager'")
+[  153.191305] testu-standardpc kaccess[886]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[  153.191327] testu-standardpc ksplashqml[808]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[  153.191515] testu-standardpc kdeconnectd[1054]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[  153.191754] testu-standardpc gmenudbusmenuproxy[884]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.gmenudbusmenuproxy'")
+[  154.105823] testu-standardpc plasmashell[817]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[  155.976848] testu-standardpc kded6[810]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[  155.976859] testu-standardpc kded6[810]: PendingCall Error: "The name is not activatable"
+[  155.976864] testu-standardpc kded6[810]: PendingCall Error: "Could not activate remote peer 'org.bluez': unit failed"
+[  557.658062] testu-standardpc krunner[1543]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.krunner'")
+[  558.889289] testu-standardpc plasma-discover[1606]: error loading "fwupd-backend" "Cannot load library /usr/lib/qt6/plugins/discover/fwupd-backend.so: libfwupd.so.3: cannot open shared object file: No such file or directory" QJsonObject({"IID":"org.kde.discover.6.8.4.AbstractResourcesBackendFactory","archlevel":1,"className":"FwupdBackendFactory","debug":false,"version":396288})
+[  558.892047] testu-standardpc plasma-discover[1606]: Failed to refresh appstream metadata for flathub: "Error updating appstream2: No such ref 'appstream2/verified-x86_64' in remote flathub; Error updating appstream: No such ref 'appstream/verified-x86_64' in remote flathub"
+[  560.172360] testu-standardpc plasma-discover[1606]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[  560.185854] testu-standardpc plasma-discover[1606]: Error: The requested application could not be found in any available software repositories
++ echo ---tracebacks-all
+---tracebacks-all
++ journalctl -b
++ grep -c -i traceback
+1
++ journalctl -b
++ grep -i -B2 -A8 traceback
++ head -60
+Dec 09 19:50:12 testu-standardpc systemd[743]: Started app-org.kde.konsole-2423.scope.
+Dec 09 19:51:11 testu-standardpc sudo[2463]: pam_unix(sudo:auth): authentication failure; logname=testu uid=1000 euid=0 tty=/dev/pts/1 ruser=testu rhost=  user=testu
+Dec 09 19:51:16 testu-standardpc sudo[2463]:    testu : TTY=pts/1 ; PWD=/home/testu ; USER=root ; COMMAND=/usr/bin/bash -c 'exec >/dev/ttyS0 2>&1; echo ===C1-BEGIN; set -x; date; uname -r; pacman -Q kiri-welcome kiri-update kiri-hwdetect kiri-branding hwdata; ip -br link; nmcli -t general status; nmcli networking connectivity; timedatectl show -p Timezone; cat /etc/locale.conf; cat /home/testu/.config/kiri-welcomerc; cat /etc/xdg/autostart/org.kirios.Welcome.desktop; id testu; journalctl -b -o short-monotonic _UID=$(id -u testu) | grep -i -E "kiri.welcome|kiri_welcome|traceback|error" | grep -v -i -E "kwin_wayland|xdg-desktop-portal|baloo" | head -60; echo ---tracebacks-all; journalctl -b | grep -c -i traceback; journalctl -b | grep -i -B2 -A8 traceback | head -60; systemctl --failed --no-pager; set +x; echo ===C1-END'
+Dec 09 19:51:16 testu-standardpc sudo[2463]: pam_unix(sudo:session): session opened for user root(uid=0) by testu(uid=1000)
+Dec 09 19:51:16 testu-standardpc systemd[1]: Starting Time & Date Service...
+Dec 09 19:51:16 testu-standardpc systemd[1]: Started Time & Date Service.
++ systemctl --failed --no-pager
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
++ set +x
+===C1-END

@@ -1,0 +1,199 @@
+# Maintainer: kiriOS project
+# Vendored for kiriOS [kiri] from the AUR recipe https://aur.archlinux.org/packages/calamares
+# (https://aur.archlinux.org/cgit/aur.git/tree/?h=calamares, 3.4.2-2) on 2026-12-08; reviewed:
+# updated to the 3.4.3 release tarball from Codeberg over https, sha256-pinned AND checked
+# against the upstream release signature (validpgpkeys + keys/pgp/, which the AUR recipe
+# lacked); -DINSTALL_CONFIG=OFF because kiri-calamares-config owns /etc/calamares; Polkit
+# action installed; KDE_INSTALL_* overrides dropped (the defaults already match Arch);
+# skip list replaced by the one from docs/research/phase4-research.txt (topic calamares);
+# all licence texts installed; explicit runtime depends added for what the build links
+# and what the install modules run; polkit-qt6 is build-only (CMake reads the Polkit
+# actions folder from it, nothing links it) and polkit (pkexec) is the runtime depend;
+# upstream's "Install System" calamares.desktop is kept but hidden (NoDisplay=true) so
+# the only menu/desktop entry is kiri-install.desktop (kiri-install-launcher, which
+# starts Calamares correctly as root under Plasma Wayland).
+#
+# LIVE ISO ONLY. Calamares is the graphical installer behind the "Install kiriOS" icon on
+# the live desktop. It is never meant for installed machines: the installer's
+# packages@kiri_removelive step removes it (pacman -Rs) from the new system together with
+# ckbcomp and kiri-calamares-config. Implements docs/PHASE4-DESIGN.md "Calamares >
+# Packages", docs/PLAN.md §4 and CLAUDE.md rule 10.
+# Upstream licence: GPL-3.0-or-later (program), with LGPL/BSD/MIT/CC parts (REUSE, see
+# LICENSES/), plus the bundled pybind11 headers (BSD-3-Clause).
+#
+# Python bindings: the bundled pybind11 2.11.1 is used (upstream default WITH_PYBIND11=ON).
+# Tested on kirios-build 2026-12-08: a program using exactly the pybind11 features
+# Calamares uses (scoped_interpreter, embedded module, exec/eval_file, exception
+# translation, GIL release) compiled and ran against python 3.14.10 with gcc 16.2.1; only
+# deprecation warnings (_PyThreadState_UncheckedGet, _Py_fopen_obj). If a future Python
+# removes those, switch to Boost.Python instead:
+#   -DWITH_PYBIND11=OFF -DBOOSTPYTHON_COMPONENT=python314   (+ makedepends boost,
+#   depends boost-libs; boost-libs 1.92 ships libboost_python314.so)
+#
+# Release key: Adriaan de Groot (Calamares maintainer), primary
+# 00ACD15E25A79FEE028B0EE57FEA3DA6169C77D6 (rsa4096). The 3.4.3 tarball is signed by its
+# ed25519 subkey 6D0837841C068A233F24127B14B6CC381BC256D6. keys/pgp/<fpr>.asc is
+# https://codeberg.org/adridg.gpg as downloaded on 2026-12-08. The primary key EXPIRES
+# 2027-02-03 and the signing subkey 2027-02-28: refresh keys/pgp/ from the same URL before
+# packaging a later release (tracked in docs/PLAN.md §4). Signatures made before the
+# expiry stay valid for this pinned tarball because its sha256 is pinned too.
+# Trust note: the key and the release come from the same host (Codeberg), so the
+# signature protects against a swapped tarball on a mirror, not against a compromised
+# Codeberg account; the sha256 pin is what makes rebuilds reproducible.
+#
+# Mirror the source tarball with each [kiri] release (GPL-3.0 source offer; e.g.
+# makepkg --allsource).
+#
+# Original recipe credits:
+# Contributor: Rustmilian Rustmilian@proton.me
+
+pkgname=calamares
+pkgver=3.4.3
+pkgrel=2
+pkgdesc="Distribution-independent installer framework (kiriOS live ISO installer)"
+arch=('x86_64')
+url="https://codeberg.org/Calamares/calamares"
+license=('GPL-3.0-or-later' 'LGPL-2.1-only' 'LGPL-3.0-or-later' 'BSD-2-Clause'
+         'BSD-3-Clause' 'MIT' 'CC0-1.0' 'CC-BY-4.0')
+# Libraries the build links against (all checked with pacman -Si on 2026-12-08).
+# parted: without libparted the welcome page silently drops the "enough disk space"
+# check that our welcome.conf relies on. icu: turns full names with macrons (ā ē ī ō ū)
+# into plain user names. kcrash: crash reports instead of a silent exit.
+depends=(
+  'glibc'
+  'icu'
+  'kcoreaddons'
+  'kcrash'
+  'kpmcore'
+  'libgcc'
+  'libpwquality'
+  'libstdc++'
+  'libxcrypt'
+  'parted'
+  'polkit'          # pkexec, which kiri-install-launcher uses to start Calamares as root
+  'python'
+  'qt6-base'
+  'qt6-declarative'
+  'qt6-svg'
+  'yaml-cpp'
+  # Programs the install steps run, on the live system or in the copied target.
+  # They are also listed explicitly in the ISO's packages.x86_64, so removing
+  # calamares with pacman -Rs on the installed system never takes them along.
+  'btrfs-progs'
+  'cryptsetup'
+  'dosfstools'
+  'e2fsprogs'
+  'efibootmgr'
+  'grub'
+  'os-prober'
+  'rsync'           # unpackfs copies the live system with rsync
+  'squashfs-tools'  # unpackfs counts files with unsquashfs -l
+  'util-linux'      # mount, umount, blkid, hwclock
+)
+makedepends=(
+  'cmake'
+  'extra-cmake-modules'
+  'libglvnd'
+  'ninja'
+  # Only read at configure time for the Polkit actions folder (/usr/share/polkit-1/actions);
+  # no Calamares binary links it, so it is not a runtime dependency.
+  'polkit-qt6'
+  'qt6-tools'
+  'qt6-translations'
+)
+# Only the keyboard page's preview picture needs ckbcomp (not in the Arch repos; built
+# in pkgs/aur/ckbcomp). The ISO installs it explicitly.
+optdepends=('ckbcomp: keyboard layout preview on the keyboard page')
+source=("$pkgname-$pkgver.tar.gz::$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz"
+        "$pkgname-$pkgver.tar.gz.asc::$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz.asc"
+        # kiriOS change (GPL §5 notice in the file): locale.conf countryLocaleFallback,
+        # so the Cook Islands default to en_NZ instead of en_US.
+        '0001-locale-countryLocaleFallback.patch')
+# Both pinned (build-packages.sh refuses SKIP for remote files); recomputed on
+# kirios-build 2026-12-08, and gpg --verify with only keys/pgp/ imported said
+# "Good signature" (subkey 6D0837841C068A233F24127B14B6CC381BC256D6).
+sha256sums=('144cbbf6bdcebfb21685950db4f0777218519df095f62f4aa392f28348110d18'
+            '4319b5104dd2e9545665fefdf475a4e88452f77f2ae7b5d70f695398226fc016'
+            '53af01bee8ebb7bd11f39056a97ee6288d99d2200d889576cc6e63a9d4f8e5a6')
+# makepkg checks the signature with the GNUPGHOME it inherits, and makechrootpkg does not
+# import keys/pgp/ itself: build-packages.sh must import keys/pgp/*.asc into a temporary
+# GNUPGHOME used only for makechrootpkg (never into the [kiri] signing keyring).
+# Without that the build stops with "unknown public key 14B6CC381BC256D6" (fails closed).
+validpgpkeys=('00ACD15E25A79FEE028B0EE57FEA3DA6169C77D6') # Adriaan de Groot <groot@kde.org>
+
+prepare() {
+  patch -d "$pkgname-$pkgver" -p1 < 0001-locale-countryLocaleFallback.patch
+}
+
+build() {
+  # Modules we never use, so they are neither built nor shipped on the ISO.
+  # Every name exists in 3.4.3 (checked against src/modules). Reasons:
+  #  - dracut*, initramfs*, mkinitfs: other distros' initramfs tools (we use mkinitcpio)
+  #  - services-openrc, openrcdmcryptcfg: we use systemd
+  #  - dummy*: upstream examples
+  #  - interactiveterminal: would pull KF6 Parts/konsole; no terminal for users
+  #  - zfs, zfshostid: no ZFS in kiriOS
+  #  - tracking: sends install data to a server (privacy, metered links)
+  #  - plasmalnf: look-and-feel picker; kiri-desktop-defaults sets the look
+  #  - fsresizer, rawfs: image-based installs (Raspberry Pi style), not ours
+  #  - oemid, notesqml: OEM batch-install extras
+  #  - netinstall: downloads packages; our install is offline (docs/PLAN.md §6)
+  local _skip_modules=(
+    dracut dracutlukscfg initramfs initramfscfg mkinitfs
+    services-openrc openrcdmcryptcfg
+    dummycpp dummyprocess dummypython
+    interactiveterminal
+    zfs zfshostid
+    tracking
+    plasmalnf
+    fsresizer rawfs
+    oemid notesqml
+    netinstall
+  )
+
+  local _cmake_options=(
+    -B build
+    -S "$pkgname-$pkgver"
+    -G Ninja
+    -DCMAKE_BUILD_TYPE=None
+    -DCMAKE_INSTALL_PREFIX=/usr
+    -DCMAKE_INSTALL_LIBDIR=lib
+    -DWITH_QT6=ON
+    -DWITH_PYTHON=ON
+    -DWITH_QML=ON
+    # Our settings.conf and module configs come from kiri-calamares-config
+    # (/etc/calamares); upstream's samples would only be confusing leftovers.
+    -DINSTALL_CONFIG=OFF
+    # Ships the io.calamares.calamares.pkexec.run Polkit action that the
+    # upstream calamares.desktop uses (pkexec calamares). kiri-install-launcher
+    # goes through pkexec /usr/bin/env instead (generic action, allowed by
+    # kiri-live-overrides' 49-kiri-live.rules) so it can pass session values.
+    -DINSTALL_POLKIT=ON
+    -DBUILD_TESTING=OFF
+    -DSKIP_MODULES="${_skip_modules[*]}"
+    -Wno-dev
+  )
+
+  cmake "${_cmake_options[@]}"
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+
+  # Upstream always installs an "Install System" menu entry (Exec=pkexec calamares).
+  # Under Plasma Wayland plain pkexec drops WAYLAND_DISPLAY and XDG_RUNTIME_DIR, so a
+  # live user clicking it would get nothing; kiri-install.desktop with
+  # kiri-install-launcher is the one working entry. We hide upstream's entry instead of
+  # deleting it, so the running installer window still gets its name and icon (the
+  # Wayland app id "calamares" maps to calamares.desktop).
+  sed -i '/^\[Desktop Entry\]$/a NoDisplay=true' \
+    "$pkgdir/usr/share/applications/calamares.desktop"
+  grep -qx 'NoDisplay=true' "$pkgdir/usr/share/applications/calamares.desktop"
+
+  # REUSE licence texts, plus the bundled pybind11 licence (compiled into
+  # libcalamares as header-only code).
+  install -Dm644 "$pkgname-$pkgver"/LICENSES/*.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+  install -Dm644 "$pkgname-$pkgver/3rdparty/pybind11/LICENSE" \
+    "$pkgdir/usr/share/licenses/$pkgname/pybind11-LICENSE"
+}

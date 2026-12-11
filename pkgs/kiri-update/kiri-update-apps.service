@@ -1,0 +1,16 @@
+# kiriOS: Flatpak app updates only (System unticked or held). ostree deploys are
+# atomic, so no snapshot is needed (§4.5 "apps").
+[Unit]
+Description=kiriOS: update apps
+ConditionPathExists=!/run/archiso
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/kiri-update/kiri-update-helper apps
+Environment=LC_ALL=C
+SyslogIdentifier=kiri-update
+KillMode=control-group
+KillSignal=SIGINT
+TimeoutStartSec=infinity
+TimeoutStopSec=120

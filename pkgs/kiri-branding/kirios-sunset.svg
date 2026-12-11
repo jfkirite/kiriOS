@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3840 2160" width="3840" height="2160">
+  <title>Sunset Vaka</title>
+  <!-- kiriOS wallpaper "Sunset Vaka" (kirios-sunset).
+       Idea: a low sun sets into a calm ocean, a small vaka sails far off in the warm light.
+       Licence: LicenseRef-kiriOS-artwork -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1B1E3F"/>
+      <stop offset="0.28" stop-color="#3A2A55"/>
+      <stop offset="0.55" stop-color="#8A4566"/>
+      <stop offset="0.78" stop-color="#E06A50"/>
+      <stop offset="0.92" stop-color="#F49A62"/>
+      <stop offset="1" stop-color="#F8CC92"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="1920" cy="1300" r="1500" gradientTransform="translate(1920 1300) scale(1.6 0.75) translate(-1920 -1300)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE3B0" stop-opacity="0.75"/>
+      <stop offset="0.25" stop-color="#F6B07A" stop-opacity="0.35"/>
+      <stop offset="0.6" stop-color="#F2784B" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#F2784B" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sun" cx="1920" cy="1260" r="190" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF4DC"/>
+      <stop offset="0.7" stop-color="#FFE0A8"/>
+      <stop offset="1" stop-color="#FBC07C"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="1920" cy="1300" r="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0.35" stop-color="#FFE2B0" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#FFD9A0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="haze" x1="0" y1="1180" x2="0" y2="1300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE0B0" stop-opacity="0"/>
+      <stop offset="1" stop-color="#FFE0B0" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="1300" x2="0" y2="2160" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#B85A57"/>
+      <stop offset="0.12" stop-color="#7A3F5C"/>
+      <stop offset="0.45" stop-color="#3A2A4E"/>
+      <stop offset="1" stop-color="#151832"/>
+    </linearGradient>
+    <radialGradient id="seaglow" cx="1920" cy="1300" r="900" gradientTransform="translate(1920 1300) scale(1.5 0.6) translate(-1920 -1300)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F6A46E" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#F6A46E" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Soft column of light under the sun: the shimmer sits on top of it -->
+    <radialGradient id="column" cx="1920" cy="1300" r="600" gradientTransform="translate(1920 1300) scale(0.42 1) translate(-1920 -1300)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFD9A0" stop-opacity="0.42"/>
+      <stop offset="0.45" stop-color="#F8B880" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#F6A46E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sw1" x1="0" y1="1595" x2="0" y2="1740" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#151832" stop-opacity="0"/>
+      <stop offset="1" stop-color="#151832" stop-opacity="0.16"/>
+    </linearGradient>
+    <linearGradient id="sw2" x1="0" y1="1795" x2="0" y2="1950" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#151832" stop-opacity="0"/>
+      <stop offset="1" stop-color="#151832" stop-opacity="0.20"/>
+    </linearGradient>
+    <filter id="cloudblur" x="-20%" y="-300%" width="140%" height="700%"><feGaussianBlur stdDeviation="16"/></filter>
+    <filter id="shimmerNear" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="2.5"/></filter>
+    <filter id="shimmerFar" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="refl" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+  </defs>
+
+  <rect width="3840" height="1300" fill="url(#sky)"/>
+  <rect width="3840" height="1300" fill="url(#glow)"/>
+
+  <!-- High cloud bands: cool top, warm lit underside. Kept right of / below the icon area -->
+  <g filter="url(#cloudblur)">
+    <ellipse cx="2780" cy="836" rx="640" ry="34" fill="#7A3E66" fill-opacity="0.20"/>
+    <ellipse cx="2750" cy="862" rx="580" ry="15" fill="#F7A47A" fill-opacity="0.46"/>
+    <ellipse cx="3070" cy="900" rx="380" ry="22" fill="#7A3E66" fill-opacity="0.16"/>
+    <ellipse cx="3040" cy="916" rx="330" ry="9" fill="#F8B48A" fill-opacity="0.40"/>
+    <ellipse cx="1300" cy="1040" rx="560" ry="28" fill="#A04E66" fill-opacity="0.18"/>
+    <ellipse cx="1330" cy="1063" rx="500" ry="12" fill="#FBC08E" fill-opacity="0.48"/>
+    <ellipse cx="2560" cy="1116" rx="600" ry="18" fill="#C05A5A" fill-opacity="0.14"/>
+    <ellipse cx="2540" cy="1132" rx="520" ry="8" fill="#FFD2A0" fill-opacity="0.42"/>
+  </g>
+
+  <!-- Sun, half set -->
+  <circle cx="1920" cy="1300" r="520" fill="url(#halo)"/>
+  <circle cx="1920" cy="1300" r="200" fill="url(#sun)"/>
+
+  <rect y="1180" width="3840" height="120" fill="url(#haze)"/>
+
+  <!-- Ocean -->
+  <rect y="1300" width="3840" height="860" fill="url(#sea)"/>
+  <rect y="1300" width="3840" height="860" fill="url(#seaglow)"/>
+  <rect x="1300" y="1300" width="1240" height="640" fill="url(#column)"/>
+  <rect y="1299" width="3840" height="3" fill="#FFE0B0" fill-opacity="0.35"/>
+
+  <!-- Sun shimmer: tapered fragments, crisp near the horizon, softer with depth -->
+  <g fill="#FFDCA4">
+    <g filter="url(#shimmerNear)">
+      <ellipse cx="1910" cy="1308" rx="180" ry="1.3" fill-opacity="0.60"/>
+      <ellipse cx="1777" cy="1313" rx="8" ry="1.2" fill-opacity="0.47"/>
+      <ellipse cx="1938" cy="1313" rx="144" ry="1.4" fill-opacity="0.68"/>
+      <ellipse cx="1925" cy="1320" rx="193" ry="1.5" fill-opacity="0.65"/>
+      <ellipse cx="1859" cy="1325" rx="88" ry="1.3" fill-opacity="0.60"/>
+      <ellipse cx="2036" cy="1325" rx="77" ry="1.0" fill-opacity="0.53"/>
+      <ellipse cx="1819" cy="1330" rx="21" ry="1.1" fill-opacity="0.51"/>
+      <ellipse cx="1961" cy="1330" rx="105" ry="1.1" fill-opacity="0.59"/>
+      <ellipse cx="1832" cy="1339" rx="36" ry="1.3" fill-opacity="0.50"/>
+      <ellipse cx="1974" cy="1339" rx="92" ry="1.3" fill-opacity="0.50"/>
+      <ellipse cx="1918" cy="1345" rx="142" ry="1.2" fill-opacity="0.68"/>
+      <ellipse cx="1925" cy="1353" rx="187" ry="1.1" fill-opacity="0.63"/>
+      <ellipse cx="1853" cy="1363" rx="56" ry="1.2" fill-opacity="0.51"/>
+      <ellipse cx="1956" cy="1363" rx="40" ry="1.6" fill-opacity="0.49"/>
+      <ellipse cx="2050" cy="1363" rx="47" ry="1.3" fill-opacity="0.41"/>
+      <ellipse cx="1758" cy="1374" rx="16" ry="1.6" fill-opacity="0.38"/>
+      <ellipse cx="1803" cy="1374" rx="12" ry="1.4" fill-opacity="0.46"/>
+      <ellipse cx="1941" cy="1374" rx="111" ry="1.2" fill-opacity="0.49"/>
+      <ellipse cx="1774" cy="1384" rx="12" ry="1.2" fill-opacity="0.36"/>
+      <ellipse cx="1813" cy="1384" rx="9" ry="1.6" fill-opacity="0.48"/>
+      <ellipse cx="1867" cy="1384" rx="26" ry="1.8" fill-opacity="0.49"/>
+      <ellipse cx="1967" cy="1384" rx="54" ry="1.5" fill-opacity="0.53"/>
+      <ellipse cx="1926" cy="1393" rx="156" ry="1.2" fill-opacity="0.47"/>
+      <ellipse cx="1775" cy="1401" rx="15" ry="1.7" fill-opacity="0.40"/>
+      <ellipse cx="1933" cy="1401" rx="127" ry="1.6" fill-opacity="0.46"/>
+      <ellipse cx="1808" cy="1415" rx="8" ry="1.4" fill-opacity="0.41"/>
+      <ellipse cx="1850" cy="1415" rx="27" ry="1.7" fill-opacity="0.48"/>
+      <ellipse cx="1961" cy="1415" rx="77" ry="1.3" fill-opacity="0.47"/>
+      <ellipse cx="1823" cy="1426" rx="38" ry="1.9" fill-opacity="0.34"/>
+      <ellipse cx="1991" cy="1426" rx="117" ry="1.6" fill-opacity="0.44"/>
+      <ellipse cx="1906" cy="1436" rx="132" ry="1.8" fill-opacity="0.42"/>
+      <ellipse cx="2079" cy="1436" rx="26" ry="1.3" fill-opacity="0.26"/>
+      <ellipse cx="1807" cy="1446" rx="70" ry="1.5" fill-opacity="0.32"/>
+      <ellipse cx="1976" cy="1446" rx="83" ry="1.5" fill-opacity="0.36"/>
+      <ellipse cx="1877" cy="1462" rx="85" ry="1.8" fill-opacity="0.41"/>
+      <ellipse cx="2027" cy="1462" rx="51" ry="1.7" fill-opacity="0.34"/>
+    </g>
+    <g filter="url(#shimmerFar)">
+      <ellipse cx="1823" cy="1478" rx="7" ry="1.5" fill-opacity="0.34"/>
+      <ellipse cx="1923" cy="1478" rx="81" ry="2.1" fill-opacity="0.40"/>
+      <ellipse cx="2046" cy="1478" rx="27" ry="1.9" fill-opacity="0.28"/>
+      <ellipse cx="1865" cy="1497" rx="58" ry="2.4" fill-opacity="0.32"/>
+      <ellipse cx="1967" cy="1497" rx="25" ry="1.8" fill-opacity="0.31"/>
+      <ellipse cx="1911" cy="1510" rx="91" ry="2.4" fill-opacity="0.37"/>
+      <ellipse cx="2034" cy="1510" rx="14" ry="2.5" fill-opacity="0.27"/>
+      <ellipse cx="1824" cy="1522" rx="12" ry="2.4" fill-opacity="0.25"/>
+      <ellipse cx="1865" cy="1522" rx="17" ry="2.2" fill-opacity="0.28"/>
+      <ellipse cx="1942" cy="1522" rx="45" ry="1.7" fill-opacity="0.35"/>
+      <ellipse cx="1865" cy="1539" rx="22" ry="2.0" fill-opacity="0.24"/>
+      <ellipse cx="1947" cy="1539" rx="39" ry="1.9" fill-opacity="0.30"/>
+      <ellipse cx="1834" cy="1553" rx="18" ry="2.8" fill-opacity="0.24"/>
+      <ellipse cx="1894" cy="1553" rx="22" ry="2.2" fill-opacity="0.25"/>
+      <ellipse cx="1981" cy="1553" rx="49" ry="2.1" fill-opacity="0.24"/>
+      <ellipse cx="1890" cy="1574" rx="82" ry="2.7" fill-opacity="0.22"/>
+      <ellipse cx="2009" cy="1574" rx="17" ry="2.9" fill-opacity="0.18"/>
+      <ellipse cx="1855" cy="1599" rx="36" ry="2.1" fill-opacity="0.20"/>
+      <ellipse cx="1951" cy="1599" rx="43" ry="2.3" fill-opacity="0.22"/>
+      <ellipse cx="1869" cy="1615" rx="29" ry="2.8" fill-opacity="0.17"/>
+      <ellipse cx="1951" cy="1615" rx="29" ry="3.0" fill-opacity="0.22"/>
+      <ellipse cx="1905" cy="1643" rx="48" ry="3.0" fill-opacity="0.20"/>
+      <ellipse cx="1904" cy="1665" rx="49" ry="3.0" fill-opacity="0.18"/>
+      <ellipse cx="1982" cy="1665" rx="16" ry="3.3" fill-opacity="0.11"/>
+      <ellipse cx="1906" cy="1682" rx="14" ry="2.2" fill-opacity="0.15"/>
+      <ellipse cx="1965" cy="1682" rx="26" ry="3.6" fill-opacity="0.13"/>
+      <ellipse cx="1918" cy="1701" rx="13" ry="3.7" fill-opacity="0.14"/>
+      <ellipse cx="1977" cy="1701" rx="38" ry="3.0" fill-opacity="0.08"/>
+      <ellipse cx="1929" cy="1735" rx="64" ry="3.7" fill-opacity="0.10"/>
+      <ellipse cx="1873" cy="1761" rx="15" ry="3.5" fill-opacity="0.06"/>
+      <ellipse cx="1945" cy="1761" rx="41" ry="2.6" fill-opacity="0.07"/>
+      <ellipse cx="1882" cy="1783" rx="24" ry="3.6" fill-opacity="0.06"/>
+      <ellipse cx="1930" cy="1783" rx="8" ry="2.9" fill-opacity="0.05"/>
+      <ellipse cx="1866" cy="1809" rx="26" ry="3.2" fill-opacity="0.03"/>
+      <ellipse cx="1922" cy="1809" rx="18" ry="3.3" fill-opacity="0.04"/>
+      <ellipse cx="1902" cy="1840" rx="25" ry="2.9" fill-opacity="0.03"/>
+    </g>
+  </g>
+
+  <!-- Gentle swell bands -->
+  <path d="M-300 1560 L0 1560 C 900 1530 1500 1590 2200 1565 S 3300 1520 3840 1550 L4140 1550 V 2400 H -300 Z" fill="url(#sw1)"/>
+  <path d="M-300 1760 L0 1760 C 900 1730 1600 1790 2300 1765 S 3400 1725 3840 1750 L4140 1750 V 2400 H -300 Z" fill="url(#sw2)"/>
+
+  <!-- Distant vaka silhouette (kiriOS mark paths), right of the sun, hull settled in the water -->
+  <g transform="translate(2626 1222) scale(0.95)" fill="#24193A" opacity="0.92">
+    <path d="M40 70 C29 53 27 33 37 10 C43 30 57 44 84 50 C67 58 53 63 40 70Z"/>
+    <path d="M38 9 L42 76" stroke="#24193A" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+    <path d="M12 74 L90 74 Q86 87 72 87 L30 87 Q16 87 12 74Z"/>
+  </g>
+  <!-- faint broken reflection under the hull, and a thin lit waterline -->
+  <g filter="url(#refl)" fill="#24193A">
+    <ellipse cx="2674" cy="1310" rx="34" ry="3.5" fill-opacity="0.35"/>
+    <ellipse cx="2668" cy="1320" rx="22" ry="2.5" fill-opacity="0.22"/>
+    <ellipse cx="2664" cy="1331" rx="10" ry="2" fill-opacity="0.14"/>
+  </g>
+  <ellipse cx="2674" cy="1303.5" rx="46" ry="1.6" fill="#F8C690" fill-opacity="0.30"/>
+</svg>

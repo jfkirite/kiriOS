@@ -1,0 +1,39 @@
+[03:53:10] ==== K9b on UEFI (VM aged-uefi-K9b) ====
+    | >> aged-uefi-K9b: started AGED-UEFI VM, pid 3889485, user-mode network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-K9b/serial.log
+>> aged-uefi-K9b: booted after 14s of waiting
+[03:53:24] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts (14s after start)
+[03:53:24] guest: setup
+    | Connection successfully reapplied to device 'enp0s2'.
+    | K: nm-metered=u 2
+    | K: canary=29f6bc3f94391060
+    | K: versions=linux-lts 6.18.63-2 glibc 2.44+r50+g1848099f063e-1 mesa 1:26.2.7-1 plasma-workspace 6.8.2-1 kiri-update 2026.12.09-6 
+    | K: uname=6.18.63-2-lts
+    | K: failed-units=
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+[03:53:27] guest: check
+    | K: check-rc=0
+    | K: check-secs=9
+    | K: check-result={"code": "ok", "result": {"blocked": false, "changed": true, "check_bytes": 9258658, "count": 385, "download_bytes": 2154301069, "held": false}, "verb": "check"}
+    | K: plan=count 385 download_bytes 2154301069 installed_bytes 5237221271 kernel True restart True keyrings ['archlinux-keyring'] held False blocked None
+    | PASS: check unit
+    | [exit 0]
+[03:53:37] guest: download
+    | K: download-remaining-before=2154301069
+    | K: download-rc=1
+    | K: download-secs=74
+    | K: download-result={"code": "download-failed", "detail": {"kind": "network", "output": "resolving dependencies...\nerror: failed to prepare transaction (could not satisfy dependencies)\n:: installing poppler (26.11.0-1) breaks dependency 'poppler=26.10.0' required by poppler-glib\n"}, "verb": "download"}
+    | K: download-remaining-after=2034863498
+    | FAIL: download unit exit 1
+    | Job for kiri-update-download.service failed because the control process exited with error code.
+    | See "systemctl status kiri-update-download.service" and "journalctl -xeu kiri-update-download.service" for details.
+    | [exit 1]
+[03:54:50] guest: poweroff
+    | poweroff in 1s
+    | [exit 0]

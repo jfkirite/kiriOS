@@ -1,0 +1,78 @@
+# Maintainer: kiriOS project
+#
+# Printers and scanners that just work (PLAN §4 and §7; CLAUDE.md Phase 3
+# "kiri-printing"). Every dependency is an unmodified Arch package, except the
+# three free drivers we build into [kiri] from upstream source (pkgs/aur/).
+# Our own files: a systemd preset (cups + avahi on at boot) and an install
+# script that adds mDNS to the hosts: line of /etc/nsswitch.conf.
+#
+# How each printer brand works (try in this order):
+#   1. Driverless (most printers sold since about 2015): network printers using
+#      IPP Everywhere / AirPrint are found by Avahi and print with CUPS's own
+#      driverless support; USB printers do the same through ipp-usb. Scanners
+#      on the same devices work through sane-airscan. No driver needed.
+#   2. Free drivers in this package:
+#      - HP:      hplip (printers and HP scanners). Some HP models (many
+#                 LaserJet MFPs) also need HP's binary plugin (vendor EULA,
+#                 not shipped). Until the Phase 7 welcome-app flow exists,
+#                 set those up driverless (network IPP or ipp-usb) instead;
+#                 hp-plugin is terminal-only and must not be suggested.
+#      - Samsung: splix (older SPL lasers)          [built in [kiri]]
+#      - Brother: brlaser (mono lasers)             [built in [kiri]]
+#      - Epson:   epson-inkjet-printer-escpr (ESC/P-R inkjets) [built in [kiri]]
+#      - Canon, Kyocera, Ricoh, Xerox, Lexmark and others: gutenprint and the
+#        foomatic PPD collections (PostScript/PCL models).
+#   3. Vendor drivers whose licence forbids redistribution (Epson escpr2,
+#      the HP binary plugin, Canon cnijfilter2/cnrdrvcups-lb, Kyocera
+#      kyocera-cups, epsonscan2) are never shipped by kiriOS. They become a
+#      guided flow in the welcome app (Phase 7); the brand/driver table
+#      belongs in docs/HARDWARE-TESTED.md (created by the integrator).
+#
+# GUI: Settings -> Printers (print-manager), system-config-printer, Skanpage.
+# Users need no extra groups: printer admin uses the installer's wheel/sys
+# membership via polkit (cups-pk-helper); USB scanners get seat ACLs (uaccess).
+# cups-browsed is installed so it is on the offline ISO, but left disabled.
+# No systemd-resolved mDNS drop-in: it would override pacredir's
+# MulticastDNS=yes (a Phase 6 LAN cache candidate). Re-check in the VM.
+# /etc/cups/* is left exactly as Arch ships it. cups-pdf therefore creates no
+# queue by itself; users get "Print to PDF" from the Qt and LibreOffice print
+# dialogs. A CUPS-PDF queue, if ever wanted, belongs to the Phase 4 ISO setup.
+
+pkgname=kiri-printing
+pkgver=2026.12.08
+pkgrel=1
+pkgdesc='kiriOS: printers and scanners that just work (CUPS, drivers, scanning, auto-discovery)'
+arch=('any')
+url='https://kirios.invalid/'   # TODO: project URL once hosting is decided
+license=('GPL-3.0-or-later')
+depends=(
+    # Print server, filters and driverless printing
+    'cups' 'cups-filters' 'cups-browsed' 'cups-pdf' 'ghostscript'
+    # USB printers/scanners as driverless IPP devices (started by udev on plug-in)
+    'ipp-usb'
+    # Network discovery and *.local name lookups
+    'avahi' 'nss-mdns'
+    # Drivers (free). splix, brlaser and escpr come from [kiri].
+    'gutenprint'
+    'foomatic-db' 'foomatic-db-engine' 'foomatic-db-nonfree'
+    'foomatic-db-ppds' 'foomatic-db-nonfree-ppds'
+    'hplip' 'splix' 'brlaser' 'epson-inkjet-printer-escpr'
+    # Scanning
+    'sane' 'sane-airscan' 'skanpage'
+    # GUIs: Plasma printer settings, the classic printer tool, and the
+    # polkit helper that lets admins add printers without a terminal;
+    # python-pysmbc lets system-config-printer browse Windows (SMB) printers.
+    'print-manager' 'system-config-printer' 'cups-pk-helper' 'python-pysmbc'
+)
+optdepends=(
+    'foomatic-db-gutenprint-ppds: static Gutenprint PPDs for old software (about 99 MiB; gutenprint already provides them dynamically to CUPS)'
+    'python-pyqt5: HP Device Manager GUI (hp-toolbox) and hp-setup GUI'
+)
+install="${pkgname}.install"
+source=('50-kiri-printing.preset')
+sha256sums=('bdc5eaf60d9de6328acd69fde88d8b25a51527c7d1fbd6a61076bf02df388026')
+
+package() {
+    install -Dm644 50-kiri-printing.preset \
+        "${pkgdir}/usr/lib/systemd/system-preset/50-kiri-printing.preset"
+}

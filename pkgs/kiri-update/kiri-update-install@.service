@@ -1,0 +1,16 @@
+# kiriOS: install on a system WITHOUT snapshots (ext4): the "second click".
+# Only the instance "unprotected" is accepted; it needs AC power (§3, §9).
+[Unit]
+Description=kiriOS: install updates (%i)
+ConditionPathExists=!/run/archiso
+# A Unit-section option: in the Service section systemd ignores it ("Unknown key") [K4, 2026-12-09].
+RefuseManualStop=yes
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/kiri-update/kiri-update-helper install --instance=%i
+Environment=LC_ALL=C
+SyslogIdentifier=kiri-update
+KillMode=mixed
+TimeoutStartSec=infinity
+TimeoutStopSec=infinity

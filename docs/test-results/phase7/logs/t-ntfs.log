@@ -1,0 +1,69 @@
+[16:15:46] XT-START t-ntfs
+[16:15:46] guest: g-ntfs.sh 
+    | K: sfdisk: /dev/vdb1 : start=        2048, size=     2093056, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7, uuid=C104CCB9-8CDC-469A-B05B-CEDAB238528E
+    | K: mkntfs ok
+    | K: blkid: /dev/vdb1: LABEL="WINDATA" BLOCK_SIZE="512" UUID="7684B2BB28CC08EB" TYPE="ntfs" PARTUUID="c104ccb9-8cdc-469a-b05b-cedab238528e"
+    | K: udisks:  HintAuto: false  HintIgnore: false  HintSystem: true  IdType: ntfs 
+    | K: /proc/filesystems:  ntfs  ntfs3 
+    | K: ntfsinfo: 	Volume State: 91 	Volume Flags: 0x0000 
+    | K: [A-clean] udisksctl: Mounted /dev/vdb1 at /run/media/testu/WINDATA rc=0 
+    | K: [A-clean] findmnt: ntfs3 rw,nosuid,nodev,relatime,uid=1000,gid=1000,iocharset=utf8
+    | K: [A-clean] dmesg: 
+    | K: [A-clean] write test as testu: wrote
+    | K: [A-clean-ro] udisksctl -o ro: Mounted /dev/vdb1 at /run/media/testu/WINDATA rc=0 
+    | K: [A-clean-ro] findmnt: ntfs3 ro,nosuid,nodev,relatime,uid=1000,gid=1000,iocharset=utf8
+    | K: [A-clean-ro] dmesg: 
+    | K: [A-clean-ro] write test as testu: touch: cannot touch '/run/media/testu/WINDATA/written-by-testu': Read-only file system
+    | nowrite
+    | K: ntfsinfo: 
+    | K: ntfsinfo: 	Volume State: 91 	Volume Flags: 0x0000 
+    | K: [B-dirty] udisksctl: Mounted /dev/vdb1 at /run/media/testu/WINDATA rc=0 
+    | K: [B-dirty] findmnt: ntfs3 rw,nosuid,nodev,relatime,uid=1000,gid=1000,iocharset=utf8
+    | K: [B-dirty] dmesg: 
+    | K: [B-dirty] write test as testu: wrote
+    | K: [B-dirty-ro] udisksctl -o ro: Mounted /dev/vdb1 at /run/media/testu/WINDATA rc=0 
+    | K: [B-dirty-ro] findmnt: ntfs3 ro,nosuid,nodev,relatime,uid=1000,gid=1000,iocharset=utf8
+    | K: [B-dirty-ro] dmesg: 
+    | K: [B-dirty-ro] write test as testu: touch: cannot touch '/run/media/testu/WINDATA/written-by-testu': Read-only file system
+    | nowrite
+    | K: [B] ntfs-3g rw: fuseblk rw,nosuid,nodev,relatime,user_id=0,group_id=0,allow_other,blksize=4096
+    | K: ntfsinfo: 	Volume State: 91 	Volume Flags: 0x0000 
+    | K: ntfsinfo: 	Volume State: 91 	Volume Flags: 0x0000 
+    | K: [C-hibr] udisksctl: Mounted /dev/vdb1 at /run/media/testu/WINDATA rc=0 
+    | K: [C-hibr] findmnt: ntfs3 rw,nosuid,nodev,relatime,uid=1000,gid=1000,iocharset=utf8
+    | K: [C-hibr] dmesg: 
+    | K: [C-hibr] write test as testu: wrote
+    | K: [C-hibr-ro] udisksctl -o ro: Mounted /dev/vdb1 at /run/media/testu/WINDATA rc=0 
+    | K: [C-hibr-ro] findmnt: ntfs3 ro,nosuid,nodev,relatime,uid=1000,gid=1000,iocharset=utf8
+    | K: [C-hibr-ro] dmesg: 
+    | K: [C-hibr-ro] write test as testu: touch: cannot touch '/run/media/testu/WINDATA/written-by-testu': Read-only file system
+    | nowrite
+    | K: [C] ntfs-3g rw: Windows is hibernated, refused to mount. Falling back to read-only mount because the NTFS partition is in an unsafe state. Please resume and shutdown Windows fully (no hibernation or fast restarting.) Could not mount read-write, trying read-only fuseblk ro,nosuid,nodev,relatime,user_id=0,group_id=0,allow_other,blksize=4096
+    | K: [D-hibr-ntfs3g] udisksctl: Mounted /dev/vdb1 at /run/media/testu/WINDATA rc=0 
+    | K: [D-hibr-ntfs3g] findmnt: fuseblk ro,nosuid,nodev,relatime,user_id=0,group_id=0,default_permissions,allow_other,blksize=4096
+    | K: [D-hibr-ntfs3g] dmesg: 
+    | K: [D-hibr-ntfs3g] write test as testu: touch: cannot touch '/run/media/testu/WINDATA/written-by-testu': Read-only file system
+    | nowrite
+    | K: [D-hibr-ntfs3g-ro] udisksctl -o ro: Mounted /dev/vdb1 at /run/media/testu/WINDATA rc=0 
+    | K: [D-hibr-ntfs3g-ro] findmnt: fuseblk ro,nosuid,nodev,relatime,user_id=0,group_id=0,default_permissions,allow_other,blksize=4096
+    | K: [D-hibr-ntfs3g-ro] dmesg: 
+    | K: [D-hibr-ntfs3g-ro] write test as testu: touch: cannot touch '/run/media/testu/WINDATA/written-by-testu': Read-only file system
+    | nowrite
+    | K: [D-dirty-ntfs3g] udisksctl: Mounted /dev/vdb1 at /run/media/testu/WINDATA rc=0 
+    | K: [D-dirty-ntfs3g] findmnt: fuseblk rw,nosuid,nodev,relatime,user_id=0,group_id=0,default_permissions,allow_other,blksize=4096
+    | K: [D-dirty-ntfs3g] dmesg: 
+    | K: [D-dirty-ntfs3g] write test as testu: wrote
+    | K: [D-dirty-ntfs3g-ro] udisksctl -o ro: Mounted /dev/vdb1 at /run/media/testu/WINDATA rc=0 
+    | K: [D-dirty-ntfs3g-ro] findmnt: fuseblk ro,nosuid,nodev,relatime,user_id=0,group_id=0,default_permissions,allow_other,blksize=4096
+    | K: [D-dirty-ntfs3g-ro] dmesg: 
+    | K: [D-dirty-ntfs3g-ro] write test as testu: touch: cannot touch '/run/media/testu/WINDATA/written-by-testu': Read-only file system
+    | nowrite
+    | K: [D-clean-ntfs3g] udisksctl: Mounted /dev/vdb1 at /run/media/testu/WINDATA rc=0 
+    | K: [D-clean-ntfs3g] findmnt: fuseblk rw,nosuid,nodev,relatime,user_id=0,group_id=0,default_permissions,allow_other,blksize=4096
+    | K: [D-clean-ntfs3g] dmesg: 
+    | K: [D-clean-ntfs3g] write test as testu: wrote
+    | K: [E-token-ntfs-3g] udisksctl: Mounted /dev/vdb1 at /run/media/testu/WINDATA rc=0 
+    | K: [E-token-ntfs-3g] findmnt: fuseblk rw,nosuid,nodev,relatime,user_id=0,group_id=0,allow_other,blksize=4096
+    | K: [E-token-ntfs-3g] dmesg: 
+    | K: [E-token-ntfs-3g] write test as testu: wrote
+    | [exit 0]

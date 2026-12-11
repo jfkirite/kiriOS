@@ -1,0 +1,7 @@
+[Unit]
+Description=kiriOS office update cache: follow mirrorlist changes
+ConditionPathExists=!/run/archiso
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/kiri-cache-server/kiri-cache-server mirrors-changed

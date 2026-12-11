@@ -1,0 +1,126 @@
+-rwxrwxrwx 1 builder builder 4282449920 2026-12-09 18:49:35.955690300 -1000 out/kiri/kirios-2026.12.09-x86_64.iso
+-rwxrwxrwx 1 builder builder         95 2026-12-09 18:51:19.539316600 -1000 out/kiri/kirios-2026.12.09-x86_64.iso.sha256
+4659889995dc371b63751eaedf1100276179f8373111c0da2d0dfce68268420a  kirios-2026.12.09-x86_64.iso
+4659889995dc371b63751eaedf1100276179f8373111c0da2d0dfce68268420a  out/kiri/kirios-2026.12.09-x86_64.iso
+SIZE 4282449920
+total 3186821
+dr-xr-xr-x 1 root root       2048 Dec  9 18:48 .
+dr-xr-xr-x 1 root root       2048 Dec  9 18:49 ..
+-r--r--r-- 1 root root 3263299584 Dec  9 18:48 airootfs.sfs
+-r--r--r-- 1 root root        143 Dec  9 18:48 airootfs.sha512
+895561822	/tmp/tmp.AIGNme8F3O/kirios/repo
+17
+== versions
+calamares-3.4.3-2
+flatpak-1:1.18.6-1
+flatpak-kcm-6.8.4-1
+kiri-branding-2026.12.08-4
+kiri-cache-server-2026.12.09-2
+kiri-calamares-config-2026.12.08-7
+kiri-desktop-defaults-2026.12.08-4
+kiri-hwdetect-2026.12.08-4
+kiri-keyring-2026.12.08-1
+kiri-live-overrides-2026.12.08-1
+kiri-meta-2026.12.08-8
+kiri-mirrorlist-2026.12.08-1
+kiri-office-2026.12.08-2
+kiri-pacific-defaults-2026.12.08-2
+kiri-printing-2026.12.08-1
+kiri-update-2026.12.09-17
+kiri-update-policy-2026.12.09-2
+kiri-welcome-2026.12.09-4
+linux-lts-6.18.67-1
+linux-lts-headers-6.18.67-1
+ntfs-3g-2026.11.30-1
+plasma-welcome-6.8.4-1
+plymouth-26.134.222-3
+python-pyqt6-6.12.1-2
+python-pyqt6-sip-13.13.1-1
+udisks2-2.12.0-1
+udisks2-btrfs-2.12.0-1
+== package count
+1148
+Filesystem size 3263298709 bytes (3186815.15 Kbytes / 3112.12 Mbytes)
+Compression xz
+Block size 1048576
+== files
+--- etc/xdg/autostart/org.kirios.Welcome.desktop
+[Desktop Entry]
+Type=Application
+Name=Welcome to kiriOS
+Comment=Printers, apps, video calls, shared folders, Windows drives and more
+Exec=/usr/bin/kiri-welcome --autostart
+Icon=org.kirios.Welcome
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-condition=kiri-welcomerc:General:ShowOnStartup:true
+--- home/live/.config/kiri-welcomerc
+# Live session: the "Welcome to kiriOS" window does not open by itself (it is
+# still in the menu, with a "You are trying kiriOS" banner). Installed systems
+# open it once at the first sign-in. docs/PHASE7-DESIGN.md §11.
+[General]
+ShowOnStartup=false
+--- home/live/.config/plasma-welcomerc
+# kiriOS LIVE session only: no Welcome Center pop-up over the desktop; the
+# "Install kiriOS" icon is the one thing to click. A non-empty LastSeenVersion
+# skips the first-run tour, and ShowUpdatePage=false stops the "Plasma was
+# updated" page even when the ISO ships a newer Plasma than 6.8.4.
+# Checked in plasma-welcome v6.8.4 src/kded/daemon.cpp.
+[General]
+LastSeenVersion=6.8.4
+ShowUpdatePage=false
+--- etc/xdg/plasma-welcomerc
+# kiri-desktop-defaults: KDE's Welcome Center stays quiet; kiriOS's own
+# "Welcome to kiriOS" window (kiri-welcome) greets new users instead, and its
+# Help page still opens KDE's tour ("Plasma basics").
+# - ShowUpdatePage=false: no "What's new" pop-up after Plasma updates.
+# - LastSeenVersion: plasma-welcome treats every user as already welcomed, so
+#   there are not two welcome windows at the first sign-in (docs/PHASE7-DESIGN.md
+#   §10.2) [verified 2026-12-09, Plasma 6.8.4]. An older value than the running
+#   Plasma is harmless while ShowUpdatePage=false.
+# KConfig also reads /etc/xdg, so this is the system-wide default and a user
+# can still change it.
+[General]
+ShowUpdatePage=false
+LastSeenVersion=6.8.4
+--- etc/udisks2/mount_options.conf
+# kiri-desktop-defaults: Windows (NTFS) drives are mounted with ntfs-3g first,
+# the kernel's ntfs3 driver only as the fallback (docs/PHASE7-DESIGN.md §8, R1).
+# ntfs3 mounts a drive that Windows left hibernated ("Fast Startup") read-write,
+# and writing to it can damage the files Windows has open; ntfs-3g opens such a
+# drive read-only by itself [verified 2026-12-09]. "ntfs" (not "ntfs-3g") also
+# keeps udisks' ntfs defaults (uid=, gid=, windows_names).
+# Syntax: udisks2's /etc/udisks2/mount_options.conf.example.
+[defaults]
+ntfs_drivers=ntfs,ntfs3
+/tmp/tmp.NRyRzasKTv/r/usr/bin/:
+total 12
+drwxr-xr-x 2 root root 4096 Dec  9 18:40 .
+drwxr-xr-x 4 root root 4096 Dec  9 18:40 ..
+-rwxr-xr-x 1 root root  393 Dec  9 18:11 kiri-welcome
+
+/tmp/tmp.NRyRzasKTv/r/usr/share/applications/:
+total 12
+drwxr-xr-x 2 root root 4096 Dec  9 18:40 .
+drwxr-xr-x 3 root root 4096 Dec  9 18:40 ..
+-rw-r--r-- 1 root root  384 Dec  9 18:11 org.kirios.Welcome.desktop
+/tmp/tmp.AIGNme8F3O/boot/grub/grub.cfg:3
+/tmp/tmp.AIGNme8F3O/boot/grub/loopback.cfg:3
+/tmp/tmp.AIGNme8F3O/boot/syslinux/archiso_sys-linux.cfg:3
+== log
+    python-lxml-docs: offline docs
+==> WARNING: pv not found; falling back to cp for copy to RAM
+==> WARNING: Possibly missing firmware for module: 'aic94xx'
+==> WARNING: Possibly missing firmware for module: 'wd719x'
+==> WARNING: Possibly missing firmware for module: 'xhci_pci_renesas'
+[mkarchiso] INFO: Creating checksum file for self-test...
+>> Offline driver repo: 17 packages, 855M, self-test passed
+>> Rebuilding the ISO image with the offline driver repo
+BUILD-EXIT rc=0 secs=638
+      1 Test my microphone and speakers
+      2 Wait for a free connection
+      1 id="welcome"
+      1 id="welcome-admin"
+      1 id="welcome-buttons"
+      1 id="welcome-first"
+      1 id="welcome-live"

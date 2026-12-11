@@ -1,0 +1,36 @@
+# kiri-update (docs/PHASE6-DESIGN.md §2.1). pacman runs these inside the target
+# root; nothing is started here and nothing fails the transaction.
+
+_kiri_enable() {
+    # Presets work offline and in a chroot.
+    systemctl preset kiri-update-autocheck.timer kiri-update-boot.service >/dev/null 2>&1 || true
+    # The tray watcher for every user.
+    systemctl --global enable kiri-update-notify.path >/dev/null 2>&1 || true
+}
+
+post_install() {
+    _kiri_enable
+}
+
+post_upgrade() {
+    # $2 is the old version. Versions before 2026.12.09-2 never preset the
+    # boot service and timer on upgrade (2026.12.08 was a placeholder with no
+    # units): do it once now. Later upgrades keep whatever the admin chose.
+    if [ "$(vercmp "$2" 2026.12.09-2 2>/dev/null)" -lt 0 ] 2>/dev/null; then
+        _kiri_enable
+    else
+        systemctl --global enable kiri-update-notify.path >/dev/null 2>&1 || true
+    fi
+}
+
+pre_remove() {
+    systemctl --global disable kiri-update-notify.path >/dev/null 2>&1 || true
+    systemctl disable kiri-update-autocheck.timer kiri-update-boot.service >/dev/null 2>&1 || true
+}
+
+post_remove() {
+    # The recovery entry must never outlive the updater.
+    rm -f /boot/grub/kiri-recovery.cfg /boot/grub/kiri-recovery.cfg.tmp
+    # Nor the "non-admins may install" polkit rule the admin verb copied in.
+    rm -f /etc/polkit-1/rules.d/49-kiri-update-nonadmin.rules /etc/kiri/update-nonadmin-install
+}

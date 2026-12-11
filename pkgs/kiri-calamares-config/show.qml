@@ -1,0 +1,479 @@
+/* kiriOS installer slideshow, shown while kiriOS is being installed.
+ *
+ *   SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * Calamares 3.4 QML slideshow, slideshowAPI 2 (branding.desc): Calamares
+ * sets activatedInCalamares and calls onActivate() when the install starts,
+ * onLeave() when it ends. Presentation and Slide come from Calamares' own
+ * "calamares.slideshow" module (/usr/share/calamares/qml/calamares/slideshow).
+ * QtQuick and QtQuick.Shapes are both part of qt6-declarative (a Calamares
+ * dependency), so nothing extra is needed on the ISO.
+ *
+ * Plain English for people who have never installed an operating system.
+ * Every text is in qsTr() so it can be translated (Cook Islands Maori later,
+ * by a native speaker; never machine-translated).
+ *
+ * Look: each page has its own dark Pacific colour gradient (white text on it
+ * passes WCAG AA, contrast >= 5:1), a small picture drawn here in QML (our
+ * own artwork, no image files) and the vaka of the kiriOS logo sailing
+ * slowly along moving waves at the bottom.
+ * Old PCs: one 20-per-second timer drives all movement (waves, vaka, the
+ * gentle float of the picture) and it stops whenever the slideshow is not
+ * showing. Nothing flashes or blinks.
+ * Brand colours: navy #0B3954, coral #F2784B, teal #12A4A6, wave #3CC8C4,
+ * sand #F6EFE3; extra accents: sun #F9C74F, hibiscus #E0457B, leaf #5DBB63.
+ */
+
+import QtQuick
+import QtQuick.Shapes
+import calamares.slideshow 1.0
+
+Presentation {
+    id: presentation
+
+    // Size unit: 1 at 800x450, grows with the window.
+    readonly property real u: Math.max(0.6, Math.min(width / 800, height / 450))
+    // Animation clock (steps of 50 ms), only while the slideshow is shown.
+    property real tick: 0
+    readonly property real waveTop: height - 50 * u
+
+    Timer {
+        interval: 50
+        repeat: true
+        running: presentation.activatedInCalamares && presentation.visible
+        onTriggered: presentation.tick += 1
+    }
+
+    // Show each page long enough to read it slowly.
+    Timer {
+        interval: 15000
+        repeat: true
+        running: presentation.activatedInCalamares
+        onTriggered: presentation.goToNextSlide()
+    }
+
+    // Behind everything (seen for a moment while a page fades in).
+    Rectangle {
+        anchors.fill: parent
+        color: "#0B3954"
+        z: -1
+    }
+
+    // A filled or stroked shape from SVG path data, in the 100x100 picture box.
+    component Pth: Shape {
+        id: pth
+        property string d
+        property color fill: "transparent"
+        property color stroke: "transparent"
+        property real sw: -1
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            fillColor: pth.fill
+            strokeColor: pth.stroke
+            strokeWidth: pth.sw
+            capStyle: ShapePath.RoundCap
+            joinStyle: ShapePath.RoundJoin
+            PathSvg { path: pth.d }
+        }
+    }
+
+    // A rounded block in the picture box.
+    component Blk: Rectangle {
+        property real bx
+        property real by
+        x: bx
+        y: by
+        radius: 3
+        antialiasing: true
+    }
+
+    // One page: gradient background, heading, a few short points, a picture.
+    component KiriSlide: Slide {
+        id: kslide
+        property string heading
+        property var points: []
+        property color c1: "#0B3954"
+        property color c2: "#0E6E78"
+        property color accent: "#F9C74F"
+        property Component art
+        property real shift: 0
+        property real pop: 1
+
+        x: 0
+        y: 0
+        width: presentation.width
+        height: presentation.height
+
+        onVisibleChanged: if (visible) intro.restart()
+        ParallelAnimation {
+            id: intro
+            NumberAnimation { target: kslide; property: "opacity"; from: 0; to: 1; duration: 450 }
+            NumberAnimation { target: kslide; property: "shift"; from: 36; to: 0; duration: 800; easing.type: Easing.OutCubic }
+            NumberAnimation { target: kslide; property: "pop"; from: 0.82; to: 1; duration: 900; easing.type: Easing.OutBack }
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: kslide.c1 }
+                GradientStop { position: 1.0; color: kslide.c2 }
+            }
+        }
+        // Soft glow behind the picture.
+        Rectangle {
+            width: 300 * presentation.u
+            height: width
+            radius: width / 2
+            x: kslide.width * 0.80 - width / 2
+            y: kslide.height * 0.40 - height / 2
+            color: "#FFFFFF"
+            opacity: 0.07
+        }
+
+        Column {
+            id: textColumn
+            x: kslide.width * 0.06 + kslide.shift * presentation.u
+            y: kslide.height * 0.07
+            width: kslide.width * 0.58
+            spacing: 9 * presentation.u
+            opacity: kslide.opacity
+            // Long text (or a longer translation) shrinks to stay above the vaka.
+            transformOrigin: Item.TopLeft
+            scale: Math.min(1, (presentation.waveTop - 46 * presentation.u - y) / Math.max(1, height))
+
+            Text {
+                width: parent.width
+                text: kslide.heading
+                color: "#FFFFFF"
+                font.pixelSize: 33 * presentation.u
+                font.bold: true
+                wrapMode: Text.WordWrap
+                maximumLineCount: 2
+            }
+            Rectangle {
+                width: 64 * presentation.u
+                height: 5 * presentation.u
+                radius: height / 2
+                color: kslide.accent
+            }
+            Item { width: 1; height: 2 * presentation.u }
+            Repeater {
+                model: kslide.points
+                Item {
+                    width: textColumn.width
+                    height: line.height
+                    Rectangle {
+                        width: 9 * presentation.u
+                        height: width
+                        radius: width / 2
+                        y: 8 * presentation.u
+                        color: kslide.accent
+                    }
+                    Text {
+                        id: line
+                        x: 22 * presentation.u
+                        width: parent.width - x
+                        text: modelData
+                        color: "#FFFFFF"
+                        font.pixelSize: 20 * presentation.u
+                        lineHeight: 1.15
+                        wrapMode: Text.WordWrap
+                    }
+                }
+            }
+        }
+
+        // The picture, drawn in a 100x100 box, floating gently.
+        Item {
+            width: 100
+            height: 100
+            scale: 2.1 * presentation.u * kslide.pop
+            transformOrigin: Item.Center
+            x: kslide.width * 0.80 - 50
+            y: kslide.height * 0.40 - 50 + 3 * presentation.u * Math.sin(presentation.tick / 16)
+            Loader {
+                anchors.fill: parent
+                sourceComponent: kslide.art
+                active: kslide.visible
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- pages
+
+    KiriSlide {
+        heading: qsTr("Welcome to kiriOS")
+        c1: "#0B3954"; c2: "#0E6E78"; accent: "#F9C74F"
+        points: [
+            qsTr("kiriOS is now being copied onto this computer. No internet is needed."),
+            qsTr("This takes a while. Keep the computer switched on, and plug a laptop in to power."),
+            qsTr("These pages show what kiriOS can do. Click a page to see the next one.")
+        ]
+        art: Component { Item {
+            Rectangle { x: 50; y: 2; width: 44; height: 44; radius: 22; color: "#F9C74F"; opacity: 0.3 }
+            Rectangle { x: 56; y: 8; width: 32; height: 32; radius: 16; color: "#F9C74F" }
+            Pth { d: "M4 92 Q50 60 96 92 Z"; fill: "#F6EFE3" }
+            Pth { d: "M44 80 Q42 60 50 40"; stroke: "#8B5A2B"; sw: 4 }
+            Pth { d: "M50 40 Q36 30 22 42 Q38 36 50 43 Z"; fill: "#5DBB63" }
+            Pth { d: "M50 40 Q62 25 78 32 Q62 34 50 43 Z"; fill: "#5DBB63" }
+            Pth { d: "M50 40 Q46 23 36 17 Q50 25 51 42 Z"; fill: "#4CA552" }
+            Pth { d: "M50 40 Q70 39 74 56 Q64 45 50 43 Z"; fill: "#4CA552" }
+        } }
+    }
+
+    KiriSlide {
+        heading: qsTr("Office documents")
+        c1: "#0A5A60"; c2: "#0B3954"; accent: "#3CC8C4"
+        points: [
+            qsTr("LibreOffice opens and saves Word, Excel and PowerPoint files."),
+            qsTr("Sending a file to someone with Microsoft Office? Use File > Save As and choose the Word, Excel or PowerPoint format (.docx, .xlsx, .pptx)."),
+            qsTr("Matching fonts keep your documents looking the same.")
+        ]
+        art: Component { Item {
+            Blk { bx: 46; by: 6; width: 40; height: 52; color: "#F2784B"; rotation: 10
+                Rectangle { x: 6; y: 8; width: 28; height: 18; radius: 2; color: "#FFFFFF"; opacity: 0.85 } }
+            Blk { bx: 30; by: 16; width: 40; height: 52; color: "#5DBB63"; rotation: -6
+                Grid { x: 5; y: 8; columns: 3; spacing: 2
+                    Repeater { model: 12; Rectangle { width: 8.6; height: 6; color: "#FFFFFF"; opacity: 0.85 } } } }
+            Blk { bx: 14; by: 32; width: 44; height: 58; color: "#FFFFFF"
+                Rectangle { width: parent.width; height: 9; radius: 3; color: "#12A4A6" }
+                Column { x: 6; y: 16; spacing: 6
+                    Repeater { model: [30, 32, 24, 32, 18]
+                        Rectangle { width: modelData; height: 3; radius: 1.5; color: "#9AA5B1" } } } }
+        } }
+    }
+
+    KiriSlide {
+        heading: qsTr("PDFs and printing")
+        c1: "#3B2366"; c2: "#0B3954"; accent: "#F2784B"
+        points: [
+            qsTr("Okular opens PDF files. It can also fill in PDF forms and sign them."),
+            qsTr("Most printers and scanners are found by themselves."),
+            qsTr("Paper size is A4."),
+            qsTr("Open Welcome to kiriOS, Printer or scanner, for help with printing and scanning.")
+        ]
+        art: Component { Item {
+            Blk { bx: 26; by: 8; width: 48; height: 36; color: "#FFFFFF" }
+            Blk { bx: 8; by: 38; width: 84; height: 34; radius: 7; color: "#F6EFE3" }
+            Blk { bx: 20; by: 62; width: 60; height: 5; radius: 2; color: "#0B3954" }
+            Rectangle { x: 78; y: 45; width: 7; height: 7; radius: 3.5; color: "#5DBB63" }
+            Blk { bx: 26; by: 64; width: 48; height: 32; color: "#FFFFFF" }
+            Pth { d: "M32 86 Q36 76 40 86 T48 86 T56 85 T66 80"; stroke: "#3B2366"; sw: 2.5 }
+            Pth { d: "M30 74 H70"; stroke: "#9AA5B1"; sw: 2 }
+        } }
+    }
+
+    KiriSlide {
+        heading: qsTr("More apps from Discover")
+        c1: "#8A2449"; c2: "#4A1942"; accent: "#F9C74F"
+        points: [
+            qsTr("Discover is the app store. You find it in the start menu."),
+            qsTr("Add programs such as Zoom, OnlyOffice or WhatsApp."),
+            qsTr("Discover shows how big each download is before it starts, so you stay in control of your data.")
+        ]
+        art: Component { Item {
+            Blk { bx: 10; by: 10; width: 36; height: 36; radius: 9; color: "#F2784B" }
+            Blk { bx: 54; by: 10; width: 36; height: 36; radius: 9; color: "#3CC8C4" }
+            Blk { bx: 10; by: 54; width: 36; height: 36; radius: 9; color: "#F9C74F" }
+            Blk { bx: 54; by: 54; width: 36; height: 36; radius: 9; color: "#E0457B" }
+            // A hibiscus flower on the first tile.
+            Repeater { model: 5
+                Rectangle { x: 22; y: 15; width: 12; height: 14; radius: 6; color: "#FFFFFF"
+                    transformOrigin: Item.Bottom; rotation: index * 72 } }
+            Rectangle { x: 25.5; y: 25.5; width: 5; height: 5; radius: 2.5; color: "#F9C74F" }
+            Rectangle { x: 62; y: 62; width: 34; height: 34; radius: 17; color: "#FFFFFF" }
+            Pth { d: "M79 69 V87 M71 80 L79 88 L87 80"; stroke: "#8A2449"; sw: 4.5 }
+        } }
+    }
+
+    KiriSlide {
+        heading: qsTr("Games with Steam")
+        c1: "#1B1446"; c2: "#3B2366"; accent: "#3CC8C4"
+        points: [
+            qsTr("Steam is in the start menu under Games."),
+            qsTr("The first time it opens, Steam downloads about 300 MB and asks you to sign in."),
+            qsTr("GameMode is built in: games that use it get the full speed of your computer."),
+            qsTr("Game controllers work when you plug them in.")
+        ]
+        art: Component { Item {
+            Repeater { model: [[6, 8], [30, 2], [88, 14], [70, 4], [14, 26]]
+                Rectangle { x: modelData[0]; y: modelData[1]; width: 2.5; height: 2.5; radius: 1.25; color: "#FFFFFF"; opacity: 0.7 } }
+            Pth { d: "M24 34 H76 Q94 34 96 58 Q98 82 84 82 Q76 82 70 70 H30 Q24 82 16 82 Q2 82 4 58 Q6 34 24 34 Z"; fill: "#F6EFE3" }
+            Blk { bx: 17; by: 50; width: 20; height: 7; radius: 2; color: "#1B1446" }
+            Blk { bx: 23.5; by: 43.5; width: 7; height: 20; radius: 2; color: "#1B1446" }
+            Rectangle { x: 68; y: 40; width: 9; height: 9; radius: 4.5; color: "#F2784B" }
+            Rectangle { x: 78; y: 49; width: 9; height: 9; radius: 4.5; color: "#3CC8C4" }
+            Rectangle { x: 68; y: 58; width: 9; height: 9; radius: 4.5; color: "#F9C74F" }
+            Rectangle { x: 58; y: 49; width: 9; height: 9; radius: 4.5; color: "#E0457B" }
+        } }
+    }
+
+    KiriSlide {
+        heading: qsTr("Steam tips")
+        c1: "#23305E"; c2: "#0B3954"; accent: "#F2784B"
+        points: [
+            qsTr("Games are big (10 to 100 GB). Download them on an unlimited connection, not on mobile data."),
+            qsTr("Store videos not smooth? Open Steam > Settings > Interface."),
+            qsTr("Turn on GPU accelerated rendering in web views and hardware video decoding. Restart Steam.")
+        ]
+        art: Component { Item {
+            Blk { bx: 6; by: 12; width: 88; height: 58; radius: 6; color: "#F6EFE3" }
+            Blk { bx: 11; by: 17; width: 78; height: 48; radius: 3
+                gradient: Gradient {
+                    GradientStop { position: 0; color: "#3CC8C4" }
+                    GradientStop { position: 1; color: "#12A4A6" } } }
+            Pth { d: "M43 29 L61 41 L43 53 Z"; fill: "#FFFFFF" }
+            Blk { bx: 42; by: 70; width: 16; height: 10; radius: 0; color: "#F6EFE3" }
+            Blk { bx: 28; by: 79; width: 44; height: 6; radius: 3; color: "#F6EFE3" }
+        } }
+    }
+
+    KiriSlide {
+        heading: qsTr("USB sticks, phones and drives")
+        c1: "#0B5E52"; c2: "#0B3954"; accent: "#F9C74F"
+        points: [
+            qsTr("Plug in a USB stick, SD card or phone and it opens by itself."),
+            qsTr("Your drives show in the Dolphin file manager."),
+            qsTr("Before you pull a stick out, click Safely remove next to it in Dolphin."),
+            qsTr("Phones: unlock the phone and choose File transfer on it.")
+        ]
+        art: Component { Item {
+            Blk { bx: 24; by: 10; width: 20; height: 22; radius: 2; color: "#D9DEE3"
+                Rectangle { x: 4; y: 6; width: 4; height: 4; color: "#0B3954" }
+                Rectangle { x: 12; y: 6; width: 4; height: 4; color: "#0B3954" } }
+            Blk { bx: 18; by: 30; width: 32; height: 58; radius: 7; color: "#F2784B"
+                Rectangle { x: 10; y: 36; width: 12; height: 12; radius: 6; color: "#FFFFFF"; opacity: 0.8 } }
+            Blk { bx: 58; by: 22; width: 32; height: 64; radius: 7; color: "#F6EFE3"
+                Rectangle { x: 3; y: 7; width: 26; height: 46; radius: 2; color: "#3CC8C4" }
+                Rectangle { x: 12; y: 56; width: 8; height: 4; radius: 2; color: "#9AA5B1" } }
+        } }
+    }
+
+    KiriSlide {
+        heading: qsTr("Typing ā ē ī ō ū")
+        c1: "#A63D1C"; c2: "#6B1F3A"; accent: "#F9C74F"
+        points: [
+            qsTr("Switch the keyboard to NZ Maori: press Win+Space, or click \"us\" at the bottom right of the screen."),
+            qsTr("Then hold the right Alt key (next to the space bar) and press the vowel."),
+            qsTr("For example: right Alt and a types ā."),
+            qsTr("Press Win+Space again to go back.")
+        ]
+        art: Component { Item {
+            Blk { bx: 2; by: 8; width: 44; height: 32; radius: 6; color: "#F6EFE3"
+                Text { anchors.centerIn: parent; text: "Alt"; color: "#0B3954"; font.pixelSize: 15; font.bold: true } }
+            Text { x: 49; y: 10; text: "+"; color: "#FFFFFF"; font.pixelSize: 22; font.bold: true }
+            Blk { bx: 64; by: 8; width: 32; height: 32; radius: 6; color: "#F6EFE3"
+                Text { anchors.centerIn: parent; text: "a"; color: "#0B3954"; font.pixelSize: 18; font.bold: true } }
+            Pth { d: "M50 46 V58 M44 53 L50 59 L56 53"; stroke: "#FFFFFF"; sw: 3.5 }
+            Rectangle { x: 28; y: 62; width: 44; height: 36; radius: 18; color: "#F9C74F"
+                Text { anchors.centerIn: parent; text: "ā"; color: "#0B3954"; font.pixelSize: 28; font.bold: true } }
+        } }
+    }
+
+    KiriSlide {
+        heading: qsTr("Updates ask first")
+        c1: "#1F5B3A"; c2: "#0B3954"; accent: "#F9C74F"
+        points: [
+            qsTr("kiriOS never downloads updates without asking you."),
+            qsTr("It shows how much data an update needs before it starts."),
+            qsTr("On mobile data or a hotspot it waits until you say yes.")
+        ]
+        art: Component { Item {
+            Pth { d: "M28 60 Q12 60 12 47 Q12 33 28 34 Q32 16 50 16 Q68 16 72 32 Q88 32 88 47 Q88 60 72 60 Z"; fill: "#F6EFE3" }
+            Pth { d: "M50 30 V52 M40 43 L50 53 L60 43"; stroke: "#1F5B3A"; sw: 6 }
+            Rectangle { x: 20; y: 68; width: 60; height: 22; radius: 11; color: "#F9C74F"
+                Text { anchors.centerIn: parent; text: "450 MB"; color: "#0B3954"; font.pixelSize: 12; font.bold: true } }
+        } }
+    }
+
+    KiriSlide {
+        heading: qsTr("Safety copies")
+        c1: "#B4441F"; c2: "#0B3954"; accent: "#F9C74F"
+        points: [
+            qsTr("Before every update, kiriOS makes a safety copy of the system."),
+            qsTr("If the power goes off during an update, the computer starts from the safety copy by itself."),
+            qsTr("Changed your mind about an update? Use Undo in the Updates window.")
+        ]
+        art: Component { Item {
+            Pth { d: "M50 6 L86 19 Q86 62 50 94 Q14 62 14 19 Z"; fill: "#F6EFE3" }
+            Pth { d: "M33 50 L46 63 L68 36"; stroke: "#2E8B57"; sw: 8 }
+        } }
+    }
+
+    // ------------------------------------------------- waves and the vaka
+
+    // One wave layer, twice as wide as needed, slid left in a loop.
+    component Wave: Shape {
+        id: wave
+        property real len: 200 * presentation.u
+        property real amp: 8 * presentation.u
+        property real speed: 1
+        property color fill
+        width: presentation.width + len
+        height: presentation.height - y
+        x: -((presentation.tick * speed * presentation.u) % len)
+        preferredRendererType: Shape.CurveRenderer
+        function wavePath(w, h, a, l) {
+            var s = "M0 " + a;
+            var px = 0;
+            for (; px < w; px += l) {
+                s += " Q" + (px + l / 4) + " 0 " + (px + l / 2) + " " + a
+                   + " Q" + (px + 3 * l / 4) + " " + (2 * a) + " " + (px + l) + " " + a;
+            }
+            return s + " L" + px + " " + h + " L0 " + h + " Z";
+        }
+        ShapePath {
+            fillColor: wave.fill
+            strokeWidth: -1
+            PathSvg { path: wave.wavePath(wave.width, wave.height, wave.amp, wave.len) }
+        }
+    }
+
+    Wave { y: presentation.waveTop; fill: "#663CC8C4"; speed: 0.6; len: 260 * presentation.u }
+
+    // The kiriOS vaka (sail, mast, hull from the logo) sailing slowly across.
+    Item {
+        id: vaka
+        readonly property real size: 38 * presentation.u
+        width: 100
+        height: 100
+        scale: size / 100
+        transformOrigin: Item.TopLeft
+        x: (presentation.tick * 0.7 * presentation.u) % (presentation.width + 2 * size) - size
+        y: presentation.waveTop - size * 0.78 + 2 * presentation.u * Math.sin(presentation.tick / 9)
+        rotation: 3 * Math.sin(presentation.tick / 13)
+        Pth { d: "M40 70 C29 53 27 33 37 10 C43 30 57 44 84 50 C67 58 53 63 40 70Z"; fill: "#F2784B" }
+        Pth { d: "M38 9 L42 76"; stroke: "#F6EFE3"; sw: 3.5 }
+        Pth { d: "M12 74 L90 74 Q86 87 72 87 L30 87 Q16 87 12 74Z"; fill: "#F6EFE3" }
+    }
+
+    Wave { y: presentation.waveTop + 14 * presentation.u; fill: "#9912A4A6"; speed: 1.1; len: 200 * presentation.u }
+    Wave { y: presentation.waveTop + 30 * presentation.u; fill: "#CC0B3954"; speed: 1.6; len: 150 * presentation.u; amp: 6 * presentation.u }
+
+    // Page dots: which page is showing.
+    Row {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 10 * presentation.u
+        spacing: 8 * presentation.u
+        Repeater {
+            model: presentation.slides.length
+            Rectangle {
+                width: 9 * presentation.u
+                height: width
+                radius: width / 2
+                color: "#FFFFFF"
+                opacity: index === presentation.currentSlide ? 1 : 0.4
+            }
+        }
+    }
+
+    // slideshowAPI 2: start from the first page whenever the install begins.
+    function onActivate() {
+        presentation.currentSlide = 0;
+    }
+
+    function onLeave() {
+    }
+}

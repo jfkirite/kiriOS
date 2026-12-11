@@ -1,0 +1,210 @@
+[04:18:01] ==== K-g on UEFI (VM aged-uefi-K-g) ====
+    | >> aged-uefi-K-g: started AGED-UEFI VM, pid 3955856, user-mode network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-K-g/serial.log
+>> aged-uefi-K-g: booted after 15s of waiting
+[04:18:16] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts (15s after start)
+[04:18:16] guest: setup
+    | Connection successfully reapplied to device 'enp0s2'.
+    | K: nm-metered=u 2
+    | K: canary=8539ba22cd9515c3
+    | K: versions=linux-lts 6.18.63-2 glibc 2.44+r50+g1848099f063e-1 mesa 1:26.2.7-1 plasma-workspace 6.8.2-1 kiri-update 2026.12.09-7 
+    | K: uname=6.18.63-2-lts
+    | K: failed-units=
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+[04:18:19] guest: check
+    | K: check-rc=0
+    | K: check-secs=12
+    | K: check-result={"code": "ok", "result": {"blocked": false, "changed": true, "check_bytes": 9258660, "count": 385, "download_bytes": 2154301069, "held": false}, "verb": "check"}
+    | K: plan=count 385 download_bytes 2154301069 installed_bytes 5237221271 kernel True restart True keyrings ['archlinux-keyring'] held False blocked None
+    | PASS: check unit
+    | [exit 0]
+[04:18:31] guest: download
+    | K: download-remaining-before=2154301069
+    | K: download-rc=0
+    | K: download-secs=34
+    | K: download-result={"code": "ok", "result": {"apps": null, "system_bytes": 2154301069}, "verb": "download"}
+    | K: download-remaining-after=0
+    | PASS: download unit
+    | [exit 0]
+[04:19:06] == K-g: grub-btrfs.cfg cut half-way
+[04:19:06] guest: arm grub-btrfs - no
+    | K: pacman-log-offset=59710
+    | K: started=kiri-update-install.service pauses=grub-btrfs trigger=- freeze=no
+    | [exit 0]
+[04:19:09] at pause: KIRI-PAUSE grub-btrfs
+[04:19:09] guest: at-pause truncate-grub-btrfs canary2
+    | K: grub-btrfs=truncated 1551 -> 775 bytes
+    | K: canary=4784fb11b3ed8062
+    | [exit 0]
+>> aged-uefi-K-g: QEMU pid 3955856 killed (-9)
+[04:19:10] POWER CUT at pause grub-btrfs
+    | >> aged-uefi-K-g: started AGED-UEFI VM, pid 3960341, user-mode network, kept overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-K-g/serial.log
+>> aged-uefi-K-g: booted after 14s of waiting
+[04:19:24] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts (14s after start)
+[04:19:24] guest: state
+    | K: subvol=@
+    | K: rootfs=btrfs
+    | K: uname=6.18.63-2-lts
+    | K: safe=no
+    | K: journal=phase=aborted pre=3 id=2026-12-09T141909Z-59935c pacman_rc= reasons=["power-cut-before-pacman"]
+    | K: boot-json={  "mode": "normal",  "phase": "aborted",  "snapshot": null,  "updated": "2026-12-09T14:19:22+00:00"}
+    | K: boot-unit=Result=success ExecMainStatus=0 
+    | K: recovery-cfg=absent
+    | K: db-lck=real=no staging=no
+    | K: download-dirs=0
+    | K: sync-bak=absent
+    | K: versions=linux-lts 6.18.63-2 glibc 2.44+r50+g1848099f063e-1 mesa 1:26.2.7-1 plasma-workspace 6.8.2-1 
+    | K: versions-vs-before=same
+    | K: sync-vs-before=same
+    | K: canary=4784fb11b3ed8062
+    | K: failed-units=
+    | K: system-state=running
+    | K: remount-fs=enabled-runtime
+    | K: busy=rc=0
+    | K: snapshots=0,single,,current,;2,single,,"kiriOS installed (aged test base, Arch 2026/11/14)",important=yes;
+    | --- kiri-update journal lines this boot:
+    | [    5.905939] test-standardpc kiri-update[446]: boot: removed /var/lib/pacman/db.lck
+    | [    6.019830] test-standardpc kiri-update[446]: journal: armed -> aborted
+    | [    6.059204] test-standardpc kiri-update[446]: {"code": "ok", "result": {"mode": "normal", "phase": "aborted", "snapshot": null, "updated": "2026-12-09T14:19:22+00:00"}, "verb": "boot"}
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+[04:19:25] guest: expect-normal aborted
+    | PASS: normal @ booted
+    | PASS: journal phase 'aborted'
+    | PASS: no kiri-recovery.cfg
+    | PASS: no db.lck
+    | PASS: no download-* dirs
+    | PASS: versions unchanged
+    | PASS: real sync DBs unchanged
+    | PASS: no sync.bak left
+    | PASS: no kiri pre snapshot without post
+    | PASS: no failed units
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+[04:19:26] guest: grub-check
+    | K: grub.cfg=parses (4086 bytes)
+    | K: grub-btrfs.cfg=does NOT parse (775 bytes)
+    | K: grub-btrfs.cfg.bkp=absent
+    | PASS: grub.cfg parses
+    | K: grub-btrfs-guard=157:if [ ! -e "${prefix}/grub-btrfs.cfg" ]; then 161:    configfile "${prefix}/grub-btrfs.cfg" 
+    | [exit 0]
+[04:19:26] == K-g variant: cut while grub-btrfs.cfg is renamed to .bkp
+[04:19:26] guest: arm grub-btrfs - no
+    | K: pacman-log-offset=59710
+    | K: started=kiri-update-install.service pauses=grub-btrfs trigger=- freeze=no
+    | [exit 0]
+[04:19:30] at pause: KIRI-PAUSE grub-btrfs
+[04:19:30] guest: at-pause bkp-grub-btrfs canary2
+    | K: grub-btrfs=renamed to grub-btrfs.cfg.bkp (the 41_snapshots-btrfs scan window)
+    | K: canary=b4bb50133c7fa41c
+    | [exit 0]
+>> aged-uefi-K-g: QEMU pid 3960341 killed (-9)
+[04:19:31] POWER CUT at pause grub-btrfs
+    | >> aged-uefi-K-g: started AGED-UEFI VM, pid 3962070, user-mode network, kept overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-K-g/serial.log
+>> aged-uefi-K-g: booted after 14s of waiting
+[04:19:45] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts (14s after start)
+[04:19:45] guest: state
+    | K: subvol=@
+    | K: rootfs=btrfs
+    | K: uname=6.18.63-2-lts
+    | K: safe=no
+    | K: journal=phase=aborted pre=4 id=2026-12-09T141928Z-5c8461 pacman_rc= reasons=["power-cut-before-pacman"]
+    | K: boot-json={  "mode": "normal",  "phase": "aborted",  "snapshot": null,  "updated": "2026-12-09T14:19:44+00:00"}
+    | K: boot-unit=Result=success ExecMainStatus=0 
+    | K: recovery-cfg=absent
+    | K: db-lck=real=no staging=no
+    | K: download-dirs=0
+    | K: sync-bak=absent
+    | K: versions=linux-lts 6.18.63-2 glibc 2.44+r50+g1848099f063e-1 mesa 1:26.2.7-1 plasma-workspace 6.8.2-1 
+    | K: versions-vs-before=same
+    | K: sync-vs-before=same
+    | K: canary=b4bb50133c7fa41c
+    | K: failed-units=
+    | K: system-state=running
+    | K: remount-fs=enabled-runtime
+    | K: busy=rc=0
+    | K: snapshots=0,single,,current,;2,single,,"kiriOS installed (aged test base, Arch 2026/11/14)",important=yes;
+    | --- kiri-update journal lines this boot:
+    | [    6.370507] test-standardpc kiri-update[445]: boot: removed /var/lib/pacman/db.lck
+    | [    6.456648] test-standardpc kiri-update[445]: journal: armed -> aborted
+    | [    6.482458] test-standardpc kiri-update[445]: {"code": "ok", "result": {"mode": "normal", "phase": "aborted", "snapshot": null, "updated": "2026-12-09T14:19:44+00:00"}, "verb": "boot"}
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+[04:19:46] guest: expect-normal aborted
+    | PASS: normal @ booted
+    | PASS: journal phase 'aborted'
+    | PASS: no kiri-recovery.cfg
+    | PASS: no db.lck
+    | PASS: no download-* dirs
+    | PASS: versions unchanged
+    | PASS: real sync DBs unchanged
+    | PASS: no sync.bak left
+    | PASS: no kiri pre snapshot without post
+    | PASS: no failed units
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+[04:19:46] guest: grub-check
+    | K: grub.cfg=parses (4086 bytes)
+    | K: grub-btrfs.cfg=absent
+    | K: grub-btrfs.cfg.bkp=does NOT parse (775 bytes)
+    | PASS: grub.cfg parses
+    | K: grub-btrfs-guard=157:if [ ! -e "${prefix}/grub-btrfs.cfg" ]; then 161:    configfile "${prefix}/grub-btrfs.cfg" 
+    | [exit 0]
+[04:19:46] guest: poweroff
+    | poweroff in 1s
+    | [exit 0]
+    | >> aged-uefi-K-g: started AGED-UEFI VM, pid 3963515, no network, kept overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-K-g/serial.log
+>> aged-uefi-K-g: booted after 14s of waiting
+[04:20:09] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts (14s after start)
+[04:20:09] guest: finish
+    | PASS: no network card (offline)
+    | K: remaining-before=0
+    | PASS: nothing left to download (0 bytes)
+    | K: install-rc=0
+    | K: install-secs=179
+    | K: install-result={"code": "ok", "result": {"apps": null, "phase": "done", "restart_needed": true}, "verb": "finish"}
+    | PASS: install unit (offline)
+    | PASS: journal done
+    | PASS: pacman --dbpath $S -Qu empty
+    | PASS: pending plan empty (count 0)
+    | PASS: no kiri-recovery.cfg
+    | K: cache-files=before=770 after=772 (paccache may remove old versions)
+    | K: versions=linux-lts 6.18.67-1 glibc 2.44+r78+gfcfb867c58ab-1 mesa 1:26.3.1-3 plasma-workspace 6.8.4-1 
+    | K: snapshots=0,single,,current;2,single,,"kiriOS installed (aged test base, Arch 2026/11/14)";5,pre,,Before update;6,post,5,After update;
+    | [exit 0]
+[04:23:11] guest: poweroff
+    | poweroff in 1s
+    | [exit 0]
+    | >> aged-uefi-K-g: started AGED-UEFI VM, pid 3964957, no network, kept overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-K-g/serial.log
+>> aged-uefi-K-g: booted after 13s of waiting
+[04:23:54] booted: KIRI-BOOT-OK subvol=@ - 6.18.67-1-lts (13s after start)
+[04:23:54] guest: after-finish-boot
+    | PASS: normal @ after the update
+    | PASS: running the new kernel 6.18.67-1-lts
+    | PASS: modinfo -k 6.18.67-1-lts nvidia: 580.196.11
+    | PASS: systemctl --failed empty
+    | K: versions=linux-lts 6.18.67-1 glibc 2.44+r78+gfcfb867c58ab-1 mesa 1:26.3.1-3 plasma-workspace 6.8.4-1 
+    | [exit 0]
+[04:23:55] guest: poweroff
+    | poweroff in 1s
+    | [exit 0]
+[04:23:58] ==== K-g UEFI: PASS (0 failed checks, rc 0, 5 min) ====
+>> aged-uefi-K-g: removed /home/builder/kirios-vm/p6/run/aged-uefi-K-g

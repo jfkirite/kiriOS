@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- kiriOS updater (docs/PHASE6-DESIGN.md §9). One action per kiri-update-admin
+     verb, matched by pkexec on argv[1]. The start-* actions are how the window
+     starts an update unit when it needs the administrator password, so the
+     dialog shows these messages (not systemd's unit names). allow_any/allow_inactive are "no":
+     only local, active sessions get anything. Starting the update units is
+     decided in rules.d/50-kiri-update.rules (org.freedesktop.systemd1.manage-units).
+     Messages are translated at request time (gettext domain kiri-update). -->
+<policyconfig gettext-domain="kiri-update">
+  <vendor>kiriOS</vendor>
+  <vendor_url>https://kirios.invalid/</vendor_url>
+  <icon_name>system-software-update</icon_name>
+  <action id="org.kirios.update.undo">
+    <description>Undo an update</description>
+    <message>Going back to an older version of kiriOS can bring back old security problems. Please enter the administrator password.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/kiri-update/kiri-update-admin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">undo</annotate>
+  </action>
+  <action id="org.kirios.update.set">
+    <description>Change the update settings</description>
+    <message>Changing how kiriOS updates needs the administrator password.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/kiri-update/kiri-update-admin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">set</annotate>
+  </action>
+  <action id="org.kirios.update.set-protected">
+    <description>Change protected update settings</description>
+    <message>This setting decides where update news comes from or who may install updates. Please enter the administrator password.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/kiri-update/kiri-update-admin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">set-protected</annotate>
+  </action>
+  <action id="org.kirios.update.lan-cache">
+    <description>Change the office update cache</description>
+    <message>Changing where this computer gets its updates needs the administrator password.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/kiri-update/kiri-update-admin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">lan-cache</annotate>
+  </action>
+  <action id="org.kirios.update.cache-server">
+    <description>Make this computer the office update cache</description>
+    <message>Sharing updates with other computers opens a network port. Please enter the administrator password.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/kiri-update/kiri-update-admin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">cache-server</annotate>
+  </action>
+  <action id="org.kirios.update.rank-mirrors">
+    <description>Find a faster download server</description>
+    <message>Changing the download servers needs the administrator password.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/kiri-update/kiri-update-admin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">rank-mirrors</annotate>
+  </action>
+  <action id="org.kirios.update.usb-import">
+    <description>Update from a USB stick</description>
+    <message>Installing updates from a USB stick needs the administrator password.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/kiri-update/kiri-update-admin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">usb-import</annotate>
+  </action>
+  <action id="org.kirios.update.free-space">
+    <description>Free up space</description>
+    <message>Removing older safety copies can't be undone. Please enter the administrator password.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/kiri-update/kiri-update-admin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">free-space</annotate>
+  </action>
+  <action id="org.kirios.update.set-connection-cost">
+    <description>Say whether this internet connection is unlimited</description>
+    <message>Saving whether this connection costs money needs permission.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/kiri-update/kiri-update-admin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">set-connection-cost</annotate>
+  </action>
+  <action id="org.kirios.update.start-install">
+    <description>Install updates</description>
+    <message>Installing updates changes the programs on this computer. Please enter the administrator password.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/kiri-update/kiri-update-admin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">start-install</annotate>
+  </action>
+  <action id="org.kirios.update.start-unprotected">
+    <description>Install updates on a computer without safety copies</description>
+    <message>This computer has no safety copies. If the power goes off during the update, it may not start again. Please enter the administrator password.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/kiri-update/kiri-update-admin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">start-unprotected</annotate>
+  </action>
+  <action id="org.kirios.update.start-paid">
+    <description>Use mobile data for updates</description>
+    <message>This uses mobile data or a paid connection, which may cost money. Please enter the administrator password.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/kiri-update/kiri-update-admin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">start-paid</annotate>
+  </action>
+</policyconfig>

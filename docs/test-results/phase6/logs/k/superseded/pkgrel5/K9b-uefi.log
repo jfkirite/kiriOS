@@ -1,0 +1,45 @@
+[03:02:00] ==== K9b on UEFI (VM aged-uefi-K9b) ====
+    | >> aged-uefi-K9b: started AGED-UEFI VM, pid 3621059, user-mode network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-K9b/serial.log
+>> aged-uefi-K9b: booted after 14s of waiting
+[03:02:14] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts (14s after start)
+[03:02:14] guest: setup
+    | Connection successfully reapplied to device 'enp0s2'.
+    | K: nm-metered=u 2
+    | K: canary=aba60fa8d62e4ca7
+    | K: versions=linux-lts 6.18.63-2 glibc 2.44+r50+g1848099f063e-1 mesa 1:26.2.7-1 plasma-workspace 6.8.2-1 kiri-update 2026.12.09-4 
+    | K: uname=6.18.63-2-lts
+    | K: failed-units=
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+[03:02:17] guest: check
+    | K: check-rc=0
+    | K: check-secs=10
+    | K: check-result={"code": "ok", "result": {"blocked": false, "changed": true, "check_bytes": 9258659, "count": 385, "download_bytes": 2154301069, "held": false}, "verb": "check"}
+    | K: plan=count 385 download_bytes 2154301069 installed_bytes 5237221271 kernel True restart True keyrings ['archlinux-keyring'] held False blocked None
+    | PASS: check unit
+    | [exit 0]
+[03:02:27] guest: download
+    | K: download-remaining-before=2154301069
+    | K: download-rc=0
+    | K: download-secs=26
+    | K: download-result={"code": "ok", "result": {"apps": null, "system_bytes": 2154301069}, "verb": "download"}
+    | K: download-remaining-after=0
+    | PASS: download unit
+    | [exit 0]
+[03:02:54] guest: arm after-pacman,finish-dkms - no
+    | K: pacman-log-offset=54149
+    | K: started=kiri-update-install.service pauses=after-pacman,finish-dkms trigger=- freeze=no
+    | [exit 0]
+[03:05:56] at pause: KIRI-PAUSE after-pacman
+[03:05:56] guest: at-pause dkms-remove continue:after-pacman
+    | K: dkms-before=nvidia/580.196.11, 6.18.67-1-lts, x86_64: installed 
+    | K: dkms-after=
+    | [exit 0]
+[03:17:04] FAIL: finish-dkms not reached: (QEMU exited)
+[03:17:04] ==== K9b UEFI: FAIL (1 failed checks, rc 1, 15 min) ====

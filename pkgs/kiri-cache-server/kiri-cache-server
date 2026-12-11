@@ -1,0 +1,638 @@
+#!/usr/bin/python3
+"""kiriOS office update cache, server side (docs/PHASE6-DESIGN.md §2.3, §6).
+
+pacoloco does the caching. This small root tool does the parts around it:
+
+  mirrors                 (pacoloco ExecStartPre=+) write the upstream lists
+                          pacoloco reads: /run/kiri-cache-server/arch-mirrorlist
+                          from /etc/pacman.d/mirrorlist, so the cache follows
+                          "Find a faster download server" (core, extra and
+                          multilib; no [kiri] on installed systems since 2026-12-10).
+                          /run/kiri-cache-server is root's (tmpfiles), not
+                          pacoloco's, so the pacoloco user can't tamper with it.
+  mirrors-changed         (kiri-cache-server-mirrors.path) one of those two files
+                          changed: restart a running pacoloco when its lists
+                          would change, so it follows them without a reboot.
+  check-firewall          (pacoloco ExecStartPre=+) fail unless firewalld runs and
+                          knows the kiri-office zone: pacoloco listens on every
+                          address, so it must never run without the firewall.
+  firewall [--close]      (pacoloco ExecStartPost=+ / ExecStopPost=+) open port
+                          9129 in the kiri-office zone ONLY for the local IPv4
+                          subnet(s) of the connection the admin chose (stored in
+                          /var/lib/kiri-cache-server/connection by kiri-update-admin;
+                          runtime rich rules); --close removes them.
+  should-run              {"run": true/false}: the metered rule below, for
+                          kiri-update-admin cache-server on.
+  dispatch IFACE ACTION   (NetworkManager dispatcher, kiri-update-admin
+                          set-connection-cost, hourly) stop pacoloco while this
+                          PC's own primary connection is metered, start it again
+                          when it isn't, then re-sync the firewall. Only while
+                          the admin has switched the cache server on.
+  usage [--write]         estimate of the data the cache downloaded this month
+                          (pacoloco 1.9 has no byte counters): the journal's
+                          "downloading <url>" lines, each counted with the size
+                          of that file in cache_dir if its ctime is this month.
+                          --write stores it in /var/lib/kiri-cache-server/usage.json
+                          (world-readable) for the Updates settings page.
+  hourly                  the dispatch check (a changed metered flag or saved
+                          answer without a reconnect), a firewall re-sync (a
+                          firewalld reload drops runtime rules), usage --write.
+
+The on/off switch itself is kiri-update-admin cache-server on|off UUID [unlimited]
+(kiri-update): it enables/disables pacoloco.service, puts the chosen connection in
+the kiri-office zone and copies the Avahi service file. This tool never builds
+sentences for users; it prints JSON. Exit status 0 unless a step that pacoloco
+needs (mirrors) failed.
+"""
+
+import datetime as _dt
+import fcntl
+import ipaddress
+import json
+import os
+import re
+import subprocess
+import sys
+import urllib.parse
+
+PORT = 9129
+ZONE = "kiri-office"
+SERVICE = "kiri-cache"
+UNIT = "pacoloco.service"
+CONF = "/etc/kiri/pacoloco.yaml"
+DEFAULT_CACHE_DIR = "/var/cache/pacoloco"
+RUN_DIR = "/run/kiri-cache-server"
+STATE_DIR = "/var/lib/kiri-cache-server"
+USAGE = STATE_DIR + "/usage.json"
+OFFICE_CONN = STATE_DIR + "/connection"                     # written by kiri-update-admin
+LOCK = "/run/lock/kiri-cache-server.lock"
+ARCH_ML = "/etc/pacman.d/mirrorlist"
+KIRI_ML = "/etc/pacman.d/kiri-mirrorlist"
+PACIFIC_ML = "/usr/share/kiri/arch-mirrorlist-pacific"     # kiri-pacific-defaults
+FALLBACK_ARCH = "https://geo.mirror.pkgbuild.com"
+CONNECTIONS = "/var/lib/kiri-update/connections.json"       # kiri-update's saved answers
+SUFFIX = "$repo/os/$arch"
+UUID_RE = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
+NM = "org.freedesktop.NetworkManager"
+NM_PATH = "/org/freedesktop/NetworkManager"
+
+
+def log(msg):
+    print("kiri-cache-server: %s" % msg, file=sys.stderr)
+
+
+def run(argv, timeout=30):
+    env = dict(os.environ, LC_ALL="C")
+    try:
+        return subprocess.run(argv, capture_output=True, text=True, timeout=timeout, env=env)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return subprocess.CompletedProcess(argv, 127, "", str(e))
+
+
+def root_dir(d, mode=0o755):
+    """Make sure d is a real directory owned by root (not a symlink, not left
+    owned by the pacoloco user from an older RuntimeDirectory=). Its parent
+    (/run, /var/lib) is root's, so nobody else can swap d itself."""
+    try:
+        st = os.lstat(d)
+    except FileNotFoundError:
+        os.makedirs(d, mode=mode, exist_ok=True)
+        st = os.lstat(d)
+    import stat as _stat
+    if _stat.S_ISLNK(st.st_mode) or not _stat.S_ISDIR(st.st_mode):
+        raise OSError("%s is not a directory" % d)
+    if os.geteuid() == 0 and (st.st_uid != 0 or st.st_gid != 0):
+        os.chown(d, 0, 0, follow_symlinks=False)
+    if _stat.S_IMODE(st.st_mode) != mode:
+        os.chmod(d, mode)            # checked above: a real directory, not a symlink
+
+
+def atomic_write(path, text, mode=0o644):
+    """Write a new file and rename it into place. The mode is set on the open
+    file (fchmod), never by path, and the temporary name is created fresh
+    (O_EXCL | O_NOFOLLOW), so nothing in the directory can redirect the write."""
+    d = os.path.dirname(path)
+    root_dir(d)
+    tmp = "%s/.%s.tmp" % (d, os.path.basename(path))
+    try:
+        os.unlink(tmp)
+    except FileNotFoundError:
+        pass
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, mode)
+    try:
+        os.fchmod(fd, mode)
+        os.write(fd, text.encode("utf-8"))
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    os.replace(tmp, path)
+
+
+# ---- upstream lists for pacoloco (pure, unit-tested) ----------------------------
+
+_SERVER_RE = re.compile(r"\s*Server\s*=\s*(\S+)\s*$")
+
+
+def _servers(text):
+    for line in text.splitlines():
+        line = line.split("#", 1)[0]
+        m = _SERVER_RE.fullmatch(line)
+        if m:
+            yield m.group(1)
+
+
+def _is_self_loop(url):
+    """True for a URL that points back at a pacoloco on this PC (loopback, port 9129)."""
+    try:
+        u = urllib.parse.urlsplit(url)
+        port = u.port
+    except ValueError:
+        return True
+    host = (u.hostname or "").lower()
+    if host == "localhost":
+        loop = True
+    else:
+        try:
+            loop = ipaddress.ip_address(host).is_loopback
+        except ValueError:
+            loop = False
+    return loop and (port == PORT)
+
+
+def _clean_base(url):
+    """http(s) base URL with no whitespace/control characters, no trailing slash, or None."""
+    if not re.fullmatch(r"[!-~]+", url):
+        return None
+    try:
+        u = urllib.parse.urlsplit(url)
+    except ValueError:
+        return None
+    if u.scheme not in ("http", "https") or not u.hostname or u.query or u.fragment:
+        return None
+    if _is_self_loop(url):
+        return None
+    return url.rstrip("/")
+
+
+def arch_bases(text):
+    """Server lines of a pacman mirrorlist that end in /$repo/os/$arch -> base URLs."""
+    out = []
+    for s in _servers(text):
+        if not s.endswith("/" + SUFFIX):
+            continue
+        b = _clean_base(s[: -len(SUFFIX)])
+        if b and "$" not in b and b not in out:
+            out.append(b)
+    return out
+
+
+def kiri_bases(text):
+    """[kiri] Server lines (a flat repo: no $repo/$arch) -> base URLs."""
+    out = []
+    for s in _servers(text):
+        if "$" in s:
+            continue
+        b = _clean_base(s)
+        if b and b not in out:
+            out.append(b)
+    return out
+
+
+def pacoloco_mirrorlist(bases, what):
+    """pacoloco 1.9 reads 'Server = <base>$repo/os/$arch' and strips '$repo/os/$arch',
+    then appends '/<path of the request>' [checked 2026-12-09 with pacoloco 1.9]. So
+    the base is written with no slash before the suffix."""
+    lines = ["# Generated by kiri-cache-server at pacoloco start (%s). Do not edit:" % what,
+             "# edit %s instead." % (ARCH_ML if what == "archlinux" else KIRI_ML)]
+    lines += ["Server = %s%s" % (b, SUFFIX) for b in bases]
+    return "\n".join(lines) + "\n"
+
+
+def _read(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
+def wanted_lists():
+    arch = arch_bases(_read(ARCH_ML)) or arch_bases(_read(PACIFIC_ML)) or [FALLBACK_ARCH]
+    return arch, [], {RUN_DIR + "/arch-mirrorlist": pacoloco_mirrorlist(arch, "archlinux")}
+
+
+def cmd_mirrors():
+    arch, _kiri, files = wanted_lists()
+    for path, text in files.items():
+        atomic_write(path, text)
+    print(json.dumps({"archlinux": arch}))
+    return 0
+
+
+def cmd_mirrors_changed():
+    """The mirrorlists changed ("Find a faster download server", a new
+    kiri-mirrorlist): restart a running pacoloco if its lists would change."""
+    if unit_state("is-active") not in ("active", "activating", "reloading"):
+        print(json.dumps({"mirrors": "not-running"}))
+        return 0
+    _a, _k, files = wanted_lists()
+    if all(_read(p) == text for p, text in files.items()):
+        print(json.dumps({"mirrors": "unchanged"}))
+        return 0
+    r = run(["systemctl", "try-restart", "--no-block", UNIT])
+    print(json.dumps({"mirrors": "restart", "rc": r.returncode}))
+    return 0
+
+
+# ---- firewall: kiri-cache only for the office subnet (pure parts unit-tested) ----
+
+def subnets_from_addresses(addrs):
+    """'192.168.1.5/24' strings (nmcli IP4.ADDRESS) -> sorted IPv4 networks.
+    Host routes (/32, e.g. a 4G dongle) and very wide prefixes (< /8) are skipped."""
+    nets = set()
+    for a in addrs:
+        a = a.strip()
+        if not a:
+            continue
+        try:
+            iface = ipaddress.IPv4Interface(a)
+        except ValueError:
+            continue
+        p = iface.network.prefixlen
+        if p >= 32 or p < 8 or iface.ip.is_loopback or iface.ip.is_link_local:
+            continue
+        nets.add(iface.network)
+    return [str(n) for n in sorted(nets)]
+
+
+def rich_rule(net):
+    return 'rule family="ipv4" source address="%s" service name="%s" accept' % (net, SERVICE)
+
+
+_RULE_RE = re.compile(r'rule family="ipv4" source address="([0-9./]+)" service name="%s" accept' % SERVICE)
+
+
+def ours(rule_lines):
+    """Our rules among 'firewall-cmd --list-rich-rules' lines -> {network: exact line}."""
+    out = {}
+    for ln in rule_lines:
+        m = _RULE_RE.fullmatch(ln.strip())
+        if m:
+            out[m.group(1)] = ln.strip()
+    return out
+
+
+def rule_diff(wanted_nets, rule_lines):
+    """-> (to_add, to_remove) as rich-rule strings."""
+    have = ours(rule_lines)
+    add = [rich_rule(n) for n in wanted_nets if n not in have]
+    remove = [line for n, line in sorted(have.items()) if n not in wanted_nets]
+    return add, remove
+
+
+def _nmcli_split(s):
+    """nmcli -t escapes ':' as '\\:' in values."""
+    out, cur, esc = [], "", False
+    for ch in s:
+        if esc:
+            cur += ch
+            esc = False
+        elif ch == "\\":
+            esc = True
+        elif ch == ":":
+            out.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    out.append(cur)
+    return out
+
+
+def chosen_connection(text):
+    """The UUID kiri-update-admin stored, or None."""
+    u = (text or "").strip().lower()
+    return u if UUID_RE.fullmatch(u) else None
+
+
+def office_addresses():
+    """IPv4 address/prefix strings of the connection the admin chose, while it is
+    active and still in the kiri-office zone. No stored choice: nothing."""
+    chosen = chosen_connection(_read(OFFICE_CONN))
+    if chosen is None:
+        return []
+    r = run(["nmcli", "-t", "-f", "UUID,DEVICE", "connection", "show", "--active"])
+    addrs = []
+    for line in (r.stdout or "").splitlines():
+        f = _nmcli_split(line)
+        if len(f) < 2 or not UUID_RE.fullmatch(f[0]) or not f[1] or f[0].lower() != chosen:
+            continue
+        z = run(["nmcli", "-g", "connection.zone", "connection", "show", f[0]])
+        if (z.stdout or "").strip() != ZONE:
+            continue
+        a = run(["nmcli", "-g", "IP4.ADDRESS", "device", "show", f[1]])
+        addrs += [x.strip() for x in (a.stdout or "").replace("|", "\n").splitlines()]
+    return addrs
+
+
+def firewalld_running():
+    return (run(["firewall-cmd", "--state"]).stdout or "").strip() == "running"
+
+
+def cmd_check_firewall():
+    """ExecStartPre: pacoloco listens on every address, so it must not start
+    unless firewalld runs and has our zone (then only the office subnet gets in)."""
+    if not firewalld_running():
+        log("firewalld is not running: the office update cache does not start")
+        print(json.dumps({"firewall": "not-running"}))
+        return 3
+    zones = (run(["firewall-cmd", "--get-zones"]).stdout or "").split()
+    if ZONE not in zones:
+        run(["firewall-cmd", "--reload"], timeout=60)
+        zones = (run(["firewall-cmd", "--get-zones"]).stdout or "").split()
+    if ZONE not in zones:
+        log("firewalld does not know the %s zone: the cache does not start" % ZONE)
+        print(json.dumps({"firewall": "no-zone"}))
+        return 3
+    print(json.dumps({"firewall": "running"}))
+    return 0
+
+
+def cmd_firewall(close=False):
+    """Opening (ExecStartPost) fails when firewalld is not running, so pacoloco
+    stops again; closing never fails."""
+    if not firewalld_running():
+        print(json.dumps({"firewall": "not-running"}))
+        return 0 if close else 3
+    zones = (run(["firewall-cmd", "--get-zones"]).stdout or "").split()
+    if ZONE not in zones:
+        if close:
+            print(json.dumps({"firewall": "no-zone"}))
+            return 0
+        # The zone file arrived with the package; firewalld loads it on reload.
+        run(["firewall-cmd", "--reload"], timeout=60)
+        zones = (run(["firewall-cmd", "--get-zones"]).stdout or "").split()
+        if ZONE not in zones:
+            log("firewalld does not know the %s zone" % ZONE)
+            print(json.dumps({"firewall": "no-zone"}))
+            return 0
+    wanted = [] if close else subnets_from_addresses(office_addresses())
+    cur = (run(["firewall-cmd", "--zone=" + ZONE, "--list-rich-rules"]).stdout or "").splitlines()
+    add, remove = rule_diff(wanted, cur)
+    for rr in remove:
+        r = run(["firewall-cmd", "--zone=" + ZONE, "--remove-rich-rule=" + rr])
+        if r.returncode != 0:
+            log("could not remove rule %s: %s" % (rr, (r.stderr or "").strip()[-200:]))
+    for rr in add:
+        r = run(["firewall-cmd", "--zone=" + ZONE, "--add-rich-rule=" + rr])
+        if r.returncode != 0:
+            log("could not add rule %s: %s" % (rr, (r.stderr or "").strip()[-200:]))
+    print(json.dumps({"firewall": "closed" if close else "synced", "subnets": wanted,
+                      "added": len(add), "removed": len(remove)}))
+    return 0
+
+
+# ---- metered: stop pacoloco on this PC's own metered link (pure part unit-tested) ----
+
+def server_should_run(nm_metered, saved):
+    """NetworkManager Metered (0 unknown, 1 yes, 2 no, 3 guess-yes, 4 guess-no) of the
+    PRIMARY connection plus kiri-update's saved answer for it.
+
+    Stop only when the link is known or guessed to be metered: NM 1/3 or a saved
+    "metered" (an explicit NM 2 wins over a saved answer, as in kiri-update). Unknown
+    (0/4, no saved answer) keeps the cache running: the admin switched it on for this
+    office, and the cache only downloads what client PCs ask for after their own
+    consent. The clients still treat an unknown link as metered for their own checks."""
+    if nm_metered == 1:
+        return False
+    if nm_metered == 2:
+        return True
+    if saved == "metered":
+        return False
+    if saved == "unlimited":
+        return True
+    if nm_metered == 3:
+        return False
+    return True
+
+
+def _busctl(path, iface, prop):
+    r = run(["busctl", "--system", "--json=short", "get-property", NM, path, iface, prop], timeout=10)
+    if r.returncode != 0:
+        return None
+    try:
+        return json.loads(r.stdout).get("data")
+    except ValueError:
+        return None
+
+
+def saved_answer(uuid, connections_text):
+    try:
+        d = json.loads(connections_text) if connections_text else {}
+    except ValueError:
+        return None
+    v = d.get(uuid) if isinstance(d, dict) and uuid else None
+    if isinstance(v, dict) and v.get("cost") in ("unlimited", "metered"):
+        return v["cost"]
+    return None
+
+
+def primary_link():
+    metered = _busctl(NM_PATH, NM, "Metered")
+    primary = _busctl(NM_PATH, NM, "PrimaryConnection")
+    uuid = None
+    if isinstance(primary, str) and primary not in ("", "/"):
+        u = _busctl(primary, NM + ".Connection.Active", "Uuid")
+        if isinstance(u, str) and UUID_RE.fullmatch(u):
+            uuid = u.lower()
+    return (metered if isinstance(metered, int) else None), uuid
+
+
+def unit_state(prop):
+    return (run(["systemctl", prop, UNIT]).stdout or "").strip()
+
+
+def should_run_now():
+    metered, uuid = primary_link()
+    return metered, server_should_run(metered, saved_answer(uuid, _read(CONNECTIONS)))
+
+
+def cmd_should_run():
+    metered, want = should_run_now()
+    print(json.dumps({"run": want, "nm_metered": metered}))
+    return 0
+
+
+def cmd_dispatch(iface, action):
+    if os.path.exists("/run/archiso"):
+        return 0
+    enabled = unit_state("is-enabled") == "enabled"
+    if not enabled:
+        # Switched off: make sure nothing is left open (cheap when there is nothing).
+        if firewalld_running():
+            cmd_firewall(close=True)
+        return 0
+    metered, want = should_run_now()
+    if want and not firewalld_running():
+        want = False               # never without the firewall (check-firewall too)
+    active = unit_state("is-active") in ("active", "activating", "reloading")
+    did = "none"
+    if want and not active:
+        run(["systemctl", "start", "--no-block", UNIT])
+        did = "start"          # its ExecStartPost syncs the firewall
+    elif not want and active:
+        run(["systemctl", "stop", "--no-block", UNIT])
+        did = "stop"           # its ExecStopPost closes the firewall
+    elif want and active:
+        cmd_firewall()         # addresses may have changed (dhcp4-change, up, reapply)
+    print(json.dumps({"dispatch": action, "iface": iface, "nm_metered": metered,
+                      "run": want, "did": did}))
+    return 0
+
+
+# ---- usage estimate (pure parts unit-tested) ------------------------------------
+
+_DL_RE = re.compile(r"(?:^|\s)downloading (\S+)\s*$")
+
+
+def downloaded_names(lines):
+    """pacoloco log lines ('downloader.go:151: downloading <url>') -> file names.
+
+    pacoloco also logs "downloading" when it only revalidates a database file
+    (the mirror answers "not modified"; every client check does this), so
+    estimate() counts database files at most once."""
+    out = []
+    for ln in lines:
+        m = _DL_RE.search(ln)
+        if not m:
+            continue
+        path = urllib.parse.urlsplit(m.group(1)).path
+        name = urllib.parse.unquote(path.rsplit("/", 1)[-1])
+        if name and name not in (".", "..") and "/" not in name:
+            out.append(name)
+    return out
+
+
+def cache_index(cache_dir):
+    """{file name: (size, ctime)} for every file in <cache_dir>/pkgs/<repo>/."""
+    idx = {}
+    root = os.path.join(cache_dir, "pkgs")
+    try:
+        repos = list(os.scandir(root))
+    except OSError:
+        return idx
+    for repo in repos:
+        if not repo.is_dir(follow_symlinks=False):
+            continue
+        try:
+            for e in os.scandir(repo.path):
+                if e.is_file(follow_symlinks=False):
+                    st = e.stat(follow_symlinks=False)
+                    old = idx.get(e.name)
+                    if old is None or st.st_ctime > old[1]:
+                        idx[e.name] = (st.st_size, st.st_ctime)
+        except OSError:
+            continue
+    return idx
+
+
+_PKG_RE = re.compile(r".+\.pkg\.tar\.[a-z0-9]+(\.sig)?$")
+
+
+def estimate(names, idx, month_start_ts):
+    """(files downloaded, about how many bytes). A package file counts with its
+    cached size when the cached file was written this month (ctime: pacoloco
+    gives cached files the upstream Last-Modified as mtime, so mtime says
+    nothing). A database file (core.db, kiri.db, ...) counts once at most: most
+    of its "downloading" lines are revalidations that download nothing."""
+    total, files, seen = 0, 0, set()
+    for n in names:
+        if not _PKG_RE.fullmatch(n):
+            if n in seen:
+                continue
+            seen.add(n)
+        size, ctime = idx.get(n, (0, 0))
+        files += 1
+        if ctime >= month_start_ts:
+            total += size
+    return files, total
+
+
+def cache_dir_from_conf(text):
+    for line in text.splitlines():
+        m = re.fullmatch(r"\s*cache_dir:\s*(\S+)\s*(#.*)?", line)
+        if m:
+            return m.group(1).strip("'\"")
+    return DEFAULT_CACHE_DIR
+
+
+def month_start(now):
+    return now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+
+
+def cmd_usage(write=False):
+    now = _dt.datetime.now().astimezone()
+    start = month_start(now)
+    cache_dir = cache_dir_from_conf(_read(CONF))
+    r = run(["journalctl", "-q", "--no-pager", "-o", "cat", "-u", UNIT,
+             "--since", start.strftime("%Y-%m-%d %H:%M:%S")], timeout=120)
+    journal_ok = r.returncode == 0
+    names = downloaded_names((r.stdout or "").splitlines())
+    idx = cache_index(cache_dir)
+    files, nbytes = estimate(names, idx, start.timestamp())
+    res = {
+        "month": start.strftime("%Y-%m"),
+        "files_downloaded": files,
+        "bytes_estimate": nbytes,
+        "cache_bytes": sum(v[0] for v in idx.values()),
+        "cache_files": len(idx),
+        "enabled": unit_state("is-enabled") == "enabled",
+        "running": unit_state("is-active") == "active",
+        "journal_readable": journal_ok,
+        "updated": now.isoformat(timespec="seconds"),
+    }
+    if write:
+        os.makedirs(STATE_DIR, mode=0o755, exist_ok=True)
+        atomic_write(USAGE, json.dumps(res, indent=1) + "\n")
+    print(json.dumps(res))
+    return 0
+
+
+# ---- main ---------------------------------------------------------------------------
+
+def main(argv):
+    if not argv:
+        print(__doc__, file=sys.stderr)
+        return 2
+    if os.geteuid() != 0:
+        log("must run as root")
+        return 4
+    os.umask(0o022)
+    os.makedirs(os.path.dirname(LOCK), exist_ok=True)
+    with open(LOCK, "w") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        verb, a = argv[0], argv[1:]
+        if verb == "mirrors" and not a:
+            return cmd_mirrors()
+        if verb == "mirrors-changed" and not a:
+            return cmd_mirrors_changed()
+        if verb == "check-firewall" and not a:
+            return cmd_check_firewall()
+        if verb == "should-run" and not a:
+            return cmd_should_run()
+        if verb == "firewall" and a in ([], ["--close"]):
+            return cmd_firewall(close=bool(a))
+        if verb == "dispatch" and len(a) == 2:
+            return cmd_dispatch(a[0], a[1])
+        if verb == "usage" and a in ([], ["--write"]):
+            return cmd_usage(write=bool(a))
+        if verb == "hourly" and not a:
+            # Starts/stops by the metered rule (a changed answer or metered flag
+            # without a reconnect) and re-syncs the firewall while it runs.
+            cmd_dispatch("-", "hourly")
+            return cmd_usage(write=True)
+    print(__doc__, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

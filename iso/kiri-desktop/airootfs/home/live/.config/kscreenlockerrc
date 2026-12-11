@@ -1,0 +1,6 @@
+# kiriOS LIVE session only: never lock the screen. The live user has no
+# password to type, and a lock screen during a long install only confuses.
+# Keys checked in kscreenlocker v6.8.4 settings/kscreenlockersettings.kcfg.
+[Daemon]
+Autolock=false
+LockOnResume=false

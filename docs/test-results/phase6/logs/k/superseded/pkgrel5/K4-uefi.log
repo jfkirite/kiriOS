@@ -1,0 +1,56 @@
+[03:15:36] ==== K4 on UEFI (VM aged-uefi-K4) ====
+    | >> aged-uefi-K4: started AGED-UEFI VM, pid 3669051, user-mode network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-K4/serial.log
+>> aged-uefi-K4: booted after 14s of waiting
+[03:15:50] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts (14s after start)
+[03:15:50] guest: setup
+    | Connection successfully reapplied to device 'enp0s2'.
+    | K: nm-metered=u 2
+    | K: canary=6f64d4a03e6612a2
+    | K: versions=linux-lts 6.18.63-2 glibc 2.44+r50+g1848099f063e-1 mesa 1:26.2.7-1 plasma-workspace 6.8.2-1 kiri-update 2026.12.09-4 
+    | K: uname=6.18.63-2-lts
+    | K: failed-units=
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+[03:15:52] guest: check
+    | K: check-rc=0
+    | K: check-secs=12
+    | K: check-result={"code": "ok", "result": {"blocked": false, "changed": true, "check_bytes": 9258659, "count": 385, "download_bytes": 2154301069, "held": false}, "verb": "check"}
+    | K: plan=count 385 download_bytes 2154301069 installed_bytes 5237221271 kernel True restart True keyrings ['archlinux-keyring'] held False blocked None
+    | PASS: check unit
+    | [exit 0]
+[03:16:05] guest: download
+    | K: download-remaining-before=2154301069
+    | K: download-rc=0
+    | K: download-secs=19
+    | K: download-result={"code": "ok", "result": {"apps": null, "system_bytes": 2154301069}, "verb": "download"}
+    | K: download-remaining-after=0
+    | PASS: download unit
+    | [exit 0]
+[03:16:25] guest: arm - n:5 yes
+    | K: pacman-log-offset=54149
+    | K: started=kiri-update-install.service pauses=- trigger=n:5 freeze=yes
+    | [exit 0]
+[03:27:42] FAIL: trigger 'KIRI-TRIG' not seen: (QEMU exited)
+[03:27:42] last serial lines:
+    | [   21.285014] test-standardpc kiri-update[787]: {"code": "ok", "result": {"blocked": false, "changed": true, "check_bytes": 9258659, "count": 385, "download_bytes": 2154301069, "held": false}, "verb": "check"}
+    | [   21.301335] test-standardpc kiri-update[938]: The kiriOS updater window arrives later in Phase 6
+    | [   40.710849] test-standardpc kiri-update[976]: {"code": "ok", "result": {"apps": null, "system_bytes": 2154301069}, "verb": "download"}
+    | [   43.554227] test-standardpc kiri-update[2896]: journal: None -> snapshotting
+    | [   43.620999] test-standardpc kiri-update[2896]: journal: snapshotting -> armed
+    | [   43.929477] test-standardpc kiri-update[2896]: recovery entry written for snapshot 3
+    | [   43.968064] test-standardpc kiri-update[2896]: journal: armed -> installing
+    | [   46.144238] test-standardpc kiri-update[2896]: pacman -S --needed --noconfirm -> 0
+    | [  237.023118] test-standardpc kiri-update[2896]: pacman -Su --noconfirm -> 0
+    | [  237.065493] test-standardpc kiri-update[2896]: journal: installing -> installed
+    | [  238.595277] test-standardpc kiri-update[2896]: recovery entry removed
+    | [  238.640819] test-standardpc kiri-update[2896]: journal: installed -> checks-passed
+    | [  238.862887] test-standardpc kiri-update[2896]: journal: checks-passed -> done
+    | [  239.084674] test-standardpc kiri-update[2896]: {"code": "ok", "result": {"apps": null, "phase": "done", "restart_needed": true}, "verb": "finish"}
+    | [  239.092603] test-standardpc kiri-update[20467]: The kiriOS updater window arrives later in Phase 6
+[03:27:42] ==== K4 UEFI: FAIL (1 failed checks, rc 1, 12 min) ====

@@ -1,0 +1,133 @@
+#!/bin/bash
+# kiri-hwdetect-step TARGET-ROOT: install the right graphics driver (NVIDIA)
+# on the installed system, from the ISO's offline driver repository.
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Runs after initcpiocfg and before initcpio (shellprocess@kiri_hwdetect), so
+# a driver that changes the initramfs (DKMS modules, nouveau blacklist) is
+# included when initcpio builds it.
+#
+# Offline only: kiri-hwdetect --config runs "pacman -Sy" against the repos in
+# that file. Pointed at the normal online mirrors it would pull a newer
+# nvidia-open-lts whose unversioned linux-lts dependency does not match the
+# kernel on the ISO (a partial upgrade). So it only runs with the offline
+# repository config that Phase 5 puts on the ISO, /etc/kiri/offline-repo.conf
+# inside the copied system. Without that file it does nothing and the
+# install continues (Intel/AMD/nouveau work without extra packages; users can
+# re-run "Check my graphics driver" later from the menu).
+#
+# Phase 5 contract (where the offline repository may live):
+#   kiri-hwdetect runs chrooted in the target, where Calamares' mount module
+#   has mounted a fresh, empty tmpfs on /run. So the boot medium, mounted on
+#   the live system at /run/archiso/bootmnt (copytoram=n keeps it mounted),
+#   is invisible inside the chroot. This step therefore bind-mounts the live
+#   /run/archiso/bootmnt read-only at the SAME path inside the target for
+#   the duration of the step, and unmounts it again before exiting. A
+#   file:// Server line in offline-repo.conf that points anywhere under
+#   /run/archiso/bootmnt/ (e.g. file:///run/archiso/bootmnt/kirios/repo)
+#   therefore works unchanged, both live and in the chroot. A repository
+#   copied into the target itself (any other path) also works.
+#
+# kiri-hwdetect exit codes: 0 done, 4 pacman failed (the machine still boots
+# on the open-source driver, so this is only a warning, design rule), any
+# other code is a fault in kiri-hwdetect or its data and stops the install.
+# Building the 580xx DKMS module can take 15+ minutes on old PCs: the
+# shellprocess timeout is 3600 s.
+
+set -u
+KIRI_STEP=kiri-hwdetect
+# shellcheck source=kiri-common.sh
+. "$(dirname "$(readlink -f "$0")")/kiri-common.sh"
+kiri_root "${1:-}"
+
+offline_conf=/etc/kiri/offline-repo.conf
+bootmnt=/run/archiso/bootmnt
+bound=""
+
+# Calamares was started with pkexec (kiri-install-launcher), so PKEXEC_UID is
+# in its environment and reaches this step. kiri-hwdetect treats PKEXEC_UID as
+# "started from the GUI through polkit" and then refuses every option except
+# plain --install (so a password prompt can never sign off on a hidden
+# --config). This step is the installer, not that GUI path: drop the variable.
+hwdetect=(env -u PKEXEC_UID /usr/bin/kiri-hwdetect)
+
+# Unmount the boot-medium bind mount again, whatever happens, so Calamares'
+# umount step finds the target exactly as it left it.
+unbind() {
+    if [ -n "$bound" ]; then
+        if umount "$ROOT$bootmnt"; then
+            log "unmounted $bootmnt from the target"
+        else
+            warn "could not unmount $ROOT$bootmnt; trying a lazy unmount"
+            umount -l "$ROOT$bootmnt" || warn "lazy unmount of $ROOT$bootmnt failed"
+        fi
+        bound=""
+    fi
+}
+# The offline repository is for this step only. Afterwards the installed system
+# must use just the online repos from /etc/pacman.conf: delete the config and
+# the kiri-offline database (-Sy wrote it into the target). Runs on every exit.
+drop_offline() {
+    [ "${KIRI_CALAMARES_TEST:-0}" = 1 ] && return 0
+    rm -f "$ROOT$offline_conf" "$ROOT"/var/lib/pacman/sync/kiri-offline.db         "$ROOT"/var/lib/pacman/sync/kiri-offline.db.sig "$ROOT"/var/lib/pacman/sync/kiri-offline.files
+    rmdir "$ROOT/etc/kiri" 2>/dev/null || true
+}
+finish() { unbind; drop_offline; }
+trap finish EXIT
+
+# Make the live boot medium visible inside the target (see the header).
+# Any failure here is only a warning: pacman then reports the missing
+# repository (exit 4), which is handled as a warning below.
+bind_bootmnt() {
+    [ "${KIRI_CALAMARES_TEST:-0}" = 1 ] && { log "[test] would bind $bootmnt into the target"; return 0; }
+    if ! mountpoint -q "$bootmnt"; then
+        log "$bootmnt is not mounted on the live system; not binding it"
+        return 0
+    fi
+    if mountpoint -q "$ROOT$bootmnt"; then
+        log "$bootmnt is already mounted in the target"
+        return 0
+    fi
+    if mkdir -p "$ROOT$bootmnt" && mount --bind "$bootmnt" "$ROOT$bootmnt"; then
+        bound=1
+        # Read-only: nothing in the chroot may write to the USB stick.
+        mount -o remount,bind,ro "$ROOT$bootmnt" \
+            || warn "could not make $ROOT$bootmnt read-only"
+        log "bound the boot medium ($bootmnt) into the target"
+    else
+        warn "could not bind $bootmnt into the target; the offline repository may be unreachable"
+    fi
+}
+
+if [ ! -x "$ROOT/usr/bin/kiri-hwdetect" ]; then
+    warn "kiri-hwdetect is not installed on the target; graphics driver step skipped"
+    exit 0
+fi
+if [ "${KIRI_CALAMARES_TEST:-0}" != 1 ] && [ -f "$ROOT$offline_conf" ] && [ ! -e "$bootmnt/kirios/repo/kiri-offline.db" ]; then
+    warn "the boot medium has no offline driver repository ($bootmnt/kirios/repo); NVIDIA drivers cannot be installed offline"
+fi
+if [ ! -f "$ROOT$offline_conf" ]; then
+    warn "no offline driver repository config ($offline_conf); no graphics driver installed. Users can run 'Check my graphics driver' from the menu once online."
+    # Still record what the machine has, for the install log.
+    in_target "${hwdetect[@]}" 2>&1 || true
+    exit 0
+fi
+
+bind_bootmnt
+log "installing the graphics driver from the offline repository ($offline_conf)"
+# Stop it ourselves well before Calamares' 3600 s timeout: Calamares kills the
+# step outright, which would skip the clean-up below (bind mount, offline
+# config, pacman lock).
+in_target timeout --kill-after=60 3300 "${hwdetect[@]}" --install --root / --config "$offline_conf" 2>&1
+rc=$?
+unbind
+case "$rc" in
+    0)  log "graphics driver set up" ;;
+    4)  warn "pacman could not install the graphics driver (exit 4); the computer will use the open-source driver. See /var/log/kiri-hwdetect.log; 'Check my graphics driver' in the menu can retry later." ;;
+    124|137)
+        rm -f "$ROOT/var/lib/pacman/db.lck"
+        warn "the graphics driver install took too long and was stopped; the computer will use the open-source driver. 'Check my graphics driver' in the menu can retry later." ;;
+    *)  die "kiri-hwdetect stopped with exit code $rc (see /var/log/kiri-hwdetect.log on the target)" ;;
+esac
+exit 0

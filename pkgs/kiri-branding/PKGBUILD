@@ -1,0 +1,256 @@
+# Maintainer: kiriOS project
+#
+# kiriOS identity on an installed system (PLAN §4 kiri-branding; CLAUDE.md
+# Phase 4 item 3 and the §1 trademark rule: never the Arch name or logo as our
+# brand, "Based on Arch Linux" in plain text only):
+#   - /etc/os-release says kiriOS (alpm hook + script; /usr/lib/os-release,
+#     owned by core/filesystem, is never touched)
+#   - the vaka logo as the "kirios" icon (LOGO=kirios in os-release)
+#   - KDE About page (/etc/xdg/kcm-about-distrorc)
+#   - kiriOS wallpaper (the default) plus five more to choose from, and a "kiriOS" global theme (Breeze + our wallpaper
+#     + a default panel with the Rarotonga weather),
+#     made the default for new users via /etc/skel/.config/kdeglobals
+#   - a kiriOS Plymouth theme (selected by the installer in Phase 4, not here)
+# All PNGs are rendered from our SVGs at build time.
+
+pkgname=kiri-branding
+pkgver=2026.12.08
+pkgrel=8
+pkgdesc='kiriOS: name, logo, wallpaper, boot splash, About page and the offline user guide'
+arch=('any')
+url='https://kirios.invalid/'   # TODO: project URL once hosting is decided
+# Scripts/config: GPL-3.0-or-later. Logo/wallpaper/splash artwork: see LICENSE-artwork.
+license=('GPL-3.0-or-later' 'LicenseRef-kiriOS-artwork')
+depends=('filesystem' 'hicolor-icon-theme')
+# rsvg-convert; cjpeg (fullscreenpreview.jpg); python-markdown (the offline user guide)
+makedepends=('librsvg' 'libjpeg-turbo' 'python' 'python-markdown')
+optdepends=(
+    'plasma-workspace: kiriOS wallpaper and global theme'
+    'kinfocenter: kiriOS on the About this System page'
+    'plymouth: kiriOS boot splash'
+)
+backup=(
+    'etc/xdg/kcm-about-distrorc'
+    'etc/skel/.config/kdeglobals'
+)
+install=kiri-branding.install
+source=(
+    'kiri-branding.sh'
+    'zz-kiri-branding.hook'
+    'kcm-about-distrorc'
+    'skel-kdeglobals'
+    'LICENSE-artwork'
+    'kirios-app-icon.svg'
+    'kirios-icon.svg'
+    'kirios-icon-on-dark.svg'
+    'kirios-icon-mono.svg'
+    'kirios-logo-horizontal.svg'
+    'kirios-wallpaper.svg'
+    'kirios-lagoon.svg'
+    'kirios-sunset.svg'
+    'kirios-tiare.svg'
+    'kirios-night.svg'
+    'kirios-maunga.svg'
+    'wallpaper-metadata.json'
+    'lookandfeel-metadata.json'
+    'lookandfeel-defaults'
+    'lookandfeel-layout.js'
+    'kirios.plymouth'
+    'plymouth-vaka.svg'
+    'plymouth-entry.svg'
+    'plymouth-bullet.svg'
+    'plymouth-lock.svg'
+    'plymouth-capslock.svg'
+    # docs/USER-GUIDE.md, copied here (makepkg only sees this folder); keep in step
+    'user-guide.md'
+    'guide-html.py'
+)
+sha256sums=('9f37ca94769d327ce446017011f62101ea3e4bb2e6b2e8c457b56e48edd3e8fe'
+            '8ff5baa2baf4ea84b8f929134565f83a18754ccd9dcb264e854485587f7e991d'
+            'aae3e25718c68aa534a8878171c6473d10d9674ad412daf6aa9cba6b49a4bbe3'
+            'f9b0eea385c4e7bb1cdef35f13176aaa32452d647b3f1565660bf4740ff902a7'
+            '42077c5d65c1de97fc360654dc6ab49831f4bd1427522d9f718749fb534f6506'
+            'b5b36d667e300291db541ff2cf17946235e503e8d4d4ada24fa57214a2e7a255'
+            'e74d3a795d1ee053c70a726df0e4ecb557de5889760b533c28241c297d3a0f98'
+            '208871ed4a8be4ce7480d7e6d3761e6d3c5d7c6573a364d25e61c9d5201c76d2'
+            '5e9894c2a16c2f9abb044ec271c959e679c4c8b31f067d6cbedcbaf34899a0c6'
+            '696795cbf1b40b870d4d75f81da462b966f324b56fa6775cf48e9d1deb0d1a91'
+            '4177bb708290b5278636a27a58c5ea9202c2c4d621667447978b5e0951790198'
+            '8160708acdcc1f8f055fa12bc202f7bfa912aebb5a431ff48016c8bc8009eaf9'
+            '0a966f9a6e5f19fd7fc0a04d9afbf0749e0387725f7cd11cbb3eeb2e09a9763d'
+            'be266ddb24036ed00750406667c0d06ed544466d9c1594c1e891462540d5d36d'
+            '3ca63335669b2759354b411b98a96645d9258a01c88410843f33bec309fbb3ff'
+            'fd5fe2f4d900a08c42632aca079ee542e3b95896981d128e3dd504f8782f6d0c'
+            'abe3bb1b886720c3bf6844bdd283ee1bd8ababaefb0b38b62d60ca960cc05644'
+            '697e88512af033b8fe4ce08a99b822d231873515cf6017655cfe9f1059c08b92'
+            '5a784207cda21e2973d84a626378d8a996b49da219e8684ecf960af9f38f99bb'
+            'd680a4bc571913f7c9968e65e5212396c029ecfe5d78e8440b1153273c62d5c9'
+            '82e636375159b3fd0d999b5f6634a87742168c029922acd7f1b5a91074777ffb'
+            '40419ddf76da5ba43fd57d37abfea79b772d3b958db4d1f4438f8ab3365910db'
+            '6def76fe44d49b7033ab8a6e3841a35fb67fd24316c674637455bece8546b0fc'
+            '0e9d047916b7ac290efa9a8f242a2c648ad93d6ff86d7ddf18a56eb3b6626d8e'
+            '6a75e14807e0cc84e53826e981bd01181ed8a811e620c0f94c109f77eb731623'
+            '01abbd9e20d84231d5ea8ad822cb30627f0f36fe846ae6dee3ef85605cff8ade'
+            '9f05caa42a2e78343ca0b8b6b62ff32081abfb396d9259d9d278d3eb037a505f'
+            'ffc5b77ac15eac05e384a51eb9213b9ac8db909eedd4db7120e76e37478a41ad')
+
+_icon_sizes=(16 22 24 32 48 64 96 128 256 512)
+_wallpaper_sizes=(1920x1080 2560x1440 3840x2160)
+# Extra wallpapers (Settings > Wallpaper): source name : Plasma package / shown name.
+_extra_wallpapers=(
+    'lagoon:Lagoon'
+    'sunset:Sunset Vaka'
+    'tiare:Tiare'
+    'night:Wayfinding Night'
+    'maunga:Maunga'
+)
+
+build() {
+    local s w h i angle
+    mkdir -p render/icons render/wallpaper render/plymouth
+
+    # Menu/About icon: the round app icon, readable on light and dark panels.
+    for s in "${_icon_sizes[@]}"; do
+        rsvg-convert -w "${s}" -h "${s}" -o "render/icons/${s}.png" kirios-app-icon.svg
+    done
+
+    # Wallpaper images, Plasma picker thumbnail, global theme preview.
+    for s in "${_wallpaper_sizes[@]}"; do
+        w=${s%x*}; h=${s#*x}
+        rsvg-convert -w "${w}" -h "${h}" -o "render/wallpaper/${s}.png" kirios-wallpaper.svg
+    done
+    rsvg-convert -w 512 -h 288 -o render/wallpaper/screenshot.png kirios-wallpaper.svg
+    local e id
+    for e in "${_extra_wallpapers[@]}"; do
+        id=${e%%:*}; mkdir -p "render/wp-${id}"
+        for s in "${_wallpaper_sizes[@]}"; do
+            w=${s%x*}; h=${s#*x}
+            rsvg-convert -w "${w}" -h "${h}" -o "render/wp-${id}/${s}.png" "kirios-${id}.svg"
+        done
+        rsvg-convert -w 512 -h 288 -o "render/wp-${id}/screenshot.png" "kirios-${id}.svg"
+    done
+    rsvg-convert -w 640 -h 360 -o render/wallpaper/preview.png kirios-wallpaper.svg
+    # Global theme previews. Plasma's look-and-feel structure falls back to
+    # org.kde.breeze.desktop for any file we do not ship, which would show
+    # Breeze's screenshot (with Breeze's wallpaper) as our "kiriOS" preview.
+    # The name must be fullscreenpreview.jpg (lookandfeel.cpp), so it is a JPEG.
+    rsvg-convert -w 1920 -h 1080 -o render/wallpaper/fullscreenpreview.png kirios-wallpaper.svg
+    cjpeg -quality 90 -outfile render/wallpaper/fullscreenpreview.jpg \
+        render/wallpaper/fullscreenpreview.png
+    rsvg-convert -w 1920 -h 1080 -o render/wallpaper/lockscreen.png kirios-wallpaper.svg
+
+    # Plymouth (two-step plugin): the animated vaka is two-step's throbber
+    # (frames throbber-NNNN.png, looped every 2 s by plymouth): the vaka rocks
+    # gently on two waves that drift in opposite directions. 48 small frames
+    # rendered here from plymouth-vaka.svg; plymouth redraws only that area, so
+    # it costs almost no CPU, needs no GPU driver (simpledrm/efifb is enough) and
+    # never waits for the animation (no boot delay). Plus the password-prompt
+    # images two-step needs (entry, bullet, lock).
+    local n=48 bob tilt w1 w2
+    for i in $(seq 0 $((n - 1))); do
+        read -r bob tilt w1 w2 < <(awk -v i="${i}" -v n="${n}" 'BEGIN { pi = 3.14159265358979; t = i / n;
+            printf "%.3f %.3f %.3f %.3f\n", 1.6 * sin(2 * pi * t), 1.4 * sin(2 * pi * t + pi / 2), t * 48, -48 + (1 - t) * 48 }')
+        sed -e "s/@BOB@/${bob}/" -e "s/@TILT@/${tilt}/" -e "s/@W1@/${w1}/" -e "s/@W2@/${w2}/" \
+            plymouth-vaka.svg > render/vaka.svg
+        ! grep -q '@[A-Z0-9]*@' render/vaka.svg || { echo "plymouth frame ${i}: placeholder left" >&2; return 1; }
+        rsvg-convert -o "render/plymouth/throbber-$(printf '%04d' $((i + 1))).png" render/vaka.svg
+    done
+    rsvg-convert -o render/plymouth/entry.png    plymouth-entry.svg
+    rsvg-convert -o render/plymouth/bullet.png   plymouth-bullet.svg
+    rsvg-convert -o render/plymouth/lock.png     plymouth-lock.svg
+    rsvg-convert -o render/plymouth/capslock.png plymouth-capslock.svg
+
+    # The user guide as one offline page (Phase 7: Help, "Show me step by step").
+    python3 -I guide-html.py user-guide.md render/user-guide.html
+    local a
+    for a in windows-drives welcome everyday-apps updates help; do
+        grep -q "id=\"${a}\"" render/user-guide.html             || { echo "user guide: anchor #${a} missing" >&2; return 1; }
+    done
+}
+
+package() {
+    local s f
+
+    # os-release: script + alpm hook (see kiri-branding.sh for why).
+    # Initramfs: mkinitcpio copies /etc/os-release into every initramfs
+    # (etc/os-release, etc/initrd-release) and into a UKI's .osrel. When the
+    # hook replaces an older kiriOS os-release with different text (a future
+    # kiri-branding release changes it), the script runs mkinitcpio -P once.
+    install -Dm755 kiri-branding.sh      "${pkgdir}/usr/share/libalpm/scripts/kiri-branding"
+    install -Dm644 zz-kiri-branding.hook "${pkgdir}/usr/share/libalpm/hooks/zz-kiri-branding.hook"
+
+    # Logo as the "kirios" icon (os-release LOGO=kirios). Arch's
+    # gtk-update-icon-cache.hook refreshes the hicolor cache by itself.
+    install -Dm644 kirios-app-icon.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/kirios.svg"
+    for s in "${_icon_sizes[@]}"; do
+        install -Dm644 "render/icons/${s}.png" \
+            "${pkgdir}/usr/share/icons/hicolor/${s}x${s}/apps/kirios.png"
+    done
+    install -Dm644 kirios-app-icon.svg  "${pkgdir}/usr/share/pixmaps/kirios.svg"
+    install -Dm644 render/icons/256.png "${pkgdir}/usr/share/pixmaps/kirios.png"
+
+    # All logo variants, for the installer, welcome app and docs.
+    for f in kirios-app-icon.svg kirios-icon.svg kirios-icon-on-dark.svg \
+             kirios-icon-mono.svg kirios-logo-horizontal.svg; do
+        install -Dm644 "${f}" "${pkgdir}/usr/share/kiri-branding/${f}"
+    done
+
+    # KDE About page.
+    install -Dm644 kcm-about-distrorc "${pkgdir}/etc/xdg/kcm-about-distrorc"
+
+    # Plasma wallpaper package.
+    install -Dm644 wallpaper-metadata.json "${pkgdir}/usr/share/wallpapers/kiriOS/metadata.json"
+    for s in "${_wallpaper_sizes[@]}"; do
+        install -Dm644 "render/wallpaper/${s}.png" \
+            "${pkgdir}/usr/share/wallpapers/kiriOS/contents/images/${s}.png"
+    done
+    install -Dm644 render/wallpaper/screenshot.png \
+        "${pkgdir}/usr/share/wallpapers/kiriOS/contents/screenshot.png"
+
+    # The extra wallpapers, each its own Plasma wallpaper package
+    # (/usr/share/wallpapers/kiriOS-<Name>), shown as "kiriOS <Name>".
+    local e id name dir
+    for e in "${_extra_wallpapers[@]}"; do
+        id=${e%%:*}; name=${e#*:}
+        dir="${pkgdir}/usr/share/wallpapers/kiriOS-${name// /}"
+        sed -e "s/\"Id\": \"kiriOS\"/\"Id\": \"kiriOS-${name// /}\"/" \
+            -e "s/\"Name\": \"kiriOS\"\$/\"Name\": \"kiriOS ${name}\"/" \
+            wallpaper-metadata.json > "render/wp-${id}/metadata.json"
+        grep -q "\"Name\": \"kiriOS ${name}\"" "render/wp-${id}/metadata.json" \
+            || { echo "wallpaper metadata for ${name} was not written" >&2; return 1; }
+        install -Dm644 "render/wp-${id}/metadata.json" "${dir}/metadata.json"
+        for s in "${_wallpaper_sizes[@]}"; do
+            install -Dm644 "render/wp-${id}/${s}.png" "${dir}/contents/images/${s}.png"
+        done
+        install -Dm644 "render/wp-${id}/screenshot.png" "${dir}/contents/screenshot.png"
+    done
+
+    # "kiriOS" global theme: Breeze defaults with [Wallpaper] Image=kiriOS, and
+    # our desktop layout (Plasma's default panel plus the Rarotonga weather).
+    # Everything else (splash, lock screen) falls back to Breeze.
+    install -Dm644 lookandfeel-layout.js \
+        "${pkgdir}/usr/share/plasma/look-and-feel/org.kirios.desktop/contents/layouts/org.kde.plasma.desktop-layout.js"
+    install -Dm644 lookandfeel-metadata.json \
+        "${pkgdir}/usr/share/plasma/look-and-feel/org.kirios.desktop/metadata.json"
+    install -Dm644 lookandfeel-defaults \
+        "${pkgdir}/usr/share/plasma/look-and-feel/org.kirios.desktop/contents/defaults"
+    for f in preview.png fullscreenpreview.jpg lockscreen.png; do
+        install -Dm644 "render/wallpaper/${f}" \
+            "${pkgdir}/usr/share/plasma/look-and-feel/org.kirios.desktop/contents/previews/${f}"
+    done
+
+    # New users start with the kiriOS global theme (and so the kiriOS wallpaper).
+    # /etc/xdg/kdeglobals is owned by extra/deepin-kwin, so we use skel instead.
+    install -Dm644 skel-kdeglobals "${pkgdir}/etc/skel/.config/kdeglobals"
+
+    # Plymouth theme (not activated here; Phase 4 selects it).
+    install -Dm644 kirios.plymouth "${pkgdir}/usr/share/plymouth/themes/kirios/kirios.plymouth"
+    for f in render/plymouth/*.png; do
+        install -Dm644 "${f}" "${pkgdir}/usr/share/plymouth/themes/kirios/${f##*/}"
+    done
+
+    # Offline user guide (opened by kiri-welcome's Help page).
+    install -Dm644 render/user-guide.html "${pkgdir}/usr/share/doc/kirios/user-guide.html"
+
+    install -Dm644 LICENSE-artwork "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE-artwork"
+}

@@ -1,0 +1,22 @@
+Translations of the kiriOS welcome app (gettext domain kiri-welcome)
+
+kiri-welcome.pot is the template. Regenerate it on the builder after changing
+any text (tests fail when it is out of date):
+
+    bash pkgs/kiri-welcome/po/update-pot.sh
+
+It holds the window's sentences (uitext.py, uiwindow.py, uimain.py), the names
+and notes in apps.json, countries.json and printers.json, the menu entry
+texts and the polkit message of kiri-hwdetect's driver install.
+
+Cook Islands Maori uses the code "rar" (ISO 639-3). glibc has no rar locale,
+so users get it through LANGUAGE=rar:en_NZ (see docs/PHASE7-DESIGN.md §12).
+
+Rules:
+- A native speaker translates and another one reviews. Never machine
+  translation. Untranslated strings stay English.
+- Keep "Kia orana" as it is. App names (OnlyOffice, Zoom) are not translated.
+- Use the same words as the updater (pkgs/kiri-update/po): "safety copy",
+  "administrator password", "unlimited connection".
+- Keep every {placeholder} exactly; you may move it within the sentence.
+- Add the code to LINGUAS and po/<code>.po; the PKGBUILD builds the .mo files.

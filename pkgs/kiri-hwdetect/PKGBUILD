@@ -1,0 +1,58 @@
+# Maintainer: kiriOS project
+#
+# Graphics driver detection (docs/PLAN.md §8, decision D3). Picks the NVIDIA driver
+# for the cards in the PC (nvidia-open-lts for Turing and newer, our nvidia-580xx for
+# GTX 9xx/10xx and Titan V, nouveau for older cards) and adds PRIME tools on hybrid
+# laptops. Used by the installer (Phase 4/5) and by the "Check my graphics driver"
+# GUI (polkit, no terminal).
+#
+# The NVIDIA ID lists are generated at build time from the supportedchips.html that
+# nvidia-utils ships, so rebuild this package whenever nvidia-utils gets a new
+# driver version (Phase 8 CI).
+
+pkgname=kiri-hwdetect
+pkgver=2026.12.08
+pkgrel=6
+pkgdesc='kiriOS: finds the graphics card and installs the right driver'
+arch=('any')
+url='https://kirios.invalid/'   # TODO: project URL once hosting is decided
+license=('GPL-3.0-or-later')
+depends=('bash' 'pacman' 'kdialog' 'polkit' 'dbus')
+makedepends=('nvidia-utils')
+source=('kiri-hwdetect'
+        'kiri-hwdetect-gui'
+        'kiri-hwdetect.desktop'
+        'org.kirios.hwdetect.policy'
+        'extract-nvidia-ids.sh')
+sha256sums=('17af7aad207f73cc3b1dbaf7f4283493cefe2c7381211ed97d18be0ed0f2754c'
+            'a3a069df4a323b6fa108f3668b659de9f917038942f1d6b7a8a5fcae04091a1f'
+            'dd93159889ad3e4f1c1e424cd63a2a12ab4aba98004c3d5f587cd94aff177760'
+            '32873ff118f100ca4afdb23bd50cf42d41d33a48a13b2c005ddb6c288fc1bec7'
+            '5b093cb8801734585f8fd78d37a4d0e17af210542b66fce256749a9c2eebc822')
+
+build() {
+    # KIRI_SUPPORTEDCHIPS only lets a developer test with an extracted copy;
+    # the clean-chroot build uses the file from the nvidia-utils makedepend.
+    bash "${srcdir}/extract-nvidia-ids.sh" \
+        "${KIRI_SUPPORTEDCHIPS:-/usr/share/doc/nvidia/html/supportedchips.html}" \
+        "${srcdir}/data"
+}
+
+check() {
+    # The tests are not shipped, so they are not a source: makepkg only finds
+    # sources at the top of the package folder, and the tests live in tests/.
+    KIRI_HWDETECT_BIN="${srcdir}/kiri-hwdetect" KIRI_HWDETECT_DATA="${srcdir}/data" \
+        bash "${startdir}/tests/run-tests.sh"
+}
+
+package() {
+    install -Dm755 kiri-hwdetect "${pkgdir}/usr/bin/kiri-hwdetect"
+    install -Dm755 kiri-hwdetect-gui "${pkgdir}/usr/lib/kiri-hwdetect/kiri-hwdetect-gui"
+    install -Dm644 kiri-hwdetect.desktop "${pkgdir}/usr/share/applications/kiri-hwdetect.desktop"
+    install -Dm644 org.kirios.hwdetect.policy \
+        "${pkgdir}/usr/share/polkit-1/actions/org.kirios.hwdetect.policy"
+    local f
+    for f in nvidia-current.ids nvidia-580.ids nvidia-older.ids nvidia-names.tsv nvidia-ids.source; do
+        install -Dm644 "data/${f}" "${pkgdir}/usr/share/kiri-hwdetect/${f}"
+    done
+}

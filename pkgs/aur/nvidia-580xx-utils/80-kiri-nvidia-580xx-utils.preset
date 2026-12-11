@@ -1,0 +1,8 @@
+# kiriOS: NVIDIA 580xx suspend/resume helpers. They are required because
+# /usr/lib/modprobe.d/nvidia-580xx-utils.conf sets
+# NVreg_PreserveVideoMemoryAllocations=1 (otherwise the desktop is lost on resume).
+# See NVIDIA README "Configuring Power Management Support".
+enable nvidia-suspend.service
+enable nvidia-hibernate.service
+enable nvidia-resume.service
+enable nvidia-suspend-then-hibernate.service

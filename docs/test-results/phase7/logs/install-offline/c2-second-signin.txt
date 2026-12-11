@@ -1,0 +1,35 @@
+===C2-BEGIN
++ date
+Wed 09 Dec 2026 19:55:27 -10
++ loginctl list-sessions --no-legend
+[?1h=5 1000 testu seat0 2860 user    tty3 no [0;38:5:245m-
+6 1000 testu [0;38:5:245m-     2866 manager [0;38:5:245m-    no [0;38:5:245m-
+[K[?1l>+ pgrep -a -f kiri-welcome
+3342 sudo bash -c exec >/dev/ttyS0 2>&1; echo ===C2-BEGIN; set -x; date; loginctl list-sessions --no-legend; pgrep -a -f kiri-welcome || echo NO-KIRI-WELCOME-PROCESS; cat /home/testu/.config/kiri-welcomerc; journalctl -b _UID=$(id -u testu) | grep -c -E "python3.*Traceback|kiri-welcome.*(rror|Traceback)"; journalctl -b _UID=$(id -u testu) | grep -E "kiri-welcome|kiri_welcome" | head; journalctl -b _UID=$(id -u testu) -o short-monotonic | grep -E "python3\[" | head -20; set +x; echo ===C2-END
+3348 sudo bash -c exec >/dev/ttyS0 2>&1; echo ===C2-BEGIN; set -x; date; loginctl list-sessions --no-legend; pgrep -a -f kiri-welcome || echo NO-KIRI-WELCOME-PROCESS; cat /home/testu/.config/kiri-welcomerc; journalctl -b _UID=$(id -u testu) | grep -c -E "python3.*Traceback|kiri-welcome.*(rror|Traceback)"; journalctl -b _UID=$(id -u testu) | grep -E "kiri-welcome|kiri_welcome" | head; journalctl -b _UID=$(id -u testu) -o short-monotonic | grep -E "python3\[" | head -20; set +x; echo ===C2-END
+3349 bash -c exec >/dev/ttyS0 2>&1; echo ===C2-BEGIN; set -x; date; loginctl list-sessions --no-legend; pgrep -a -f kiri-welcome || echo NO-KIRI-WELCOME-PROCESS; cat /home/testu/.config/kiri-welcomerc; journalctl -b _UID=$(id -u testu) | grep -c -E "python3.*Traceback|kiri-welcome.*(rror|Traceback)"; journalctl -b _UID=$(id -u testu) | grep -E "kiri-welcome|kiri_welcome" | head; journalctl -b _UID=$(id -u testu) -o short-monotonic | grep -E "python3\[" | head -20; set +x; echo ===C2-END
++ cat /home/testu/.config/kiri-welcomerc
+[General]
+ShowOnStartup=false
+
++ grep -c -E 'python3.*Traceback|kiri-welcome.*(rror|Traceback)'
+++ id -u testu
++ journalctl -b _UID=1000
+2
++ grep -E 'kiri-welcome|kiri_welcome'
+++ id -u testu
++ head
++ journalctl -b _UID=1000
+Dec 09 19:51:16 testu-standardpc sudo[2463]:    testu : TTY=pts/1 ; PWD=/home/testu ; USER=root ; COMMAND=/usr/bin/bash -c 'exec >/dev/ttyS0 2>&1; echo ===C1-BEGIN; set -x; date; uname -r; pacman -Q kiri-welcome kiri-update kiri-hwdetect kiri-branding hwdata; ip -br link; nmcli -t general status; nmcli networking connectivity; timedatectl show -p Timezone; cat /etc/locale.conf; cat /home/testu/.config/kiri-welcomerc; cat /etc/xdg/autostart/org.kirios.Welcome.desktop; id testu; journalctl -b -o short-monotonic _UID=$(id -u testu) | grep -i -E "kiri.welcome|kiri_welcome|traceback|error" | grep -v -i -E "kwin_wayland|xdg-desktop-portal|baloo" | head -60; echo ---tracebacks-all; journalctl -b | grep -c -i traceback; journalctl -b | grep -i -B2 -A8 traceback | head -60; systemctl --failed --no-pager; set +x; echo ===C1-END'
+Dec 09 19:55:27 testu-standardpc sudo[3342]:    testu : TTY=pts/1 ; PWD=/home/testu ; USER=root ; COMMAND=/usr/bin/bash -c 'exec >/dev/ttyS0 2>&1; echo ===C2-BEGIN; set -x; date; loginctl list-sessions --no-legend; pgrep -a -f kiri-welcome || echo NO-KIRI-WELCOME-PROCESS; cat /home/testu/.config/kiri-welcomerc; journalctl -b _UID=$(id -u testu) | grep -c -E "python3.*Traceback|kiri-welcome.*(rror|Traceback)"; journalctl -b _UID=$(id -u testu) | grep -E "kiri-welcome|kiri_welcome" | head; journalctl -b _UID=$(id -u testu) -o short-monotonic | grep -E "python3\\[" | head -20; set +x; echo ===C2-END'
++ grep -E 'python3\['
++ head -20
+++ id -u testu
++ journalctl -b _UID=1000 -o short-monotonic
+[  153.190588] testu-standardpc python3[1083]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[  373.481865] testu-standardpc python3[1083]: Invalid path data; path truncated.
+[  373.485958] testu-standardpc python3[1083]: Invalid path data; path truncated.
+[  591.439515] testu-standardpc python3[1656]: Invalid path data; path truncated.
+[  591.441840] testu-standardpc python3[1656]: Invalid path data; path truncated.
++ set +x
+===C2-END

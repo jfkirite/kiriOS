@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "kiriOS project"
+            }
+        ],
+        "Id": "kiriOS",
+        "License": "LicenseRef-kiriOS-artwork",
+        "Name": "kiriOS"
+    }
+}

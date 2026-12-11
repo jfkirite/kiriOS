@@ -1,0 +1,38 @@
+>> Channel: test   key: DD22D44534E70F48039B7FCC35355E5291CCA0FB   signing with: DD22D44534E70F48039B7FCC35355E5291CCA0FB
+>> Updating build chroot
+Note: in a future version of systemd-nspawn the default set of permitted socket address families will be restricted to AF_INET, AF_INET6 and AF_UNIX. Use --restrict-address-families= to configure the set of permitted socket address families, or set RestrictAddressFamilies= in a .nspawn file.
+:: Synchronizing package databases...
+ core downloading...
+ extra downloading...
+:: Starting full system upgrade...
+ there is nothing to do
+>> kiri-keyring: kiri-keyring-2026.12.08-1-any.pkg.tar.zst already in repo, skipping
+>> kiri-meta: kiri-meta-2026.12.08-3-any.pkg.tar.zst already in repo, skipping
+>> kiri-mirrorlist: kiri-mirrorlist-2026.12.08-1-any.pkg.tar.zst already in repo, skipping
+>> kiri-office: kiri-office-2026.12.08-2-any.pkg.tar.zst already in repo, skipping
+>> kiri-update: kiri-update-2026.12.08-1-any.pkg.tar.zst already in repo, skipping
+>> Nothing new to add.
+>> Verifying every signature against kiri.asc
+>> Copying repo to /mnt/c/Users/Jay/Documents/KiriOS/repo/test
+total 36
+-rwxrwxrwx 1 builder builder 3430 Dec  8 17:32 kiri-keyring-2026.12.08-1-any.pkg.tar.zst
+-rwxrwxrwx 1 builder builder  119 Dec  8 17:32 kiri-keyring-2026.12.08-1-any.pkg.tar.zst.sig
+-rwxrwxrwx 1 builder builder 2603 Dec  8 17:32 kiri-meta-2026.12.08-3-any.pkg.tar.zst
+-rwxrwxrwx 1 builder builder  119 Dec  8 17:32 kiri-meta-2026.12.08-3-any.pkg.tar.zst.sig
+-rwxrwxrwx 1 builder builder 2685 Dec  8 17:32 kiri-mirrorlist-2026.12.08-1-any.pkg.tar.zst
+-rwxrwxrwx 1 builder builder  119 Dec  8 17:32 kiri-mirrorlist-2026.12.08-1-any.pkg.tar.zst.sig
+-rwxrwxrwx 1 builder builder 3159 Dec  8 17:32 kiri-office-2026.12.08-2-any.pkg.tar.zst
+-rwxrwxrwx 1 builder builder  119 Dec  8 17:32 kiri-office-2026.12.08-2-any.pkg.tar.zst.sig
+-rwxrwxrwx 1 builder builder 2433 Dec  8 17:32 kiri-update-2026.12.08-1-any.pkg.tar.zst
+-rwxrwxrwx 1 builder builder  119 Dec  8 17:32 kiri-update-2026.12.08-1-any.pkg.tar.zst.sig
+-rwxrwxrwx 1 builder builder  437 Dec  8 17:51 kiri.asc
+-rwxrwxrwx 1 builder builder 1444 Dec  8 17:33 kiri.db
+-rwxrwxrwx 1 builder builder  119 Dec  8 17:33 kiri.db.sig
+-rwxrwxrwx 1 builder builder 1444 Dec  8 17:33 kiri.db.tar.gz
+-rwxrwxrwx 1 builder builder  119 Dec  8 17:33 kiri.db.tar.gz.sig
+-rwxrwxrwx 1 builder builder 1695 Dec  8 17:33 kiri.files
+-rwxrwxrwx 1 builder builder  119 Dec  8 17:33 kiri.files.sig
+-rwxrwxrwx 1 builder builder 1695 Dec  8 17:33 kiri.files.tar.gz
+-rwxrwxrwx 1 builder builder  119 Dec  8 17:33 kiri.files.tar.gz.sig
+-rwxrwxrwx 1 builder builder   41 Dec  8 17:51 kiri.fpr
+>> Done. Key fingerprint: DD22D44534E70F48039B7FCC35355E5291CCA0FB

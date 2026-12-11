@@ -1,0 +1,8 @@
+# kiriOS LIVE session only: no Welcome Center pop-up over the desktop; the
+# "Install kiriOS" icon is the one thing to click. A non-empty LastSeenVersion
+# skips the first-run tour, and ShowUpdatePage=false stops the "Plasma was
+# updated" page even when the ISO ships a newer Plasma than 6.8.4.
+# Checked in plasma-welcome v6.8.4 src/kded/daemon.cpp.
+[General]
+LastSeenVersion=6.8.4
+ShowUpdatePage=false

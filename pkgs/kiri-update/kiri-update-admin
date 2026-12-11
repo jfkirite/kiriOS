@@ -1,0 +1,9 @@
+#!/usr/bin/python3 -I
+# kiriOS: pkexec target for the updater's admin actions (docs/PHASE6-DESIGN.md §9).
+# Every argument is validated again in kiri_update/admin.py.
+import sys
+
+sys.path.insert(0, "/usr/lib/kiri-update")
+from kiri_update.admin import main  # noqa: E402
+
+sys.exit(main())

@@ -1,0 +1,14 @@
+#!/bin/sh
+# kiriOS (kiri-cache-server): NetworkManager dispatcher. While an admin has made
+# this PC the office update cache, stop the cache when this PC's own internet
+# connection is metered (mobile data, hotspot), start it again when it isn't,
+# and keep the firewall rule limited to the office subnet. Does nothing while
+# the cache is switched off, and nothing in the live session.
+[ -e /run/archiso ] && exit 0
+case "$2" in
+    # (pre-down is only sent to scripts in dispatcher.d/pre-down.d/, so it is not listed.)
+    up|down|dhcp4-change|connectivity-change|reapply) ;;
+    *) exit 0 ;;
+esac
+/usr/lib/kiri-cache-server/kiri-cache-server dispatch "$1" "$2" >/dev/null 2>&1
+exit 0

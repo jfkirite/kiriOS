@@ -1,0 +1,6 @@
+# kiriOS (kiri-desktop-defaults, PLAN §5): no surprise downloads.
+# Discover never installs updates by itself; "[$i]" locks the setting so it
+# cannot be switched on per user. Updates go through kiri-update (ask first,
+# size shown, metered connections respected).
+[Global]
+UseUnattendedUpdates[$i]=false

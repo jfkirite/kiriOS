@@ -1,0 +1,17 @@
+# kiriOS: install the downloaded updates: snapshot, recovery entry, pacman,
+# checks (§4.4, §4.5). Runs under systemd-inhibit; can't be stopped by hand.
+# Refuses on a system without snapshots (that needs @unprotected).
+[Unit]
+Description=kiriOS: install updates
+ConditionPathExists=!/run/archiso
+# A Unit-section option: in the Service section systemd ignores it ("Unknown key") [K4, 2026-12-09].
+RefuseManualStop=yes
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/kiri-update/kiri-update-helper install
+Environment=LC_ALL=C
+SyslogIdentifier=kiri-update
+KillMode=mixed
+TimeoutStartSec=infinity
+TimeoutStopSec=infinity

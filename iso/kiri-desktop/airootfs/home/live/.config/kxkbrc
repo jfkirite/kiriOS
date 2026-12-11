@@ -1,0 +1,16 @@
+# kiriOS LIVE session only: the live desktop's keyboard layout (US, as the
+# installer's Keyboard page preselects). Why this file exists: under Plasma
+# Wayland, KWin takes the layout from kxkbrc, not from systemd-localed. When
+# the user picks another layout on the installer's Keyboard page, Calamares
+# (keyboard.conf configure.kwin: true; kiri-install-launcher passes this
+# folder as XDG_CONFIG_HOME) rewrites the Model=, LayoutList= and VariantList=
+# lines here and asks KWin to reload them, so the password typed on the Users
+# page uses the layout the user chose. Calamares only replaces lines that
+# already exist, so all three must be present. The installed system gets its
+# own /etc/xdg/kxkbrc (US + NZ Maori) from kiri-calamares-config's
+# kiri-keyboard step; this file is deleted with /home/live.
+[Layout]
+Use=true
+Model=pc105
+LayoutList=us
+VariantList=

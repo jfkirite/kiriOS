@@ -1,0 +1,5 @@
+# kiriOS regional defaults (kiri-pacific-defaults).
+# Keep the clock right with NTP when online (also fine offline for long periods).
+enable systemd-timesyncd.service
+# Weekly package-cache clean-up, keeping 2 versions (see paccache.service.d/50-kiri.conf).
+enable paccache.timer

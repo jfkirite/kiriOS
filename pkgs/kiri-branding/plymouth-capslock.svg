@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- kiriOS Plymouth Caps Lock warning -->
+  <path d="M16 4 L28 17 H21 V23 H11 V17 H4 Z" fill="#F2784B"/>
+  <rect x="11" y="25" width="10" height="3" fill="#F2784B"/>
+</svg>

@@ -1,0 +1,9 @@
+# Started by pacoloco.service (Wants= in its kiri drop-in) and stopped with it.
+[Unit]
+Description=kiriOS office update cache: hourly data-use estimate
+PartOf=pacoloco.service
+ConditionPathExists=!/run/archiso
+
+[Timer]
+OnActiveSec=10min
+OnUnitActiveSec=1h

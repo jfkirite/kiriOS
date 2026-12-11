@@ -1,0 +1,70 @@
+# UNUSED since 2026-12-10 (owner decision: no hosted [kiri] repo; installed systems update
+# only from Arch, releases are ISO-only, docs/RELEASE.md). Kept for reference only.
+# Build [kiri] packages that changed under pkgs/, sign them with the release SUBKEY
+# (GitHub secret), and upload them to the "repo" release that pacman uses as its Server.
+# Weekly: also report newer upstream versions of the programs we build (pkgs/aur/).
+name: packages
+on:
+  push:
+    branches: [main]
+    paths: ['pkgs/**']
+  schedule:
+    - cron: '17 3 * * 1'   # Mondays 03:17 UTC
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Package dirs to build, space separated (empty = whatever changed)'
+        required: false
+permissions:
+  contents: write
+concurrency: { group: kiri-repo, cancel-in-progress: false }
+jobs:
+  upstream-check:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm -v "$PWD:/src" archlinux:latest bash /src/scripts/ci/in-container.sh upstream
+      - run: cat out-ci/upstream-report.md >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - name: Work out which packages changed
+        id: which
+        run: |
+          only="${{ inputs.only }}"
+          if [ -z "$only" ]; then
+            # pkgs/<name>/... -> <name>;  pkgs/aur/<name>/... -> aur/<name>
+            only=$(git diff --name-only HEAD~1 HEAD -- pkgs \
+                   | awk -F/ 'NF>2 { print ($2=="aur" ? "aur/" $3 : $2) }' | sort -u | tr '\n' ' ')
+          fi
+          echo "only=$only" >> "$GITHUB_OUTPUT"
+          echo "Building: ${only:-nothing}"
+      - name: Download the current repo
+        if: steps.which.outputs.only != ''
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir -p repo-in
+          gh release download repo -D repo-in || echo "No repo release yet: first release."
+      - name: Build and sign in an Arch container
+        if: steps.which.outputs.only != ''
+        env:
+          KIRI_SIGNING_KEY_B64: ${{ secrets.KIRI_SIGNING_KEY_B64 }}
+          KIRI_SIGNING_PASSPHRASE: ${{ secrets.KIRI_SIGNING_PASSPHRASE }}
+          ONLY: ${{ steps.which.outputs.only }}
+        run: >
+          docker run --rm --privileged -v "$PWD:/src"
+          -e KIRI_SIGNING_KEY_B64 -e KIRI_SIGNING_PASSPHRASE -e ONLY
+          archlinux:latest bash /src/scripts/ci/in-container.sh packages
+      - name: Upload to the repo release
+        if: steps.which.outputs.only != ''
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view repo >/dev/null 2>&1 || \
+            gh release create repo --title "[kiri] package repository" \
+              --notes "pacman repository for kiriOS. Server = https://github.com/${{ github.repository }}/releases/download/repo"
+          gh release upload repo out-ci/* --clobber

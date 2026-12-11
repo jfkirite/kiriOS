@@ -1,0 +1,52 @@
+[10:00:34] XT-START news
+    | >> aged-uefi-Xnews: started AGED-UEFI VM, pid 347477, user-mode network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-Xnews/serial.log
+[10:00:49] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts
+>> aged-uefi-Xnews: booted after 15s of waiting
+[10:00:49] guest: g-newsfix.sh 
+    | K: test CA added to the system trust store (test only)
+    | K: feed-fetch-test 491
+    | feed = https://localhost:8443/feed.xml
+    | [exit 0]
+    | K: nm-metered=u 2
+    | [exit 0]
+    | K: check={"code": "ok", "result": {"blocked": false, "changed": true, "check_bytes": 9244167, "count": 389, "download_bytes": 2163257355, "held": false}, "verb": "check"}
+    | K: held=False reasons=[] policy={'hold_system': False, 'holds': [], 'repo': 'kiri', 'reviewed': '2026-12-09', 'version': '2026.12.09-1'}
+    | FEED-REQ "GET /feed.xml HTTP/1.1" 200 -
+    | [exit 0]
+[10:01:03] PASS: control: shipped policy (reviewed 2026-12-09), empty feed: held=False (held=False)
+    | K: check={"code": "ok", "result": {"blocked": false, "changed": true, "check_bytes": 6575, "count": 390, "download_bytes": 2163262871, "held": true}, "verb": "check"}
+    | K: held=True reasons=['news-unreviewed/kiri-test-item'] policy={'hold_system': False, 'holds': [], 'repo': 'kiri', 'reviewed': '2026-12-09', 'version': '2026.12.09-2'}
+    | FEED-REQ "GET /feed.xml HTTP/1.1" 200 -
+    | [exit 0]
+[10:01:10] PASS: feed item dated after kiri-news-reviewed (2026-12-10 > 2026-12-09): held=True (news-unreviewed)
+    | K: apps={"code": "ok", "result": {"apps": "nothing"}, "verb": "apps"}
+    | [exit 0]
+[10:01:10] PASS: apps unit not blocked by the system hold ("code": "ok")
+    | K: dl={"code": "hold", "detail": {"reasons": [{"code": "news-unreviewed", "date": "2026-12-10", "guid": "tag:archlinux.org,2026-12-10:/news/kiri-test-item/", "slug": "kiri-test-item", "title": "kiri test: m
+    | 0
+    | Job for kiri-update-download.service failed because the control process exited with error code.
+    | See "systemctl status kiri-update-download.service" and "journalctl -xeu kiri-update-download.service" for details.
+    | [exit 0]
+[10:01:11] PASS: system download refused while held (code hold)
+    | K: check={"code": "ok", "result": {"blocked": false, "changed": true, "check_bytes": 6591, "count": 390, "download_bytes": 2163262877, "held": false}, "verb": "check"}
+    | K: held=False reasons=[] policy={'hold_system': False, 'holds': [], 'repo': 'kiri', 'reviewed': '2026-12-12', 'version': '2026.12.09-3'}
+    | FEED-REQ "GET /feed.xml HTTP/1.1" 200 -
+    | [exit 0]
+[10:01:17] PASS: policy bumped (kiri-news-reviewed=20261212), same feed: held=False (held=False)
+    | K: check={"code": "ok", "result": {"blocked": false, "changed": true, "check_bytes": 11847, "count": 390, "download_bytes": 2163262897, "held": true}, "verb": "check"}
+    | K: held=True reasons=['news-hold/kiri-test-item'] policy={'hold_system': False, 'holds': ['kiri-test-item'], 'repo': 'kiri', 'reviewed': '2026-12-09', 'version': '2026.12.09-4'}
+    | FEED-REQ "GET /feed.xml HTTP/1.1" 200 -
+    | [exit 0]
+[10:01:26] PASS: kiri-news-hold-kiri-test-item in the policy, empty feed: held=True (news-hold/kiri-test-item)
+    | K: check={"code": "ok", "result": {"blocked": false, "changed": true, "check_bytes": 6304, "count": 390, "download_bytes": 2163262884, "held": true}, "verb": "check"}
+    | K: held=True reasons=['hold-system/None'] policy={'hold_system': True, 'holds': [], 'repo': 'kiri', 'reviewed': '2026-12-09', 'version': '2026.12.09-5'}
+    | FEED-REQ "GET /feed.xml HTTP/1.1" 200 -
+    | [exit 0]
+[10:01:33] PASS: kiri-hold-system in the policy, empty feed: held=True (hold-system)
+    | K: check={"code": "ok", "result": {"blocked": false, "changed": true, "check_bytes": 6097, "count": 390, "download_bytes": 2163262882, "held": true}, "verb": "check"}
+    | K: held=True reasons=['dbs-newer-than-review/None'] policy={'hold_system': False, 'holds': [], 'repo': 'kiri', 'reviewed': '2026-11-25', 'version': '2026.12.09-6'}
+    | FEED-REQ "GET /feed.xml HTTP/1.1" 200 -
+    | [exit 0]
+[10:01:40] PASS: reviewed 2026-11-25, staged DBs up to 2026-12-08, feed unreachable: held=True (dbs-newer-than-review)
+[10:01:48] XT-RESULT news: PASS

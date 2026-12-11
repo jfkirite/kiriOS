@@ -1,0 +1,11 @@
+# kiriOS TEST IMAGE ONLY (scripts/test-update-vm.sh prepare)
+[Unit]
+Description=kiriOS test image: report KIRI-BOOT-OK on the serial port
+After=graphical.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/kiri-test/kiri-test-boot-observer
+
+[Install]
+WantedBy=graphical.target

@@ -1,0 +1,434 @@
+[10:34:53] XT-START size-disk
+    | >> aged-uefi-Xsize: started AGED-UEFI VM, pid 390852, user-mode network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-Xsize/serial.log
+[10:35:08] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts
+>> aged-uefi-Xsize: booted after 15s of waiting
+    | K: mirrors=Server = http://10.0.2.2:9131/repo/d1/$repo/os/$arch Server = http://10.0.2.2:8091/kiri 
+    | K: nm-metered=u 2
+    | K: check={"code": "ok", "result": {"blocked": false, "changed": true, "check_bytes": 9258947, "count": 389, "download_bytes": 2163257355, "held": false}, "verb": "check"}
+    | K: plan= 389 2163257355 5279153160
+    | [exit 0]
+    | 106474070 http://10.0.2.2:9131/repo/d1/core/os/x86_64/linux-firmware-mellanox-20261124-1-any.pkg.tar.zst
+    | 152728562 http://10.0.2.2:9131/repo/d1/core/os/x86_64/linux-firmware-intel-20261124-1-any.pkg.tar.zst
+    | 155857004 http://10.0.2.2:9131/repo/d1/extra/os/x86_64/libreoffice-fresh-26.8.3-1-x86_64.pkg.tar.zst
+    | 163220286 http://10.0.2.2:9131/repo/d1/core/os/x86_64/linux-lts-6.18.67-1-x86_64.pkg.tar.zst
+    | 218983867 http://10.0.2.2:9131/repo/d1/core/os/x86_64/linux-firmware-qcom-20261124-1-any.pkg.tar.zst
+    | K: seeded-bytes=797263789
+    | K: check2={"code": "ok", "result": {"blocked": false, "changed": false, "check_bytes": 0, "count": 389, "download_bytes": 1365993566, "held": false}, "verb": "check"}
+    | K: plan= 389 1365993566 5279153160
+    | K: want-lines=384
+    | W: 28969 alsa-card-profiles-1:1.6.12-1-x86_64.pkg.tar.zst
+    | W: 250013 amd-ucode-20261124-1-any.pkg.tar.zst
+    | W: 10882312 glibc-2.44+r78+gfcfb867c58ab-1-x86_64.pkg.tar.zst
+    | W: 965169 xz-5.8.5-1-x86_64.pkg.tar.zst
+    | W: 469522 zstd-1.6.0-1-x86_64.pkg.tar.zst
+    | W: 5928550 openssl-4.1.1-1-x86_64.pkg.tar.zst
+    | W: 755296 libunistring-1.5-1-x86_64.pkg.tar.zst
+    | W: 63038 libffi-3.8.3-1-x86_64.pkg.tar.zst
+    | W: 1936953 gnutls-3.8.14-1-x86_64.pkg.tar.zst
+    | W: 78490 libcap-ng-1.0-1-x86_64.pkg.tar.zst
+    | W: 425554 audit-4.2.2-1-x86_64.pkg.tar.zst
+    | W: 380460 ca-certificates-mozilla-3.135-1-x86_64.pkg.tar.zst
+    | W: 1043132 tpm2-tss-4.2.2s-2-x86_64.pkg.tar.zst
+    | W: 5367648 glib2-2.90.2-1-x86_64.pkg.tar.zst
+    | W: 339760 gpgme-2.3.1-1-x86_64.pkg.tar.zst
+    | W: 907196 cryptsetup-2.8.9-1-x86_64.pkg.tar.zst
+    | W: 100508 libseccomp-2.6.2-1-x86_64.pkg.tar.zst
+    | W: 139377 kmod-34.4-1-x86_64.pkg.tar.zst
+    | W: 146132 expat-2.11.0-1-x86_64.pkg.tar.zst
+    | W: 1231170 shadow-4.20.4.arch1-1-x86_64.pkg.tar.zst
+    | W: 1273506 archlinux-keyring-20261204-1-any.pkg.tar.zst
+    | W: 607352 at-spi2-core-2.62.2-1-x86_64.pkg.tar.zst
+    | W: 420360 fontconfig-2:2.18.4-1-x86_64.pkg.tar.zst
+    | W: 1625347 harfbuzz-15.2.0-1-x86_64.pkg.tar.zst
+    | W: 290146 libcups-2:2.4.20-2-x86_64.pkg.tar.zst
+    | W: 191300 libwacom-2.20.1-1-x86_64.pkg.tar.zst
+    | W: 236475 libinput-1.32.0-2-x86_64.pkg.tar.zst
+    | W: 14403353 mesa-1:26.3.1-3-x86_64.pkg.tar.zst
+    | W: 2145149 qt6-translations-6.12.1-1-any.pkg.tar.zst
+    | W: 16742061 qt6-base-6.12.1-1-x86_64.pkg.tar.zst
+    | W: 204018 attica-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 21136040 qt6-declarative-6.12.1-1-x86_64.pkg.tar.zst
+    | W: 556933 kconfig-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 176718 kcodecs-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 226820 kguiaddons-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 1762201 ki18n-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 57012 kcolorscheme-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 801150 kcoreaddons-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 2292784 kwidgetsaddons-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 371386 kconfigwidgets-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 215179 karchive-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 132035 kbookmarks-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 134280 kcompletion-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 30982 kcrash-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 77641 kdbusaddons-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 7566179 breeze-icons-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 316192 qt6-svg-6.12.1-1-x86_64.pkg.tar.zst
+    | W: 179240 kiconthemes-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 133219 kitemviews-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 473587 mpg123-1.34.1-1-x86_64.pkg.tar.zst
+    | W: 157330 knotifications-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 196884 kjobwidgets-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 257962 kservice-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 254963 kwindowsystem-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 206689 nspr-4.41-1-x86_64.pkg.tar.zst
+    | W: 1821369 nss-3.135-1-x86_64.pkg.tar.zst
+    | W: 1899998 qt6-shadertools-6.12.1-1-x86_64.pkg.tar.zst
+    | W: 598723 qt6-5compat-6.12.1-1-x86_64.pkg.tar.zst
+    | W: 541569 kwallet-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 219616 libxslt-1.1.45-3-x86_64.pkg.tar.zst
+    | W: 483225 solid-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 4090193 kio-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 1508695 kirigami-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 104601 kglobalaccel-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 877860 kxmlgui-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 340741 kcmutils-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 104136 kdecoration-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 198715 kpackage-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 229839 syndication-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 758834 knewstuff-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 165973 ksvg-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 6983670 qt6-tools-6.12.1-1-x86_64.pkg.tar.zst
+    | W: 172771 aurorae-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 690625 dav1d-1.5.5-1-x86_64.pkg.tar.zst
+    | W: 1957900 libjxl-0.13.0-1-x86_64.pkg.tar.zst
+    | W: 182096 libmodplug-0.8.9.2-1-x86_64.pkg.tar.zst
+    | W: 581090 libplacebo-7.387.0-1-x86_64.pkg.tar.zst
+    | W: 128026 sndio-1.11.0-1-x86_64.pkg.tar.zst
+    | W: 2138863 svt-av1-4.3.0-1-x86_64.pkg.tar.zst
+    | W: 305750 libmicrohttpd-1.0.11-1-x86_64.pkg.tar.zst
+    | W: 1178754 mbedtls3-3.6.8-1-x86_64.pkg.tar.zst
+    | W: 463693 pango-1:1.59.0-1-x86_64.pkg.tar.zst
+    | W: 4271231 glycin-2.2.6-2-x86_64.pkg.tar.zst
+    | W: 1801657 sdl3-3.4.22-1-x86_64.pkg.tar.zst
+    | W: 2604344 openssl-3-3.5.10-1-x86_64.pkg.tar.zst
+    | W: 16896384 ffmpeg-2:9.1-2-x86_64.pkg.tar.zst
+    | W: 1932898 poppler-26.11.0-1-x86_64.pkg.tar.zst
+    | W: 281151 poppler-qt6-26.11.0-1-x86_64.pkg.tar.zst
+    | W: 290969 kfilemetadata-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 64029 kidletime-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 629860 baloo-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 350617 bluez-qt-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 209651 kdeclarative-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 126572 plasma-activities-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 2914013 libplasma-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 723195 bluedevil-1:6.8.4-1-x86_64.pkg.tar.zst
+    | W: 79712 frameworkintegration-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 1300730 breeze-cursors-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 39553235 breeze-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 196728 breeze-gtk-6.8.4-1-any.pkg.tar.zst
+    | W: 719116 pdfio-1.6.7-1-x86_64.pkg.tar.zst
+    | W: 591821 libcupsfilters-2.2.1.r108.g3bf18925-1-x86_64.pkg.tar.zst
+    | W: 5436282 cups-2:2.4.20-2-x86_64.pkg.tar.zst
+    | W: 164601 kitemmodels-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 1562082 libpipewire-1:1.6.12-1-x86_64.pkg.tar.zst
+    | W: 286594 pipewire-1:1.6.12-1-x86_64.pkg.tar.zst
+    | W: 681943 qt6-multimedia-ffmpeg-6.12.1-1-x86_64.pkg.tar.zst
+    | W: 1513100 qt6-multimedia-6.12.1-1-x86_64.pkg.tar.zst
+    | W: 410770 sonnet-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 2762262 kirigami-addons-1.16.2-1-x86_64.pkg.tar.zst
+    | W: 155287 kstatusnotifieritem-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 347362 kuserfeedback-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 409721 qt6-positioning-6.12.1-1-x86_64.pkg.tar.zst
+    | W: 149519 qt6-webchannel-6.12.1-1-x86_64.pkg.tar.zst
+    | W: 29193467 noto-fonts-1:2026.12.01-1-any.pkg.tar.zst
+    | W: 99455136 qt6-webengine-6.140.0-2-x86_64.pkg.tar.zst
+    | W: 490759 purpose-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 76047 qt6-webview-6.12.1-1-x86_64.pkg.tar.zst
+    | W: 145352 libstemmer-3.2.1-1-x86_64.pkg.tar.zst
+    | W: 1348585 openexr-3.5.5-1-x86_64.pkg.tar.zst
+    | W: 26277 libaec-1.1.8-1-x86_64.pkg.tar.zst
+    | W: 4674333 hdf5-2.3.0-1-x86_64.pkg.tar.zst
+    | W: 1502510 libvips-8.19.0-1-x86_64.pkg.tar.zst
+    | W: 601207 hwloc-2.16.0-1-x86_64.pkg.tar.zst
+    | W: 119158 qt6-websockets-6.12.1-1-x86_64.pkg.tar.zst
+    | W: 1653304 discover-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 8969021 guile-3.0.12-1-x86_64.pkg.tar.zst
+    | W: 125695 gdb-common-18.1-2-x86_64.pkg.tar.zst
+    | W: 8576365 gdb-18.1-2-x86_64.pkg.tar.zst
+    | W: 9858 python-certifi-2026.11.20-1-any.pkg.tar.zst
+    | W: 931669 python-sentry_sdk-3.0.2-1-any.pkg.tar.zst
+    | W: 1275909 syntax-highlighting-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 909656 drkonqi-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 119568 exfatprogs-1.4.5-1-x86_64.pkg.tar.zst
+    | W: 18119 gtk-update-icon-cache-1:4.24.2-1-x86_64.pkg.tar.zst
+    | W: 91772568 firefox-161.0.1-1-x86_64.pkg.tar.zst
+    | W: 6085954 firefox-ublock-origin-1.77.4-1-any.pkg.tar.zst
+    | W: 2214027 gstreamer-1.28.9-3-x86_64.pkg.tar.zst
+    | W: 2577181 gst-plugins-base-libs-1.28.9-3-x86_64.pkg.tar.zst
+    | W: 2050864 flatpak-1:1.18.6-1-x86_64.pkg.tar.zst
+    | W: 221066 flatpak-kcm-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 343343 fluidsynth-2.6.3-1-x86_64.pkg.tar.zst
+    | W: 3081217 freerdp-2:3.33.1-2-x86_64.pkg.tar.zst
+    | W: 2925830 graphicsmagick-1.3.50-1-x86_64.pkg.tar.zst
+    | W: 104853 gst-libav-1.28.9-3-x86_64.pkg.tar.zst
+    | W: 3341877 gst-plugins-bad-libs-1.28.9-3-x86_64.pkg.tar.zst
+    | W: 13440 libavtp-0.2.0-4-x86_64.pkg.tar.zst
+    | W: 159471 libgme-0.6.6-1-x86_64.pkg.tar.zst
+    | W: 54644 libsrtp-1:2.8.3-1-x86_64.pkg.tar.zst
+    | W: 543252 spandsp-3.1.2-1-x86_64.pkg.tar.zst
+    | W: 888468 zxing-cpp-3.2.1-1-x86_64.pkg.tar.zst
+    | W: 1178721 gst-plugins-bad-1.28.9-3-x86_64.pkg.tar.zst
+    | W: 222910 gst-plugins-base-1.28.9-3-x86_64.pkg.tar.zst
+    | W: 596301 imlib2-1.13.0-2-x86_64.pkg.tar.zst
+    | W: 2435904 gst-plugins-good-1.28.9-3-x86_64.pkg.tar.zst
+    | W: 188635 gst-plugins-ugly-1.28.9-3-x86_64.pkg.tar.zst
+    | W: 8524 harfbuzz-icu-15.2.0-1-x86_64.pkg.tar.zst
+    | W: 423437 inotify-tools-4.26.291-1-x86_64.pkg.tar.zst
+    | W: 204454 kactivitymanagerd-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 124627 kauth-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 344339 kcontacts-1:6.32.0-1-x86_64.pkg.tar.zst
+    | W: 55230 kpty-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 79023 kdesu-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 179396 kparts-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 925577 kde-cli-tools-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 91207 kde-gtk-config-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 70605 kded-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 333492 kholidays-1:6.32.0-1-x86_64.pkg.tar.zst
+    | W: 221691 krunner-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 1138025 kunitconversion-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 122388 kglobalacceld-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 67993 knighttime-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 206138 kquickcharts-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 39152 layer-shell-qt-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 253278 libkscreen-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 290794 kscreenlocker-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 251710 kwayland-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 127280 milou-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 4128 pipewire-session-manager-1:1.6.12-1-x86_64.pkg.tar.zst
+    | W: 4109861 protobuf-36.2-1-x86_64.pkg.tar.zst
+    | W: 144050 protobuf-c-1.5.2-16-x86_64.pkg.tar.zst
+    | W: 11174117 kwin-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 176394 kpipewire-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 321220 libpcap-1.11.1-1-x86_64.pkg.tar.zst
+    | W: 766840 libksysguard-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 362863 ksystemstats-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 154083 qt6-speech-6.12.1-1-x86_64.pkg.tar.zst
+    | W: 3069712 ktexteditor-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 316461 ktextwidgets-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 2026103 ocean-sound-theme-6.8.4-1-any.pkg.tar.zst
+    | W: 95061 plasma-activities-stats-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 87155 prison-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 757239 qt6-location-6.12.1-1-x86_64.pkg.tar.zst
+    | W: 2636737 qt6-virtualkeyboard-6.12.1-1-x86_64.pkg.tar.zst
+    | W: 1113776 union-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 693450 qqc2-breeze-style-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 811480 qqc2-desktop-style-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 790069 xdg-desktop-portal-kde-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 138303 plasma-integration-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 95737 kdnssd-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 1466985 ripgrep-16.0.0-1-x86_64.pkg.tar.zst
+    | W: 16277 libfontenc-1.1.10-1-x86_64.pkg.tar.zst
+    | W: 99921 libxfont2-2.0.10-1-x86_64.pkg.tar.zst
+    | W: 22547736 plasma-workspace-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 84943 qt6-quicktimeline-6.12.1-1-x86_64.pkg.tar.zst
+    | W: 7648259 qt6-quick3d-6.12.1-1-x86_64.pkg.tar.zst
+    | W: 3819867 kdeplasma-addons-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 714625 kimageformats-6.32.0-2-x86_64.pkg.tar.zst
+    | W: 1145464 qt6-graphs-6.12.1-1-x86_64.pkg.tar.zst
+    | W: 408760 systemsettings-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 1044548 kinfocenter-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 4660070 pacoloco-1.9-1-x86_64.pkg.tar.zst
+    | W: 107180 pcsclite-2.5.5-1-x86_64.pkg.tar.zst
+    | W: 27636 python-capng-1.0-1-x86_64.pkg.tar.zst
+    | W: 14925 kiri-cache-server-2026.12.09-2-any.pkg.tar.zst
+    | W: 49756 linux-firmware-whence-20261124-1-any.pkg.tar.zst
+    | W: 1041732 linux-firmware-amd-20261124-1-any.pkg.tar.zst
+    | W: 29745546 linux-firmware-amdgpu-20261124-1-any.pkg.tar.zst
+    | W: 58147705 linux-firmware-atheros-20261124-1-any.pkg.tar.zst
+    | W: 13494249 linux-firmware-broadcom-20261124-1-any.pkg.tar.zst
+    | W: 3502508 linux-firmware-cirrus-20261124-1-any.pkg.tar.zst
+    | W: 37498916 linux-firmware-mediatek-20261124-1-any.pkg.tar.zst
+    | W: 104132451 linux-firmware-nvidia-20261124-1-any.pkg.tar.zst
+    | W: 22203267 linux-firmware-other-20261124-1-any.pkg.tar.zst
+    | W: 2419520 linux-firmware-radeon-20261124-1-any.pkg.tar.zst
+    | W: 8478392 linux-firmware-realtek-20261124-1-any.pkg.tar.zst
+    | W: 6050985 linux-firmware-ti-20261124-1-any.pkg.tar.zst
+    | W: 2580 linux-firmware-20261124-1-any.pkg.tar.zst
+    | W: 1608101 linux-firmware-liquidio-20261124-1-any.pkg.tar.zst
+    | W: 82053723 linux-firmware-marvell-20261124-1-any.pkg.tar.zst
+    | W: 4737302 linux-firmware-nfp-20261124-1-any.pkg.tar.zst
+    | W: 12197957 linux-firmware-qlogic-20261124-1-any.pkg.tar.zst
+    | W: 45703 vulkan-mesa-implicit-layers-1:26.3.1-3-x86_64.pkg.tar.zst
+    | W: 3709135 vulkan-radeon-1:26.3.1-3-x86_64.pkg.tar.zst
+    | W: 5515489 vulkan-intel-1:26.3.1-3-x86_64.pkg.tar.zst
+    | W: 262414 krdp-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 1252313 plasma5support-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 2023201 kscreen-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 559093 kup-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 233891 libntfs-3g-2026.11.30-1-x86_64.pkg.tar.zst
+    | W: 65018 ntfs-3g-2026.11.30-1-x86_64.pkg.tar.zst
+    | W: 299604 ntfsprogs-2026.11.30-1-x86_64.pkg.tar.zst
+    | W: 167349 plasma-disks-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 527971 plasma-firewall-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 464398 plasma-login-manager-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 243710 modemmanager-qt-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 439210 networkmanager-qt-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 2272411 plasma-nm-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 1368783 pipewire-audio-1:1.6.12-1-x86_64.pkg.tar.zst
+    | W: 223674 pipewire-pulse-1:1.6.12-1-x86_64.pkg.tar.zst
+    | W: 4125 pulse-native-provider-1:1.6.12-1-x86_64.pkg.tar.zst
+    | W: 594913 plasma-pa-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 191294 kpeople-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 567595 qt6-connectivity-6.12.1-1-x86_64.pkg.tar.zst
+    | W: 66633 knotifyconfig-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 1084210 kmenuedit-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 42254 ksshaskpass-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 13532 kwallet-pam-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 18952 kwrited-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 36858183 oxygen-icons-1:6.32.0-2-any.pkg.tar.zst
+    | W: 5016544 oxygen-cursors-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 31584145 oxygen-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 1936710 oxygen-sounds-6.8.4-1-any.pkg.tar.zst
+    | W: 195014 plasma-browser-integration-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 78179 polkit-kde-agent-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 1782827 powerdevil-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 20243341 plasma-desktop-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 354317 plasma-keyboard-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 609375 plasma-systemmonitor-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 149865 plasma-thunderbolt-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 338317 plasma-vault-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 1290045 plasma-welcome-6.8.4-1-x86_64.pkg.tar.zst
+    | W: 649963 print-manager-1:6.8.4-1-x86_64.pkg.tar.zst
+    | W: 58934 qt6-imageformats-6.12.1-1-x86_64.pkg.tar.zst
+    | W: 1827673 tesseract-5.5.5-1-x86_64.pkg.tar.zst
+    | W: 2312574 spectacle-1:6.8.4-1-x86_64.pkg.tar.zst
+    | W: 706290 librevenge-0.0.7-1-x86_64.pkg.tar.zst
+    | W: 716198 libe-book-0.1.5-1-x86_64.pkg.tar.zst
+    | W: 666201 libetonyek-0.1.15-1-x86_64.pkg.tar.zst
+    | W: 564214 libmspub-0.1.6-1-x86_64.pkg.tar.zst
+    | W: 219298 libpagemaker-0.0.5-1-x86_64.pkg.tar.zst
+    | W: 984747 libwps-0.4.15-1-x86_64.pkg.tar.zst
+    | W: 759764 libvisio-0.1.12-1-x86_64.pkg.tar.zst
+    | W: 3264808 libreoffice-fresh-en-gb-26.8.3-1-any.pkg.tar.zst
+    | W: 70564347 noto-fonts-extra-1:2026.12.01-1-any.pkg.tar.zst
+    | W: 89936713 thunderbird-161.0-1-x86_64.pkg.tar.zst
+    | W: 720064 libvlc-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 18994 vlc-plugin-alsa-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 9353 vlc-plugin-a52dec-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 12078 vlc-plugin-archive-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 9772 vlc-plugin-dav1d-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 39700 vlc-plugin-dbus-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 8722 vlc-plugin-dbus-screensaver-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 12182 vlc-plugin-faad2-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 13643 vlc-plugin-flac-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 14999 vlc-plugin-gnutls-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 8369 vlc-plugin-inflate-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 12683 vlc-plugin-jpeg-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 7709 vlc-plugin-journal-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 217525 vlc-plugin-matroska-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 9784 vlc-plugin-mpg123-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 64466 vlc-plugin-ogg-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 16091 vlc-plugin-opus-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 9979 vlc-plugin-png-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 10843 vlc-plugin-shout-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 19341 vlc-plugin-speex-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 41712 vlc-plugin-tag-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 15252 vlc-plugin-theora-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 9859 vlc-plugin-twolame-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 16845 vlc-plugin-vorbis-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 11057 vlc-plugin-vpx-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 8408 vlc-plugin-xml-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 2131028 vlc-plugins-base-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 13486 vlc-cli-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 314460 vlc-plugin-lua-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 23368 vlc-plugin-pulse-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 167805 vlc-plugins-video-output-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 1256850 vlc-gui-qt-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 6708207 vlc-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 17041 vlc-plugin-firewire-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 10153 vlc-plugin-fluidsynth-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 22340 vlc-plugin-gstreamer-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 16571 vlc-plugin-jack-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 9439 vlc-plugin-libsecret-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 9329 vlc-plugin-notify-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 10366 vlc-plugin-smb-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 12420 vlc-plugin-svg-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 25145 vlc-plugin-x264-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 9302 vlc-plugin-x265-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 9635 vlc-plugin-aalib-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 9539 vlc-plugin-aom-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 9923 vlc-plugin-aribb24-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 9802 vlc-plugin-aribb25-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 13861 vlc-plugin-ass-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 12562 vlc-plugin-avahi-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 36872 vlc-plugin-bluray-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 10622 vlc-plugin-caca-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 30611 vlc-plugin-cddb-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 68146 vlc-plugin-chromecast-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 9634 vlc-plugin-dca-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 199240 vlc-plugin-dvb-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 40387 vlc-plugin-dvd-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 85290 vlc-plugin-ffmpeg-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 42943 vlc-plugin-freetype-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 10956 vlc-plugin-gme-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 16236 vlc-plugin-kate-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 8421 vlc-plugin-lirc-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 30008 vlc-plugin-live555-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 9254 vlc-plugin-mad-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 13110 vlc-plugin-mdns-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 12372 vlc-plugin-modplug-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 16740 vlc-plugin-mpeg2-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 11799 vlc-plugin-mtp-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 9350 vlc-plugin-musepack-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 14033 vlc-plugin-nfs-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 8408 vlc-plugin-samplerate-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 139631 sdl12-compat-1.2.78-1-x86_64.pkg.tar.zst
+    | W: 8841 vlc-plugin-sdl-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 12703 vlc-plugin-sftp-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 10943 vlc-plugin-soxr-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 17043 vlc-plugin-srt-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 11572 vlc-plugin-udev-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 30991 vlc-plugin-upnp-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 55164 vlc-plugin-zvbi-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 23787 vlc-plugins-extra-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 44735 vlc-plugins-visualization-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 5134 vlc-plugins-all-3.0.24-5-x86_64.pkg.tar.zst
+    | W: 83282 threadweaver-6.32.0-1-x86_64.pkg.tar.zst
+    | W: 375763 poppler-glib-26.11.0-1-x86_64.pkg.tar.zst
+    | W: 189983 python-dateutil-4.0.0-1-any.pkg.tar.zst
+    | W: 283887 python-packaging-26.4-1-any.pkg.tar.zst
+    | W: 3657819 python-fonttools-4.69.1-1-x86_64.pkg.tar.zst
+    | W: 1721214 python-lxml-6.2.1-1-x86_64.pkg.tar.zst
+    | W: 1108111 qpdf-12.4.3-1-x86_64.pkg.tar.zst
+    | W: 272212 python-rpds-py-2026.11.1-1-x86_64.pkg.tar.zst
+    | W: 1142516 python-pikepdf-10.18.4-1-x86_64.pkg.tar.zst
+    | W: 57381 pyalpm-0.12.1-1-x86_64.pkg.tar.zst
+    | W: 4278644 python-pyqt6-6.12.1-2-x86_64.pkg.tar.zst
+    | W: 2647 kiri-meta-2026.12.08-7-any.pkg.tar.zst
+    | W: 2793818 liblouis-3.40.0-1-x86_64.pkg.tar.zst
+    | W: 61757406 linux-lts-headers-6.18.67-1-x86_64.pkg.tar.zst
+    | W: 15720 python-setproctitle-1.3.8-1-x86_64.pkg.tar.zst
+    | W: 5542827 orca-51.2-1-any.pkg.tar.zst
+    | W: 343748 qemu-guest-agent-11.1.4-1-x86_64.pkg.tar.zst
+    | [exit 0]
+[10:35:36] download_bytes before seeding D1=2163257355, 5 seeded files=797263789 B, after seeding D2=1365993566, D1-D2=797263789
+[10:35:36] PASS: pre-seeding 5 packages reduced download_bytes by exactly their sizes
+    | K: dl={"code": "ok", "result": {"apps": null, "system_bytes": 1365993566}, "verb": "download"}
+    | [exit 0]
+    | K: served-files=384 served-bytes=1365993566 twice=[] unknown-size=[]
+    | K: wanted-files=384 wanted-bytes=1365993566 not-served=[] not-wanted=[]
+[10:35:59] plan download_bytes D2=1365993566, helper system_bytes=1365993566, package bytes served=1365993566
+[10:35:59] PASS: download_bytes equals the package bytes served (each file once)
+    | K: free=29558853632 need=9329501286 fill=22376835994
+    | K: free-after-fill=7181946880
+    | K: before=a43a4daf29dfdbe1
+    | K: install-rc=1
+    | K: install={"code": "disk", "detail": {"free": 7181946880, "missing": 781560840, "required": 7963507720}, "verb": "install"}
+    | K: after=a43a4daf29dfdbe1
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | Job for kiri-update-install.service failed because the control process exited with error code.
+    | See "systemctl status kiri-update-install.service" and "journalctl -xeu kiri-update-install.service" for details.
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+[10:36:02] PASS: install refused (code disk) before any change: snapshots, packages, journal, /boot/grub unchanged
+    | K: install2={"code": "ok", "result": {"apps": null, "phase": "done", "restart_needed": true}, "verb": "finish"}
+    | K: used-by-install=3393966080
+    | [exit 0]
+[10:39:18] space the real install took (pre snapshot kept): 3393966080 B; free space at the refusal: 7181946880 B
+[10:39:18] PASS: the update itself would have fitted (it used 3393966080 B < 7181946880 B free): the rule refused because the full installed size did not fit
+[10:39:22] XT-RESULT size-disk: PASS

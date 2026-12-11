@@ -1,0 +1,61 @@
+# SPDX-FileCopyrightText: no
+# SPDX-License-Identifier: CC0-1.0
+#
+# kiriOS installer branding (/etc/calamares/branding/kirios/branding.desc).
+# Keys from Calamares 3.4.3 src/branding/default/branding.desc and
+# src/libcalamaresui/Branding.cpp. The images are rendered at package build
+# time from the vaka logo of kiri-branding (artwork: LicenseRef-kiriOS-artwork).
+# Never the Arch name or logo as our brand (CLAUDE.md §1).
+---
+componentName: kirios
+
+# Plain Calamares welcome page with our big logo.
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+
+# Fits on 1366x768 laptops (the most common screen in the target offices);
+# the window can still be resized or maximised.
+windowExpanding: normal
+windowSize: 1000px,640px
+windowPlacement: center
+
+sidebar: widget
+navigation: widget
+
+# Plain text only. No web addresses until the project has hosting; the
+# Welcome page buttons for them are off in welcome.conf.
+strings:
+    productName:         kiriOS
+    shortProductName:    kiriOS
+    version:             rolling
+    shortVersion:        rolling
+    versionedName:       kiriOS
+    shortVersionedName:  kiriOS
+    # GRUB menu title and GRUB_DISTRIBUTOR; also the EFI directory name.
+    bootloaderEntryName: kiriOS
+
+images:
+    # Window icon: the round app icon.
+    productIcon:    "kirios-icon.png"
+    # Sidebar (navy background): the light-on-dark vaka.
+    productLogo:    "kirios-logo-sidebar.png"
+    # Welcome page (light background): vaka with the kiriOS name.
+    productWelcome: "kirios-welcome.png"
+
+# Brand colours: navy #0B3954, coral #F2784B, sand #F6EFE3.
+# The current page is navy text on sand (high contrast, easy to read).
+style:
+    SidebarBackground:        "#0B3954"
+    SidebarText:              "#F6EFE3"
+    SidebarTextCurrent:       "#0B3954"
+    SidebarBackgroundCurrent: "#F6EFE3"
+
+slideshow: "show.qml"
+slideshowAPI: 2
+
+# Never upload install logs anywhere (the upstream default posts them to a
+# public paste server). Support staff read /var/log/Calamares.log instead.
+uploadServer:
+    type:      "none"
+    url:       ""
+    sizeLimit: -1

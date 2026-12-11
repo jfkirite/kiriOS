@@ -1,0 +1,85 @@
+# Maintainer: kiriOS project
+#
+# kiriOS office/school update cache (docs/PHASE6-DESIGN.md §2.3, §6). One PC in an
+# office downloads each update once; the other kiriOS PCs fetch the packages from
+# it over the local network (pacman CacheServer, set up by kiri-update).
+#
+# Installed on every PC (owner decision §14 Q5) but SWITCHED OFF: pacoloco is
+# disabled by the preset and only kiri-update-admin cache-server on|off (Updates
+# -> Settings, admin password) turns it on for one chosen office connection.
+#
+# What this package adds next to Arch's pacoloco (no Arch file is edited):
+#   /etc/kiri/pacoloco.yaml                          our pacoloco config (backup=)
+#   /usr/lib/systemd/system/pacoloco.service.d/50-kiri.conf   -config, mirrors, firewall
+#   /usr/lib/kiri-cache-server/kiri-cache-server     mirrors / firewall / dispatch / usage
+#   /usr/lib/NetworkManager/dispatcher.d/50-kiri-cache-server  stop on metered links
+#   /usr/lib/firewalld/services/kiri-cache.xml, zones/kiri-office.xml
+#   /usr/share/kiri-cache-server/kiri-cache.service  Avahi file, copied only while on
+#   kiri-cache-server-hourly.{service,timer}         metered re-check, firewall, usage.json
+#   kiri-cache-server-mirrors.{path,service}         follow mirrorlist changes while running
+#   /usr/lib/systemd/system-preset/50-kiri-cache-server.preset  pacoloco off
+# Unit tests (tests/, not installed) run in check().
+
+pkgname=kiri-cache-server
+pkgver=2026.12.09
+pkgrel=3
+pkgdesc='kiriOS: office update cache (pacoloco), switched off until an admin turns it on'
+arch=('any')
+url='https://kirios.invalid/'   # TODO: project URL once hosting is decided
+license=('GPL-3.0-or-later')
+depends=('pacoloco' 'avahi' 'firewalld' 'networkmanager' 'python' 'systemd')
+optdepends=('kiri-update: the Updates settings page that switches the cache on and off')
+checkdepends=('python')
+backup=('etc/kiri/pacoloco.yaml')
+source=(
+    'pacoloco.yaml'
+    '50-kiri.conf'
+    'kiri-cache-server'
+    '50-kiri-cache-server'
+    'kiri-cache.xml'
+    'kiri-office.xml'
+    'kiri-cache.service'
+    'kiri-cache-server-hourly.service'
+    'kiri-cache-server-hourly.timer'
+    'kiri-cache-server-mirrors.path'
+    'kiri-cache-server-mirrors.service'
+    'kiri-cache-server-tmpfiles.conf'
+    '50-kiri-cache-server.preset'
+)
+sha256sums=('64199614e9ea4a04049d4dad063a239c13c5effe96f4984b24869ca5ac72a242'
+            'a0f0ff11b22cd30ba9d8b2a50d97f6a029d6b657db77444b04561831bd7f904a'
+            'ebabafbdedefc0cac489f427f697030506e78765db748bd86ed20774da217830'
+            '02784fae2d45a7f3c86a13943504cc8ed510b797c1d83ab59e06bed946c6f368'
+            '7dec240104bfe3dcac13eac4d7b79510b813df1588aba24371f701c7f39b18ba'
+            '7fbb8a9762c314e7d9b5aeee73304fe2aa4c8f875a562cff77158a634499e069'
+            '9b0a262958f6ed611b0aff6e3554570a748fbe5bd255983cd7fc240ca4784180'
+            'de6fff6675ad723d4a8778cf71d7fa3e82683f2b1f4d4be32a2cebbe3d285fff'
+            'e3660b966493fcb08450cf0881030236c8f641420201abd2f17dc57f006f8cba'
+            '0e9bc6e4304288e86a061718157c20cbe92921750787cd8443bc02fa4e529070'
+            '72e9610fe0714bab3157dafd34531dbbfd987e7bbaef7f8b00b2e9153104b1e7'
+            '320ae694887a6527798a7c523a7e35c2693d20b748ece9ee5590f0d637d2f96c'
+            '7d5eb698e72ae6879ddb60f55419ab4c2a6d432073b250cefa181e882b112323')
+
+check() {
+    KIRI_CACHE_SERVER_SRC="${srcdir}" bash "${startdir}/tests/run-tests.sh"
+}
+
+package() {
+    install -Dm644 pacoloco.yaml "${pkgdir}/etc/kiri/pacoloco.yaml"
+    install -Dm644 50-kiri.conf "${pkgdir}/usr/lib/systemd/system/pacoloco.service.d/50-kiri.conf"
+    install -Dm755 kiri-cache-server "${pkgdir}/usr/lib/kiri-cache-server/kiri-cache-server"
+    install -Dm755 50-kiri-cache-server \
+        "${pkgdir}/usr/lib/NetworkManager/dispatcher.d/50-kiri-cache-server"
+    install -Dm644 kiri-cache.xml "${pkgdir}/usr/lib/firewalld/services/kiri-cache.xml"
+    install -Dm644 kiri-office.xml "${pkgdir}/usr/lib/firewalld/zones/kiri-office.xml"
+    install -Dm644 kiri-cache.service "${pkgdir}/usr/share/kiri-cache-server/kiri-cache.service"
+    install -Dm644 kiri-cache-server-hourly.service \
+        "${pkgdir}/usr/lib/systemd/system/kiri-cache-server-hourly.service"
+    install -Dm644 kiri-cache-server-hourly.timer \
+        "${pkgdir}/usr/lib/systemd/system/kiri-cache-server-hourly.timer"
+    install -Dm644 kiri-cache-server-mirrors.path         "${pkgdir}/usr/lib/systemd/system/kiri-cache-server-mirrors.path"
+    install -Dm644 kiri-cache-server-mirrors.service         "${pkgdir}/usr/lib/systemd/system/kiri-cache-server-mirrors.service"
+    install -Dm644 kiri-cache-server-tmpfiles.conf "${pkgdir}/usr/lib/tmpfiles.d/kiri-cache-server.conf"
+    install -Dm644 50-kiri-cache-server.preset \
+        "${pkgdir}/usr/lib/systemd/system-preset/50-kiri-cache-server.preset"
+}

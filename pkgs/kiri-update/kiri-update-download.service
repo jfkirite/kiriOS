@@ -1,0 +1,18 @@
+# kiriOS: download the planned updates (nothing on the system changes; the user
+# may stop it). The helper refuses on a metered or unknown connection.
+[Unit]
+Description=kiriOS: download updates
+ConditionPathExists=!/run/archiso
+After=network-online.target NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/kiri-update/kiri-update-helper download
+Environment=LC_ALL=C
+SyslogIdentifier=kiri-update
+KillMode=control-group
+# pacman 7.1 stops cleanly (and keeps .part files for resuming) only on SIGINT,
+# and SIGINT must reach the whole cgroup incl. the DownloadUser=alpm child (§2.1).
+KillSignal=SIGINT
+TimeoutStartSec=infinity
+TimeoutStopSec=60

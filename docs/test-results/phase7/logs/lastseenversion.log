@@ -1,0 +1,38 @@
+[16:21:59] XT-START lastseenversion
+    | LANG=en_NZ.UTF-8 LC_ADDRESS=en_NZ.UTF-8 LC_IDENTIFICATION=en_NZ.UTF-8 LC_MEASUREMENT=en_NZ.UTF-8 LC_MONETARY=en_US.UTF-8 LC_NAME=en_NZ.UTF-8 LC_NUMERIC=en_NZ.UTF-8 LC_PAPER=en_NZ.UTF-8 LC_TELEPHONE=en_NZ.UTF-8 LC_TIME=en_NZ.UTF-8 [exit 0]
+[16:21:59] guest: g-lsv.sh U=lsv1 LSV=6.8.4 LANGRC=rar
+    | K: /etc/xdg/plasma-welcomerc: [General] ShowUpdatePage=false LastSeenVersion=6.8.4 
+    | K: autologin lsv1
+    | [exit 0]
+[16:23:02] guest: g-lsv-check.sh U=lsv1
+    | K: [lsv1] sessions: 2 1002 lsv1 seat0 788 user    tty1 no - 3 1002 lsv1 -     792 manager -    no - 
+    | K: [lsv1] plasma-welcome running: no
+    | K: [lsv1] user plasma-welcomerc: cat: /home/lsv1/.config/plasma-welcomerc: No such file or directory 
+    | K: [lsv1] plasmashell env: LANG=en_NZ.UTF-8 LC_ADDRESS=en_NZ.UTF-8 LC_IDENTIFICATION=en_NZ.UTF-8 LC_MEASUREMENT=en_NZ.UTF-8 LC_MONETARY=en_US.UTF-8 LC_NAME=en_NZ.UTF-8 LC_NUMERIC=en_NZ.UTF-8 LC_PAPER=en_NZ.UTF-8 LC_TELEPHONE=en_NZ.UTF-8 LC_TIME=en_NZ.UTF-8 LANGUAGE=rar:en_NZ 
+    | K: [lsv1] plasma-localerc: [Formats] LANG=en_NZ.UTF-8  [Translations] LANGUAGE=rar:en_NZ 
+    | [exit 0]
+[16:23:03] screenshot lsv-lsv1-6.8.4.png
+[16:23:03] guest: g-lsv.sh U=lsv2 LSV=none LANGRC=-
+    | K: /etc/xdg/plasma-welcomerc: [General] ShowUpdatePage=false 
+    | K: autologin lsv2
+    | [exit 0]
+[16:24:06] guest: g-lsv-check.sh U=lsv2
+    | K: [lsv2] sessions: 5 1003 lsv2 seat0 1543 user    tty1 no - 6 1003 lsv2 -     1547 manager -    no - 
+    | K: [lsv2] plasma-welcome running: 1904 /usr/bin/plasma-welcome
+    | K: [lsv2] user plasma-welcomerc: [General] LastSeenVersion=6.8.4 
+    | K: [lsv2] plasmashell env: LANG=en_NZ.UTF-8 LC_ADDRESS=en_NZ.UTF-8 LC_IDENTIFICATION=en_NZ.UTF-8 LC_MEASUREMENT=en_NZ.UTF-8 LC_MONETARY=en_US.UTF-8 LC_NAME=en_NZ.UTF-8 LC_NUMERIC=en_NZ.UTF-8 LC_PAPER=en_NZ.UTF-8 LC_TELEPHONE=en_NZ.UTF-8 LC_TIME=en_NZ.UTF-8 
+    | K: [lsv2] plasma-localerc: [Formats] LANG=en_NZ.UTF-8 
+    | [exit 0]
+[16:24:07] screenshot lsv-lsv2-none.png
+[16:24:07] guest: g-lsv.sh U=lsv3 LSV=6.7.0 LANGRC=-
+    | K: /etc/xdg/plasma-welcomerc: [General] ShowUpdatePage=false LastSeenVersion=6.7.0 
+    | K: autologin lsv3
+    | [exit 0]
+[16:25:10] guest: g-lsv-check.sh U=lsv3
+    | K: [lsv3] sessions: 7 1004 lsv3 seat0 2169 user    tty1 no - 8 1004 lsv3 -     2176 manager -    no - 
+    | K: [lsv3] plasma-welcome running: no
+    | K: [lsv3] user plasma-welcomerc: [General] LastSeenVersion=6.8.4 
+    | K: [lsv3] plasmashell env: LANG=en_NZ.UTF-8 LC_ADDRESS=en_NZ.UTF-8 LC_IDENTIFICATION=en_NZ.UTF-8 LC_MEASUREMENT=en_NZ.UTF-8 LC_MONETARY=en_US.UTF-8 LC_NAME=en_NZ.UTF-8 LC_NUMERIC=en_NZ.UTF-8 LC_PAPER=en_NZ.UTF-8 LC_TELEPHONE=en_NZ.UTF-8 LC_TIME=en_NZ.UTF-8 
+    | K: [lsv3] plasma-localerc: [Formats] LANG=en_NZ.UTF-8 
+    | [exit 0]
+[16:25:12] screenshot lsv-lsv3-6.7.0.png

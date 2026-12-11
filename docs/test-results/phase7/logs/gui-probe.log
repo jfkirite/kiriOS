@@ -1,0 +1,77 @@
+[16:21:23] XT-START gui-probe
+[16:21:36] guest: g-dm.sh 
+    | * plasmalogin.service - Plasma Login Manager
+    |      Loaded: loaded (/usr/lib/systemd/system/plasmalogin.service; enabled; preset: enabled)
+    |      Active: active (running) since Wed 2026-12-09 16:21:34 -10; 960ms ago
+    |  Invocation: dbe25b339a254ef1a1d07b2021bb6d39
+    |        Docs: man:plasmalogin(1)
+    | ls: cannot access '/etc/plasmalogin.conf.d': No such file or directory
+    | /etc/plasmalogin.conf
+    | /usr/lib/plasmalogin-helper
+    | /usr/lib/plasmalogin-helper-start-x11user
+    | [Autologin]
+    | Session=plasma
+    | 
+    | ls: cannot access '/usr/share/xsessions': No such file or directory
+    | /usr/share/wayland-sessions:
+    | plasma.desktop
+    | plasma-login-manager /usr/bin/
+    | plasma-login-manager /usr/bin/plasma-login-wallpaper
+    | plasma-login-manager /usr/bin/plasmalogin
+    | plasma-login-manager /usr/bin/startplasma-login-wayland
+    | plasma-login-manager /usr/lib/sysusers.d/plasmalogin.conf
+    | plasma-login-manager /usr/lib/tmpfiles.d/plasmalogin.conf
+    | plasma-login-manager /usr/share/dbus-1/system.d/org.kde.kcontrol.kcmplasmalogin.conf
+    | plasma-login-manager /usr/share/dbus-1/system.d/plasma_org.freedesktop.DisplayManager.conf
+    | LastSeenVersion
+    | ShowUpdatePage
+    | <?xml version="1.0" encoding="UTF-8"?>
+    | <!--
+    |     SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
+    |     SPDX-FileCopyrightText: 2022 Nate Graham <nate@kde.org>
+    | -->
+    | <kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+    |       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    |       xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+    |       http://www.kde.org/standards/kcfg/1.0/kcfg.xsd" >
+    | 
+    |     <kcfgfile name="plasma-welcomerc" />
+    | 
+    |     <group name="General">
+    |         <entry name="LastSeenVersion" type="String">
+    |             <label>The last seen release Plasma version. If empty, the welcome experience is shown.</label>
+    |             <default></default>
+    |         </entry>
+    |         <entry name="LiveEnvironment" type="Bool">
+    |             <label>Whether to show the live environment experience, for distro installers.</label>
+    |             <default>false</default>
+    |         </entry>
+    |         <entry name="LiveInstaller" type="String">
+    |             <label>The installer application desktop file name for the live environment.</label>
+    |             <default></default>
+    |         </entry>
+    |         <entry name="ShowUpdatePage" type="Bool">
+    |             <label>Whether to show or skip the update screen.</label>
+    |             <default>true</default>
+    |         </entry>
+    |         <entry name="AutomaticUpdatePreview" type="Bool">
+    |             <label>Whether to automatically load the update preview.</label>
+    |             <default>false</default>
+    |         </entry>
+    |     </group>
+    | </kcfg>
+    | tlBugReportUrlxUhttps://bugs.kde.org/enter_bug.cgi?product=systemsettings&component=kcm_regionandlangkDescriptionx4Language Setting, Numeric, Currency and Time FormatsoDescription[ar]xW
+    | rDescription[en_GB]x4Language Setting, Numeric, Currency and Time FormatsoDescription[eo]x3Lingva Agordo, Numeraj, Moneraj kaj Tempaj formatojoDescription[es]x?Preferencia de idiomas, formatos num
+    | preferences-desktop-localedNameqRegion & LanguagehName[ar]x
+    | kName[en_GB]qRegion & LanguagehName[eo]pRegiono & LingvohName[es]pRegi
+    | iX-DocPathx#kcontrol/region_language/index.htmlnX-KDE-Keywordsy
+    | language,translation,number format,locale,Country,charsets,character sets,Decimal symbol,Thousands separator,symbol,separator,sign,positive,negative,currency,money,fractional digits,calendar,time,date,formats,week,week start,first,paper,size,letter,A4,measure,metric,English,Imperial,region,measurement units,collation,sorting,date format,storage size,data size,size format,data format,binary dialect,byte,kilobyte,megabyte,gigabyte,terabyterX-KDE-Keywords[ar]y
+    | language,translation,number format,locale,Country,charsets,character sets,Decimal symbol,Thousands separator,symbol,separator,sign,positive,negative,currency,money,fractional digits,calendar,time,date,formats,week,week start,first,paper,size,letter,A4,measure,metric,English,Imperial,region,measurement units,collation,sorting,date format,storage size,data size,size format,data format,binary dialect,byte,kilobyte,megabyte,gigabyte,terabyterX-KDE-Keywords[es]y
+    | language,idioma,lingua,translation,traduci
+    | language,translation,number format,locale,Country,charsets,character sets,Decimal symbol,Thousands separator,symbol,separator,sign,positive,negative,currency,money,fractional digits,calendar,time,date,formats,week,week start,first,paper,size,letter,A4,measure,metric,English,Imperial,region,measurement units,collation,sorting,date format,storage size,data size,size format,data format,binary dialect,byte,kilobyte,megabyte,gigabyte,terabyte,
+    | language,translation,number format,locale,Country,charsets,character sets,Decimal symbol,Thousands separator,symbol,separator,sign,positive,negative,currency,money,fractional digits,calendar,time,date,formats,week,week start,first,paper,size,letter,A4,measure,metric,English,Imperial,region,measurement units,collation,sorting,date format,storage size,data size,size format,data format,binary dialect,byte,kilobyte,megabyte,gigabyte,terabyterX-KDE-Keywords[ko]y
+    | LANGUAGE
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]

@@ -1,0 +1,9 @@
+[Desktop Entry]
+# kiriOS live session only: starts the Orca screen reader when the PC was
+# booted with "kiriOS with speech (accessibility)"; does nothing otherwise.
+Type=Application
+Name=kiriOS live screen reader
+Exec=/usr/lib/kiri-live-overrides/kiri-live-screenreader
+NoDisplay=true
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=1

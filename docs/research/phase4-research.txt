@@ -1,0 +1,1378 @@
+Phase 4 research (2026-12-08): 4 topics, each researched then adversarially checked (check results below). Raw notes.
+
+======================================================================
+== TOPIC: login-manager
+======================================================================
+-- FACTS
+* In Arch, extra/plasma-meta 6.8-1 depends on plasma-login-manager and not on sddm. sddm 0.21.0-7 is still in Arch, provides 'display-manager', and depends on xorg-server and xorg-xauth. plasma-login-manager 6.8.4-1 has Provides: None and Conflicts With: None.
+    EVIDENCE: Re-checked with pacman -Si plasma-meta plasma-login-manager sddm on kirios-build, 2026-12-08
+* plasma-login-manager 6.8.4-1 ships /usr/bin/plasmalogin, /usr/bin/plasma-login-wallpaper, /usr/bin/startplasma-login-wayland, /usr/lib/plasma-login-greeter, /usr/lib/plasmalogin-helper(-start-x11user), the system unit /usr/lib/systemd/system/plasmalogin.service, the user units plasma-login.service, plasma-login-kwin_wayland.service, plasma-login-wayland.target and plasma-wallpaper.service, the PAM files /usr/lib/pam.d/plasmalogin, plasmalogin-autologin and plasmalogin-greeter, /usr/lib/sysusers.d/plasmalogin.conf, /usr/lib/tmpfiles.d/plasmalogin.conf, kcm_plasmalogin with a kauth helper and a polkit action, D-Bus policies, and /usr/share/plasmalogin/scripts/{Xsession,Xsetup,Xstop,wayland-session}. It has no systemd preset, no /etc config, no /usr/lib/plasmalogin/ directory and no man pages, even though the unit's Documentation= line names plasmalogin(1) and plasmalogin.conf(5).
+    EVIDENCE: bsdtar -tf /tmp/p4cache/plasma-login-manager-6.8.4-1-x86_64.pkg.tar.zst on kirios-build (re-checked)
+* The unit is plasmalogin.service with [Install] Alias=display-manager.service, Conflicts=getty@tty1.service kmsconvt@tty1.service, PartOf=graphical.target, ExecStartPre=-udevadm settle --timeout=10, ExecStart=/usr/bin/plasmalogin and Restart=always. 'systemctl enable plasmalogin.service' creates /etc/systemd/system/display-manager.service. sddm.service uses the same alias, so only one of them can be enabled, and neither package declares a pacman conflict.
+    EVIDENCE: bsdtar -xOf plasma-login-manager-6.8.4-1 usr/lib/systemd/system/plasmalogin.service (re-checked)
+* The greeter runs as the system user 'plasmalogin' (sysusers: u plasmalogin - "PLASMALOGIN Greeter Account" /var/lib/plasmalogin -). tmpfiles creates /var/lib/plasmalogin (0750 plasmalogin:plasmalogin, which also holds state.conf) and /run/plasmalogin (0711 root). It removes /tmp/plasmalogin-auth* and /tmp/xauth_* at boot and excludes them from periodic /tmp cleanup.
+    EVIDENCE: usr/lib/sysusers.d/plasmalogin.conf and usr/lib/tmpfiles.d/plasmalogin.conf in 6.8.4-1 (re-checked)
+* PAM: plasmalogin includes system-login, with optional gnome-keyring and kwallet5. plasmalogin-autologin needs no password: it runs pam_env, pam_faillock preauth, pam_shells, pam_nologin and pam_permit, then includes system-local-login for account, password and session. plasmalogin-greeter uses pam_permit for auth and account, pam_deny for password, and pam_unix plus pam_systemd for session.
+    EVIDENCE: usr/lib/pam.d/* in 6.8.4-1 (re-checked)
+* Config loading: the daemon opens CONFIG_FILE=/etc/plasmalogin.conf as the main KConfig file. It then adds, in QDir::LocaleAware order, every file in SYSTEM_CONFIG_DIR=/usr/lib/plasmalogin/plasmalogin.conf.d/ and then every file in CONFIG_DIR=/etc/plasmalogin.conf.d/ through addConfigSources. KConfig's documentation for addConfigSources says later entries override earlier ones and that all added sources are 'overridden by the source provided to the constructor'. So /etc/plasmalogin.conf overrides every drop-in, but only for the keys it actually contains.
+    EVIDENCE: invent.kde.org/plasma/plasma-login-manager raw/v6.8.4 CMakeLists.txt lines 87-89 and src/common/MainConfigLoader.cpp; invent.kde.org/frameworks/kconfig master src/core/kconfig.h, the addConfigSources doc comment (re-checked)
+* Config schema: [Autologin] User= (String), Session= (String), Relogin= (Bool); [Wayland] SessionLogFile=; [X11] ServerPath=, ServerArguments=, SessionLogFile=; [General] Namespaces= (StringList); [Users] DefaultPath=. A per-seat subgroup [Autologin][<seat>] overrides the global keys. Autologin happens only when Relogin=true or on the first login of the boot (daemonApp->isFirstBoot()), so after a logout the greeter is shown.
+    EVIDENCE: v6.8.4 src/common/mainconfig.kcfg; src/daemon/Seat.cpp Seat::setupAutoLogin (re-checked). That isFirstBoot() uses systemd SoftRebootsCount was not re-checked.
+* Autologin Session= resolution: Display::setAutoLogin first tries Session::create(WaylandSession, name), which looks up wayland-sessions/<name>.desktop, and then X11Session (xsessions/). '.desktop' is appended if missing. In Arch, plasma-workspace ships only /usr/share/wayland-sessions/plasma.desktop and no xsessions file, so Session=plasma is correct.
+    EVIDENCE: v6.8.4 src/daemon/Display.cpp lines 111-121; src/common/Session.cpp Session::create; pacman -Fl plasma-workspace (re-checked). Small correction: the Wayland-then-X11 order comes from Display.cpp. Session.cpp searches only the directory for the type it is given.
+* CORRECTED: Calamares' displaymanager module supports plasma-login-manager from v3.4.2. v3.4.0 lacks it (0 matches for 'plasmalogin'). No v3.4.1 tag exists on Codeberg: the tag API lists v3.4.3, v3.4.2, v3.4.0, v3.3.14 and so on, and raw/tag/v3.4.1 returns 404. v3.4.2, v3.4.3 and the development branch 'calamares' (Codeberg has no 'master' branch; raw/branch/master returns 404) all contain class DMplasmalogin: name='plasmalogin', executable='plasmalogin', configuration_file='/etc/plasmalogin.conf'. set_autologin() reads that file with configparser (optionxform=str), adds [Autologin], sets User=<user> when autologin is on or removes User= when it is off, and sets Session=<desktop_file> when a DE is known. It writes with space_around_delimiters=False. basic_setup, desktop_environment_setup and greeter_setup do nothing, and the module enables no systemd unit. AUR calamares is pkgver=3.4.2 pkgrel=2.
+    EVIDENCE: codeberg.org/Calamares/calamares raw/tag/v3.4.3/src/modules/displaymanager/main.py lines 750-795; Codeberg tags API /api/v1/repos/Calamares/calamares/tags; aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=calamares
+* displaymanager.conf keys in v3.4.3: displaymanagers (list; the shipped example includes plasmalogin), defaultDesktopEnvironment {executable, desktopFile} (read as entry['executable'] and entry['desktopFile']), basicSetup and sysconfigSetup. Per-DM sub-maps are read by dm.name. Without defaultDesktopEnvironment, built-in detection uses DesktopEnvironment('/usr/bin/startplasma-x11','plasma'). startplasma-x11 is absent on Plasma 6.8, so detection would depend on the TryExec fallback in update_from_desktop_file and is_installed. find_desktop_file checks xsessions/ and then wayland-sessions/.
+    EVIDENCE: v3.4.3 main.py lines 85-146, 166, 995-1075; v3.4.3 src/modules/displaymanager/displaymanager.conf
+* The users module stores the autologin choice in globalstorage 'autoLoginUser', or removes the key when the box is unticked, and displaymanager reads it. removeuser runs 'userdel -f -r <username>' in the target, which removes the live user's home.
+    EVIDENCE: v3.4.3 src/modules/users/Config.cpp lines 66 and 70; src/modules/removeuser/RemoveUserJob.cpp lines 45-48; displaymanager main.py line 1062
+* services-systemd schema in v3.4.3: units is a list of {name: string (required), action: string (default 'enable'), mandatory: bool (default false)}, with additionalProperties false.
+    EVIDENCE: codeberg raw/tag/v3.4.3/src/modules/services-systemd/services-systemd.schema.yaml
+* Arch's builder ships /usr/lib/systemd/system-preset/90-systemd.preset and 99-default.preset ('disable *'). plasma-login-manager has no preset, so it is not enabled on install. The upstream README says 'sudo systemctl disable sddm' then 'sudo systemctl enable plasmalogin'.
+    EVIDENCE: ls /usr/lib/systemd/system-preset on kirios-build; plasma-login-manager v6.8.4 README.md lines 47-51
+* The upstream README (line 58) says the Plasma Login frontend is configured through /etc/plasmalogin.conf, which overrides distro defaults at /usr/lib/plasmalogin/defaults.conf (wallpaper or login session; the KCM can be disabled through Kiosk). The Arch package does not ship that defaults file.
+    EVIDENCE: plasma-login-manager v6.8.4 README.md line 58; package file list
+* releng (archiso 92-1) ships airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf (ExecStart=-/usr/bin/agetty --noreset --noclear --autologin root - ${TERM}) and an airootfs/etc/passwd that contains only root. Its profiledef.sh file_permissions covers only /etc/shadow, /root and a few scripts.
+    EVIDENCE: /usr/share/archiso/configs/releng/airootfs and profiledef.sh lines 17-25 on kirios-build
+* mkarchiso 92-1 runs _make_custom_airootfs (copies airootfs/ and applies file_permissions) before _make_packages (pacstrap), and _make_customize_airootfs after that. A file_permissions key ending in '/' is applied recursively with chown -fhR and chmod -fR, using the same mode for files and directories.
+    EVIDENCE: /usr/bin/mkarchiso lines 323-345 and 1861-1867
+* KDesktopFile::isAuthorizedDesktopFile authorizes .desktop files inside the XDG applications dirs or a config autostart/ dir. Any other path, such as ~/Desktop/x.desktop, is authorized only if the 'run_desktop_files' kiosk restriction is not set and the file is executable or owned by uid 0. Otherwise access is denied ('not owned by root and executable flag not set').
+    EVIDENCE: invent.kde.org/frameworks/kconfig master src/core/kdesktopfile.cpp lines 99-159 (re-checked)
+* kscreenlocker 6.8.4 reads kscreenlockerrc [Daemon] with Autolock, Timeout, Lock, LockGrace, RequirePassword, LockOnResume and LockOnStart.
+    EVIDENCE: Previous agent: kscreenlockersettings.kcfg in kscreenlocker-6.8.4-1. Not re-checked in this pass.
+* powerdevil 6.8.4 profile settings use the groups [<ProfileId>][Display] (DimDisplayWhenIdle, TurnOffDisplayWhenIdle, LockBeforeTurnOffDisplay) and [<ProfileId>][SuspendAndShutdown] (AutoSuspendAction UInt, plus others). AutoSuspendAction uses enum PowerButtonAction, where NoAction = 0, Sleep = 1, Hibernate = 2, Shutdown = 8, and so on. AutoSuspendAction=0 is therefore 'do nothing'.
+    EVIDENCE: invent.kde.org/plasma/powerdevil raw/v6.8.4/PowerDevilProfileSettings.kcfg (includes powerdevilenums.h); raw/v6.8.4/daemon/powerdevilenums.h lines 22-32
+* plasma-welcome 6.8.4's kded module (kded_plasma_welcome.so, X-KDE-Kded-autoload: true) reads plasma-welcomerc [General]. If LiveEnvironment=true, it always launches with --live-environment. Otherwise, an empty LastSeenVersion launches the first-run tour, and ShowUpdatePage (default true) plus a significant upgrade launches --post-update. Outside development versions it then writes LastSeenVersion. The Live page shows an install button only when Config.liveInstaller is non-empty, and passes that value as desktopName.
+    EVIDENCE: plasma-welcome raw/v6.8.4 src/kded/daemon.cpp lines 20-60, src/kded/kded_plasma-welcome.json, src/qml/pages/Live.qml lines 19-62; package file list
+* The project currently plans for sddm and enables no display manager: docs/PLAN.md §1 lists sddm for the login screen, kiri-desktop-defaults' preset does not enable a DM, and pkgs/aur has no calamares yet.
+    EVIDENCE: Previous agent's reading of C:/Users/Jay/Documents/KiriOS/docs/PLAN.md line 39, C:/Users/Jay/Documents/KiriOS/pkgs/kiri-desktop-defaults/50-kiri-desktop-defaults.preset and C:/Users/Jay/Documents/KiriOS/pkgs/aur. Not re-read in this pass.
+-- RECOMMENDATIONS
+* Owner decision needed (PLAN.md §1 still says sddm): switch to plasma-login-manager. plasma-meta 6.8-1 already depends on it, it has a System Settings 'Login Screen' KCM (the GUI path), Calamares supports it from v3.4.2, and sddm would pull in xorg-server and xorg-xauth. Never enable both, because they share the display-manager.service alias.
+* Build Calamares at v3.4.2 or later; v3.4.3 is the latest tag. There is no v3.4.1 tag, and v3.4.0 lacks DMplasmalogin. The development branch on Codeberg is 'calamares', not 'master'.
+* Live ISO: create the symlink iso/kiri-desktop/airootfs/etc/systemd/system/display-manager.service -> /usr/lib/systemd/system/plasmalogin.service. Delete releng's airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf (root autologin on tty1). plasmalogin.service conflicts with getty@tty1, and unpackfs would otherwise copy the drop-in into every installed system. Record the change in docs/UPSTREAM-DIFF.md.
+* Live autologin: use the drop-in airootfs/etc/plasmalogin.conf.d/50-kiri-live.conf with Relogin=false. Do not use /etc/plasmalogin.conf, which Calamares and the KCM own and rewrite.
+* Installed system: delete the live drop-in in the target. Calamares writes /etc/plasmalogin.conf with Session= and, when autologin is unticked, without User=. KConfig would then take User=live from the leftover drop-in, so the installed machine would try to auto-login a user that removeuser has deleted. Run a chrooted shellprocess after displaymanager: rm -f /etc/plasmalogin.conf.d/50-kiri-live.conf.
+* Calamares displaymanager.conf: displaymanagers: [plasmalogin] and defaultDesktopEnvironment {executable: /usr/bin/startplasma-wayland, desktopFile: plasma}. Without the explicit DE, detection depends on the TryExec fallback, because startplasma-x11 does not exist. Also add plasmalogin.service (action enable) to services-systemd as a safety net. Suggested order: unpackfs, machineid, fstab, locale, keyboard, localecfg, removeuser, users, displaymanager, services-systemd, shellprocess@kiri-live-cleanup.
+* kiri-desktop-defaults: add plasma-login-manager to depends and 'enable plasmalogin.service' to 50-kiri-desktop-defaults.preset, and include it in the post_install 'systemctl preset' call, so pacman installs on stock Arch boot to a graphical login. If sddm is already enabled, the alias already exists and preset will not replace it. Document that rather than declaring a pacman conflict.
+* Install launcher on the live desktop: ship our own /home/live/Desktop/kiri-install.desktop rather than upstream calamares.desktop. It must be executable or owned by root. The simplest route is to keep the file root-owned (0:0:644 via a non-recursive file_permissions entry), which KDesktopFile accepts. The alternative is the recursive ["/home/live/"]="1000:1000:750", which also makes every file under the home executable. Do not combine a recursive entry with a per-file entry: bash associative-array iteration order is unspecified, so the recursive chmod could overwrite the per-file one. Also install /usr/share/applications/kiri-install.desktop for the menu and plasma-welcome, and delete it in the target cleanup.
+* Live-only KDE settings (kscreenlockerrc, powerdevilrc, plasma-welcomerc) belong in /home/live/.config, so that removeuser (userdel -r) removes them along with the home directory. The live user itself (airootfs etc/passwd, shadow, group, UID 1000) still needs to be designed. Live user creation is not designed yet: if it comes from a sysusers.d file, unpackfs would copy that file and recreate the user on the target, so the cleanup step must delete it.
+* plasma-welcome: for the live session, either use LastSeenVersion=6.8.4 plus ShowUpdatePage=false (no pop-up) or LiveEnvironment=true plus LiveInstaller=<desktop id> (KDE's live page with an install button). On the installed system, ship /etc/xdg/plasma-welcomerc with ShowUpdatePage=false until kiri-welcome arrives in Phase 7.
+* Update docs/PLAN.md §1 and AI_README.md once the owner approves the switch. Login-screen branding later goes in /usr/lib/plasmalogin/defaults.conf; the README names that file, but its keys have not been researched.
+-- SNIPPETS
+### iso/kiri-desktop/airootfs/etc/plasmalogin.conf.d/50-kiri-live.conf  (Keys verified in v6.8.4 mainconfig.kcfg. Session=plasma resolves to /usr/share/wayland-sessions/plasma.desktop (Display.cpp tries Wayland first). No password is needed because pam.d/plasmalogin-autologin uses pam_permit. pam_shells is still required, so the live user's shell must be listed in /etc/shells.)
+# kiriOS live ISO only: log the live user straight into Plasma (Wayland).
+# Deleted from the installed system by Calamares (shellprocess@kiri-live-cleanup).
+[Autologin]
+User=live
+Session=plasma
+Relogin=false
+
+
+### iso/kiri-desktop/airootfs/etc/systemd/system/display-manager.service  (Equivalent to 'systemctl enable plasmalogin.service' (Alias=display-manager.service). Also delete releng's airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf.)
+symlink -> /usr/lib/systemd/system/plasmalogin.service
+
+### calamares: /etc/calamares/modules/displaymanager.conf (in kiri-calamares-config)  (Requires Calamares v3.4.2 or later. Key names verified in v3.4.3 main.py lines 995-1058. Writes /etc/plasmalogin.conf [Autologin] with Session=plasma, plus User=<user> only when 'log in automatically' is ticked.)
+---
+displaymanagers:
+  - plasmalogin
+defaultDesktopEnvironment:
+  executable: "/usr/bin/startplasma-wayland"
+  desktopFile: "plasma"
+basicSetup: false
+sysconfigSetup: false
+
+
+### calamares: /etc/calamares/modules/services-systemd.conf  (Schema verified against v3.4.3 services-systemd.schema.yaml. Merge with the other units from PHASE3-HANDOVER.)
+---
+units:
+  - name: plasmalogin.service
+    action: enable
+    mandatory: false
+
+
+### calamares: /etc/calamares/modules/shellprocess@kiri-live-cleanup.conf (instance shellprocess@kiri-live-cleanup in settings.conf)  (Runs chrooted in the target after displaymanager. The leading '-' makes a failing command non-fatal; that convention and the shellprocess key names were not re-checked against v3.4.3 in this pass. Add live sudoers/polkit/sysusers files here as well.)
+---
+dontChroot: false
+timeout: 30
+script:
+  - "-rm -f /etc/plasmalogin.conf.d/50-kiri-live.conf"
+  - "-rmdir --ignore-fail-on-non-empty /etc/plasmalogin.conf.d"
+  - "-rm -f /usr/share/applications/kiri-install.desktop"
+  - "-rm -rf /etc/systemd/system/getty@tty1.service.d"
+
+
+### pkgs/kiri-desktop-defaults/50-kiri-desktop-defaults.preset (addition)  (Also add plasma-login-manager to depends, and plasmalogin.service to the post_install 'systemctl preset' list.)
+# Graphical login (Plasma Login Manager; creates display-manager.service)
+enable plasmalogin.service
+
+
+### iso/kiri-desktop/airootfs/home/live/Desktop/kiri-install.desktop  (Must be executable or owned by uid 0 (kdesktopfile.cpp). Option A: profiledef.sh file_permissions ["/home/live/Desktop/kiri-install.desktop"]="0:0:644", root-owned and non-recursive. Option B: ["/home/live/"]="1000:1000:750" (recursive, makes everything executable). Do not mix the two (iteration order is unspecified).)
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Install kiriOS
+GenericName=System Installer
+Comment=Install kiriOS on this computer (works without internet)
+Exec=sh -c "pkexec calamares"
+TryExec=calamares
+Icon=calamares
+Terminal=false
+StartupNotify=true
+Categories=Qt;System;
+X-AppStream-Ignore=true
+
+
+### iso/kiri-desktop/airootfs/home/live/.config/kscreenlockerrc  (Key names come from the previous agent's reading of kscreenlocker 6.8.4 kscreenlockersettings.kcfg and were not re-checked.)
+[Daemon]
+Autolock=false
+LockOnResume=false
+
+
+### iso/kiri-desktop/airootfs/home/live/.config/powerdevilrc  (Group and key names verified in powerdevil v6.8.4 PowerDevilProfileSettings.kcfg. 0 = PowerButtonAction::NoAction, verified in daemon/powerdevilenums.h. The profile IDs AC, Battery and LowBattery were not re-checked.)
+[AC][Display]
+DimDisplayWhenIdle=false
+TurnOffDisplayWhenIdle=false
+LockBeforeTurnOffDisplay=false
+
+[AC][SuspendAndShutdown]
+AutoSuspendAction=0
+
+[Battery][Display]
+DimDisplayWhenIdle=false
+TurnOffDisplayWhenIdle=false
+LockBeforeTurnOffDisplay=false
+
+[Battery][SuspendAndShutdown]
+AutoSuspendAction=0
+
+[LowBattery][SuspendAndShutdown]
+AutoSuspendAction=0
+
+
+### iso/kiri-desktop/airootfs/home/live/.config/plasma-welcomerc  (Verified in plasma-welcome v6.8.4 daemon.cpp. Alternative: '[General]\nLiveEnvironment=true\nLiveInstaller=kiri-install' shows the live page with an install button. The exact LiveInstaller format is unverified.)
+[General]
+LastSeenVersion=6.8.4
+ShowUpdatePage=false
+
+
+### pkgs/kiri-desktop-defaults: /etc/xdg/plasma-welcomerc (installed system)  (Keeps the first-login tour and stops the pop-up after Plasma minor upgrades. Add it to backup=(). Revisit in Phase 7.)
+[General]
+ShowUpdatePage=false
+
+
+-- UNVERIFIED
+* Whether the 'plasmalogin' account ends up in the live squashfs. mkarchiso copies airootfs (releng's root-only etc/passwd) before pacstrap, so the systemd-sysusers pacman hook should add the account during package install. The hook firing in the archiso pacstrap was not tested. Check 'getent passwd plasmalogin' on the built ISO and on an installed target.
+* isFirstBoot() using systemd SoftRebootsCount was not re-read in this pass (only Seat.cpp's call to daemonApp->isFirstBoot() was).
+* VM test needed: Plasma 6.8 launches an executable or root-owned ~/Desktop/*.desktop with no prompt, and the desktop containment shows ~/Desktop for a fresh live user.
+* kded autoload override group name kded5rc [Module-kded_plasma_welcome]: the plugin JSON has no Id, and the .so is kded_plasma_welcome.so. Not tested.
+* Whether LiveInstaller expects 'kiri-install' or 'kiri-install.desktop' (it is passed to ApplicationInfo.desktopName).
+* kscreenlockerrc key names were taken from the previous agent and not re-checked here.
+* Calamares shellprocess key names (dontChroot, timeout, script) and the '-' prefix convention were not re-checked against v3.4.3.
+* Live user design is still open: passwd/shadow/group entries in airootfs, wheel membership, empty password (pam_unix nullok would allow greeter login after logout) versus a polkit rule so 'pkexec calamares' does not prompt.
+* Keys of /usr/lib/plasmalogin/defaults.conf for login-screen branding were not researched.
+* Not tested in a VM: with autologin unticked, the installed target shows the greeter after the cleanup step.
+
+======================================================================
+== TOPIC: archiso
+======================================================================
+-- FACTS
+* Builder versions confirmed: archiso 92-1, mkinitcpio-archiso 73-1, arch-install-scripts 32-1, pacman 7.1.0.r9.g54d9411-4, grub 2:2.16-1, squashfs-tools 4.7.5-1, erofs-utils 1.9.4-2. syslinux is not installed on the host, and does not need to be. linux-lts in the repo is 6.18.67-1 (156.15 MiB installed); linux is 7.3.7.arch1-1 (151.67 MiB).
+    EVIDENCE: pacman -Q / pacman -Si on kirios-build (re-run 2026-12-08)
+* Bootmodes in archiso 92 are 'bios.syslinux', 'uefi.grub' and 'uefi.systemd-boot'. The old names are deprecated aliases. releng uses ('bios.syslinux' 'uefi.systemd-boot'). uefi.grub and uefi.systemd-boot exclude each other (a validation error if both are set). On x86_64, uefi.grub also builds BOOTIA32.EFI when the host has /usr/lib/grub/i386-efi.
+    EVIDENCE: /usr/share/doc/archiso/README.profile.rst L45-52; /usr/bin/mkarchiso L1061 and L1114 (mutual-exclusion checks); _make_bootmode_uefi.grub L733-828; releng/profiledef.sh
+* CORRECTED (detail): the uefi.grub validation checks for the host command grub-mkstandalone. The error message says 'grub-install', but the check is for grub-mkstandalone; both come from the host 'grub' package. The profile needs grub/ with grub/grub.cfg. Generated grub/*.cfg files are copied to /boot/grub on the ISO, and profile/grub/!(*.cfg) files are copied as-is. efiboot/ is used only by uefi.systemd-boot. With uefi.grub, efiboot.img holds only EFI/ and shell*.efi, and the kernel and initramfs are read from ISO 9660.
+    EVIDENCE: mkarchiso L1114-1146; L745-779 (grub-mkstandalone --sbat=/usr/share/grub/sbat.csv --disable-shim-lock); L816-825
+* NEW: with uefi.grub, the UEFI shell files (shellx64.efi, shellia32.efi) are taken from the AIROOTFS at /usr/share/edk2-shell/{x64,ia32}/Shell_Full.efi. The package list therefore needs 'edk2-shell' (releng includes it) for the GRUB 'UEFI Shell' entries to work.
+    EVIDENCE: mkarchiso _make_bootmode_uefi.grub L781-812; pacman -Fl edk2-shell; releng packages.x86_64
+* loopback.cfg is produced with either UEFI bootmode. With uefi.grub it is one of the grub/*.cfg files; without a grub bootmode, _make_common_grubenv_and_loopbackcfg still templates it.
+    EVIDENCE: mkarchiso L480, L705-728
+* Templates: %ARCHISO_LABEL%, %ARCHISO_UUID%, %INSTALL_DIR%, %KERNEL_PARAMS% and %ARCH% are replaced in syslinux, systemd-boot and grub configs. %ARCHISO_SEARCH_FILENAME% is replaced only in GRUB files. %KERNEL_PARAMS% comes from kernel_params_${arch}; releng sets only kernel_params_aarch64.
+    EVIDENCE: mkarchiso L522, L643-645, L725-727, L899, L1614-1633
+* Secure Boot: mkarchiso has no shim support. The only shim references are the two --disable-shim-lock flags. Under D7, nothing more is needed.
+    EVIDENCE: grep -i shim /usr/bin/mkarchiso -> L766, L777
+* bios.syslinux validation requires 'syslinux' in the package list and a syslinux/ directory with a .cfg file. The syslinux binaries come from the airootfs.
+    EVIDENCE: mkarchiso L983-1013
+* These releng files name the 'linux' kernel: efiboot/loader/loader.conf, efiboot/loader/entries/01-archiso-linux.conf and 02-archiso-speech-linux.conf, grub/grub.cfg L64-65 and L70-71, grub/loopback.cfg L41-42 and L47-48, syslinux/archiso_sys-linux.cfg L7-8 and L18-19, syslinux/archiso_pxe-linux.cfg L7-8, L18-19 and L29-30, and packages.x86_64. archiso_sys.cfg L6 and archiso_pxe.cfg L3 INCLUDE those files.
+    EVIDENCE: grep -rnE 'vmlinuz|initramfs|-linux' releng
+* releng ships no mkinitcpio preset. hook.preset gives PRESETS=('default') and default_image=/boot/initramfs-%PKGBASE%.img, with no fallback. archiso.conf HOOKS=(base udev microcode modconf memdisk archiso archiso_loop_mnt archiso_pxe_common archiso_pxe_nbd archiso_pxe_http archiso_pxe_nfs block filesystems keyboard), COMPRESSION="xz", COMPRESSION_OPTIONS=(-9e). mkarchiso installs every initramfs-*.img and vmlinuz-* to the ISO.
+    EVIDENCE: /usr/share/mkinitcpio/hook.preset; releng archiso.conf; mkarchiso L487-492
+* _cleanup_pacstrap_dir empties /boot, the sync DBs, the package cache, logs and /var/tmp, and sets /etc/machine-id to 'uninitialized'. NEW: it also deletes every *.pacnew, *.pacsave and *.pacorig file under work_dir.
+    EVIDENCE: mkarchiso L162-190 (L186)
+* _make_version writes /version, appends IMAGE_ID and IMAGE_VERSION to os-release, and touches /usr/lib/clock-epoch. _build_iso_base removes the archlinux-keyring-wkd-sync.timer link.
+    EVIDENCE: mkarchiso _make_version; L1868
+* Build order: _make_pacman_conf, _make_custom_airootfs, _make_packages, _make_version, _make_customize_airootfs, the WKD timer removal, then _copy_boot_out_of_pacstrap_dir.
+    EVIDENCE: mkarchiso _build_iso_base ~L1852-1873
+* Build-time pacman.conf: mkarchiso strips only CacheDir, DBPath, HookDir, LogFile and RootDir, then re-adds CacheDir and HookDir=<airootfs>/etc/pacman.d/hooks/. GPGDir passes through unchanged. pacstrap runs with -C <conf> -c -G -M and no -P, so the keyring is neither copied nor initialised, and pacman runs '-r root --config=tmpfile' using the conf's GPGDir. Tested: pacman-conf fails on a nonexistent GPGDir (rc=1). With an existing directory, GPGDir and a [kiri] file:// Server survive the sed pipeline. 'SigLevel = Required' expands to Package/Database Required + TrustedOnly.
+    EVIDENCE: mkarchiso L290-312, _make_packages; /usr/bin/pacstrap L163-230, L287-289; pacman-conf tests on kirios-build
+* 'mkarchiso -C <pacman.conf>' overrides the profile's pacman_conf.
+    EVIDENCE: mkarchiso L1985, L1709-1710
+* CORRECTED: the build conf is never copied into the live airootfs. If the profile ships airootfs/etc/pacman.conf (a pacman backup file copied before pacstrap), the profile copy is kept and pacman writes .pacnew. mkarchiso DELETES that .pacnew before squashing, so Calamares does not need to remove it. The same applies to mirrorlist and to passwd, group, shadow and gshadow (filesystem backup files).
+    EVIDENCE: filesystem .PKGINFO backup list; mkarchiso L186; libalpm conflict.c per the previous researcher
+* pacman-init.service: Requires=, BindsTo= and After=etc-pacman.d-gnupg.mount; After= also includes time-sync.target; Before=archlinux-keyring-wkd-sync.service; oneshot; RemainAfterExit=yes; ExecStart=/usr/bin/pacman-key --init then ExecStart=/usr/bin/pacman-key --populate; WantedBy=multi-user.target. The mount is a tmpfs on /etc/pacman.d/gnupg with mode=0755,noswap.
+    EVIDENCE: releng airootfs/etc/systemd/system/pacman-init.service, etc-pacman.d-gnupg.mount
+* With no arguments, 'pacman-key --populate' imports every /usr/share/pacman/keyrings/*.gpg plus its -trusted and -revoked files. kiri-keyring installs kiri.gpg, kiri-trusted and kiri-revoked there. kiri-keyring.install only populates if 'pacman-key -l' succeeds, otherwise it echoes a message.
+    EVIDENCE: /usr/bin/pacman-key L283-352; pkgs/kiri-keyring/PKGBUILD; pkgs/kiri-keyring/kiri-keyring.install
+* Live user handling: for each profile passwd entry with UID 1000-59999 and a valid home, mkarchiso creates the home (0750), copies /etc/skel with --update=none and chowns it recursively. releng ships only a root entry. filesystem-2025.10.12-1 group and gshadow contain only root. System groups come from usr/lib/sysusers.d/arch.conf through 20-systemd-sysusers.hook.
+    EVIDENCE: mkarchiso _make_customize_airootfs; filesystem package; 20-systemd-sysusers.hook
+* pambase 20260616-1 system-auth has 'pam_unix.so try_first_pass nullok' in the auth stack, so an empty live password works for re-authentication.
+    EVIDENCE: bsdtar -xOf pambase-20260616-1-any.pkg.tar.zst etc/pam.d/system-auth
+* Calamares 3.3.15 (calamares branch): Exec=sh -c "pkexec calamares". The action com.github.calamares.calamares.pkexec.run has allow_active=auth_admin and exec.path=/usr/bin/calamares.
+    EVIDENCE: raw.githubusercontent.com/calamares/calamares/calamares/{CMakeLists.txt L51, calamares.desktop, com.github.calamares.calamares.policy}
+* unpackfs counts files for progress only for squashfs (unsquashfs -l) and ext4, with 'file' as a special case. It requires unsquashfs for squashfs sources.
+    EVIDENCE: src/modules/unpackfs/main.py L80-134, L464-486
+* airootfs_image_type can be squashfs, ext4+squashfs or erofs. releng uses xz with '-Xbcj x86,arm64 -b 1M -Xdict-size 1M'. mksquashfs 4.7.5 zstd accepts levels 1..22 (default 15).
+    EVIDENCE: README.profile.rst L61-67; mkarchiso L1272-1290; mksquashfs -help-comp zstd
+* copytoram defaults to auto and cow_spacesize to 256M. In auto mode it is enabled when the boot device is not /dev/sr*, the image is under 4 GiB and MemAvailable exceeds image + 2 GiB. When enabled, the hook unmounts /run/archiso/bootmnt.
+    EVIDENCE: /usr/lib/initcpio/hooks/archiso L221-231, L360-372, L397-400
+* releng's uncomment-mirrors.hook and zzzz99 hook both carry '# remove from airootfs!' and remove themselves.
+    EVIDENCE: releng airootfs/etc/pacman.d/hooks
+* resolv.conf is a symlink to /run/systemd/resolve/stub-resolv.conf. systemd-resolved is enabled, and resolv.conf is a filesystem backup file.
+    EVIDENCE: releng listing; filesystem .PKGINFO
+* CORRECTED (completeness): releng packages.x86_64 also contains alsa-utils, edk2-shell, testdisk, libfido2, libusb-compat, tpm2-tss and the VM guest tools. The previous keep/drop lists left these out.
+    EVIDENCE: releng packages.x86_64
+* broadcom-wl does not exist; broadcom-wl-dkms is 6.30.223.271-50. linux-firmware 20261124-1 is a meta-package for amd, amdgpu, atheros, broadcom, cirrus, intel, mediatek, nvidia, other, radeon, realtek and ti. Outside the meta: liquidio, marvell, mellanox, nfp, qcom, qlogic, whence. networkmanager 1.58.1-3 hard-depends on wpa_supplicant. Its optdeps include dnsmasq, ppp, modemmanager and polkit.
+    EVIDENCE: pacman -Si / -Ssq on kirios-build
+* The Plasma Wayland session is /usr/share/wayland-sessions/plasma.desktop, so Session=plasma is valid.
+    EVIDENCE: pacman -Fl plasma-workspace
+* xorriso is called with -iso-level 3, so a squashfs larger than 4 GiB is allowed in the ISO.
+    EVIDENCE: mkarchiso L1595
+-- RECOMMENDATIONS
+* Bootmodes: bootmodes=('bios.syslinux' 'uefi.grub'). Delete efiboot/. The host and CI need the grub package. Keep syslinux and edk2-shell in packages.x86_64, or remove the GRUB 'UEFI Shell' entries. No Secure Boot work is needed under D7.
+* Kernel: replace linux with linux-lts. Rename vmlinuz and initramfs in grub.cfg, loopback.cfg and archiso_sys-linux.cfg. Delete the PXE configs and efiboot/. No preset is needed.
+* Drop PXE: remove the archiso_pxe_* hooks and the mkinitcpio-nfs-utils, nbd, nfs-utils and open-iscsi packages. Record this in UPSTREAM-DIFF.md.
+* Add kernel_params_x86_64="copytoram=n cow_spacesize=2G" and install_dir="kiri".
+* Build script: create the GPGDir BEFORE mkarchiso (copy the host keyring, add the kiri key, lsign it), then run 'mkarchiso -C <staged conf>'.
+* Ship airootfs/etc/pacman.conf and the mirrorlist, and drop releng's pacman hooks. CORRECTED: no Calamares .pacnew cleanup is needed, because mkarchiso deletes it.
+* Target: remove the pacman-init units and link, run pacman-key --init and --populate, remove archiso.conf before initcpio runs, copy vmlinuz-linux-lts from bootmnt, and remove the live user and its files. Decide whether to restore the WKD timer.
+* Package drop and keep lists as given previously, plus: keep edk2-shell and alsa-utils; drop testdisk (terminal tool), libfido2, libusb-compat and tpm2-tss (unless a dependency pulls them in), and the VM tools or their enable links.
+* Remove the releng file_permissions entries for files we delete.
+* Compression: xz for release builds, zstd -Xcompression-level 19 for test builds. Measure both.
+-- SNIPPETS
+### iso/kiri-desktop/profiledef.sh  (Releng's file_permissions entries for deleted files were removed.)
+#!/usr/bin/env bash
+# shellcheck disable=SC2034
+# Based on archiso 92-1 configs/releng/profiledef.sh
+
+iso_name="kirios"
+iso_label="KIRIOS_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"
+iso_publisher="kiriOS"
+iso_application="kiriOS Live/Installer"
+iso_version="$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y.%m.%d)"
+install_dir="kiri"
+buildmodes=('iso')
+bootmodes=('bios.syslinux'
+           'uefi.grub')
+arch="x86_64"
+pacman_conf="pacman.conf"
+airootfs_image_type="squashfs"
+airootfs_image_tool_options=('-comp' 'xz' '-Xbcj' 'x86' '-b' '1M' '-Xdict-size' '1M')
+kernel_params_x86_64="copytoram=n cow_spacesize=2G"
+file_permissions=(
+  ["/etc/shadow"]="0:0:400"
+  ["/etc/gshadow"]="0:0:400"
+  ["/root"]="0:0:750"
+  ["/etc/sudoers.d"]="0:0:750"
+  ["/etc/sudoers.d/90-kiri-live"]="0:0:440"
+)
+
+### iso/kiri-desktop/grub/grub.cfg (menu entries)  (Keep releng's header and the memtest, UEFI Shell (needs edk2-shell), fwsetup, shutdown and reboot entries.)
+default=kirios
+timeout=10
+timeout_style=menu
+
+menuentry "Start kiriOS (live and installer) (%ARCH%, ${archiso_platform})" --class kirios --class gnu-linux --class gnu --class os --id 'kirios' {
+    set gfxpayload=keep
+    linux /%INSTALL_DIR%/boot/%ARCH%/vmlinuz-linux-lts archisobasedir=%INSTALL_DIR% archisosearchuuid=%ARCHISO_UUID% %KERNEL_PARAMS% quiet splash
+    initrd /%INSTALL_DIR%/boot/%ARCH%/initramfs-linux-lts.img
+}
+
+menuentry "Start kiriOS with safe graphics (%ARCH%, ${archiso_platform})" --class kirios --class gnu-linux --class gnu --class os --id 'kirios-safe' {
+    set gfxpayload=keep
+    linux /%INSTALL_DIR%/boot/%ARCH%/vmlinuz-linux-lts archisobasedir=%INSTALL_DIR% archisosearchuuid=%ARCHISO_UUID% %KERNEL_PARAMS% nomodeset
+    initrd /%INSTALL_DIR%/boot/%ARCH%/initramfs-linux-lts.img
+}
+
+### iso/kiri-desktop/grub/loopback.cfg (menu entries)  (Keep releng's header.)
+default=kirios
+timeout=10
+timeout_style=menu
+
+menuentry "Start kiriOS (live and installer) (%ARCH%, ${archiso_platform})" --class kirios --class gnu-linux --class gnu --class os --id 'kirios' {
+    set gfxpayload=keep
+    linux /%INSTALL_DIR%/boot/%ARCH%/vmlinuz-linux-lts archisobasedir=%INSTALL_DIR% img_dev=UUID=${archiso_img_dev_uuid} img_loop="${iso_path}" %KERNEL_PARAMS% quiet splash
+    initrd /%INSTALL_DIR%/boot/%ARCH%/initramfs-linux-lts.img
+}
+
+menuentry "Start kiriOS with safe graphics (%ARCH%, ${archiso_platform})" --class kirios --class gnu-linux --class gnu --class os --id 'kirios-safe' {
+    set gfxpayload=keep
+    linux /%INSTALL_DIR%/boot/%ARCH%/vmlinuz-linux-lts archisobasedir=%INSTALL_DIR% img_dev=UUID=${archiso_img_dev_uuid} img_loop="${iso_path}" %KERNEL_PARAMS% nomodeset
+    initrd /%INSTALL_DIR%/boot/%ARCH%/initramfs-linux-lts.img
+}
+
+### iso/kiri-desktop/syslinux/archiso_sys-linux.cfg  (In archiso_sys.cfg, change DEFAULT to kirios.)
+LABEL kirios
+TEXT HELP
+Start kiriOS on BIOS. Try it, or install it on this computer.
+ENDTEXT
+MENU LABEL Start kiriOS (live and installer) (%ARCH%, BIOS)
+LINUX /%INSTALL_DIR%/boot/%ARCH%/vmlinuz-linux-lts
+INITRD /%INSTALL_DIR%/boot/%ARCH%/initramfs-linux-lts.img
+APPEND archisobasedir=%INSTALL_DIR% archisosearchuuid=%ARCHISO_UUID% %KERNEL_PARAMS% quiet splash
+
+LABEL kiriossafe
+TEXT HELP
+Start kiriOS with safe graphics (use if the screen stays black).
+ENDTEXT
+MENU LABEL Start kiriOS with safe graphics (%ARCH%, BIOS)
+LINUX /%INSTALL_DIR%/boot/%ARCH%/vmlinuz-linux-lts
+INITRD /%INSTALL_DIR%/boot/%ARCH%/initramfs-linux-lts.img
+APPEND archisobasedir=%INSTALL_DIR% archisosearchuuid=%ARCHISO_UUID% %KERNEL_PARAMS% nomodeset
+
+### iso/kiri-desktop/syslinux/syslinux.cfg  (Removes the PXE switch.)
+DEFAULT sys
+
+LABEL sys
+CONFIG archiso_sys.cfg
+
+### iso/kiri-desktop/airootfs/etc/mkinitcpio.conf.d/archiso.conf  (Live only. Delete it in the target before mkinitcpio -P.)
+HOOKS=(base udev microcode modconf memdisk archiso archiso_loop_mnt block filesystems keyboard)
+COMPRESSION="xz"
+COMPRESSION_OPTIONS=(-9e)
+
+### scripts/build-iso.sh staged pacman.conf  (Create the GPGDir first. kiri.gpg comes from the build-packages.sh staging copy, not from pkgs/kiri-keyring/.)
+[options]
+HoldPkg     = pacman glibc
+Architecture = auto
+ParallelDownloads = 5
+SigLevel    = Required DatabaseOptional
+LocalFileSigLevel = Optional
+GPGDir      = /var/tmp/kiri-iso-build/gnupg
+
+[core]
+Include = /etc/pacman.d/mirrorlist
+
+[extra]
+Include = /etc/pacman.d/mirrorlist
+
+[kiri]
+SigLevel = Required
+Server = file:///home/builder/kirios-work/repo
+
+### iso/kiri-desktop/airootfs/etc/pacman.conf  (mkarchiso deletes the resulting .pacnew.)
+[options]
+HoldPkg     = pacman glibc
+Architecture = auto
+CheckSpace
+ParallelDownloads = 3
+SigLevel    = Required DatabaseOptional
+LocalFileSigLevel = Optional
+
+[core]
+Include = /etc/pacman.d/mirrorlist
+
+[extra]
+Include = /etc/pacman.d/mirrorlist
+
+[kiri]
+SigLevel = Required
+Include = /etc/pacman.d/kiri-mirrorlist
+
+### iso/kiri-desktop/airootfs/etc/{passwd,shadow,group,gshadow}  (Four separate files.)
+# passwd
+root:x:0:0:root:/root:/usr/bin/bash
+live:x:1000:1000:Live user:/home/live:/usr/bin/bash
+# shadow
+root:!*:14871::::::
+live::14871::::::
+# group
+root:x:0:root
+live:x:1000:
+# gshadow
+root:::root
+live:!*::
+
+### airootfs/etc/sudoers.d/90-kiri-live and airootfs/etc/polkit-1/rules.d/48-kiri-live-calamares.rules  (The action id was verified upstream.)
+live ALL=(ALL:ALL) NOPASSWD: ALL
+
+polkit.addRule(function(action, subject) {
+    if (action.id == "com.github.calamares.calamares.pkexec.run" &&
+        subject.user == "live" && subject.local && subject.active) {
+        return polkit.Result.YES;
+    }
+});
+
+### airootfs/etc/sddm.conf.d/90-kiri-live.conf and airootfs/home/live/.config/kscreenlockerrc  (plasma.desktop was verified.)
+[Autologin]
+User=live
+Session=plasma
+Relogin=false
+
+[Daemon]
+Autolock=false
+LockOnResume=false
+
+-- UNVERIFIED
+* I did not run a real mkarchiso build, so the linux-lts boot with trimmed HOOKS and the airootfs overrides of passwd, group, shadow, gshadow and pacman.conf are still untested.
+* Not tested: whether stale file_permissions entries for missing paths make mkarchiso error out.
+* Not tested: whether systemd-time-wait-sync stalls boot when offline.
+* Not measured: xz vs zstd image size and build time.
+* Not checked: whether Calamares inhibits sleep during install.
+* Not checked: Ventoy behaviour with archiso ISOs.
+* Not checked: whether the VM guest-tool units have ConditionVirtualization guards.
+* Not tested at runtime: the kiri-keyring post_install inside pacstrap. The code shows it prints a message when no keyring exists.
+* Not re-checked: the EndeavourOS reference files and the libalpm conflict.c line numbers (both from the previous researcher).
+
+======================================================================
+== TOPIC: calamares
+======================================================================
+-- FACTS
+* The latest stable Calamares release is v3.4.3, published 2026-09-10 and marked neither prerelease nor draft. The release before it is v3.4.2 (2026-03-10).
+    EVIDENCE: I fetched https://codeberg.org/api/v1/repos/Calamares/calamares/releases?limit=2 again on 2026-12-08. It returned v3.4.3 2026-09-10T00:22:54+02:00 (prerelease False, draft False) and v3.4.2 2026-03-10T16:10:07+01:00.
+* Tarball URL: https://codeberg.org/Calamares/calamares/releases/download/v3.4.3/calamares-3.4.3.tar.gz. Its sha256 is 144cbbf6bdcebfb21685950db4f0777218519df095f62f4aa392f28348110d18. The detached signature is the same URL with .asc appended.
+    EVIDENCE: I recomputed sha256sum on the builder for C:/Users/Jay/AppData/Local/Temp/claude/s/731496385775/scratchpad/p4r/cala/dl/calamares-3.4.3.tar.gz and got the same value.
+* The signature is good. It was made by the ed25519 signing subkey 6D0837841C068A233F24127B14B6CC381BC256D6 (created 2026-02-03, expires 2027-02-28). Its primary key is rsa4096 00ACD15E25A79FEE028B0EE57FEA3DA6169C77D6 (created 2016-06-11, expires 2027-02-03). The key has four user IDs, including groot@kde.org and adridg@freebsd.org. There is also an encryption subkey, cv25519 4A4C583C0E35A73436AA91C1D716006BBA771051.
+    EVIDENCE: I imported https://codeberg.org/adridg.gpg into an empty GNUPGHOME and downloaded the .asc fresh. gpg --verify then said 'Good signature from "Adriaan de Groot <groot@kde.org>"' and printed Primary key fingerprint 00AC D15E ... 169C 77D6 and Subkey fingerprint 6D08 3784 ... 1BC2 56D6. The signature was made Wed Sep 9 2026.
+* How far to trust the key: medium. The key and the fingerprint in the release notes both come from Codeberg, so they are not independent. ci/RELEASE.sh in the tarball names an older KEY_ID, 55734316C0AE465B, which is stale and should not be used as a trust anchor.
+    EVIDENCE: Line 92 of ci/RELEASE.sh in the tarball reads KEY_ID="55734316C0AE465B". The keys.openpgp.org and Ubuntu keyserver results come from the earlier agent; I did not re-check them.
+* Current Calamares changes that matter to us: 3.4.2 added displaymanager support for Plasma Login Manager ('plasmalogin'). 3.4.3 fixed QML keyboard input on Wayland and stopped the partition module from marking /boot as the ESP.
+    EVIDENCE: DMplasmalogin is at src/modules/displaymanager/main.py:750-754 (name 'plasmalogin', executable 'plasmalogin', configuration_file '/etc/plasmalogin.conf'). I did not re-read the CHANGES-3.4 text.
+* Build options in CMakeLists.txt: WITH_PYBIND11 defaults to ON (line 89), using a bundled copy. The fallback is -DWITH_PYBIND11=OFF -DBOOSTPYTHON_COMPONENT=<component>. Upstream's own example uses python313 (line 47), and the default component is 'python' (lines 210-211). CORRECTED: the bundled pybind11 is 2.11.1, not just '2.11'.
+    EVIDENCE: In 3rdparty/pybind11/include/pybind11/detail/common.h, lines 12-14 read MAJOR 2, MINOR 11, PATCH 1. Arch boost-libs 1.92 ships libboost_*_python314 libraries (pacman -Fl showed libboost_mpi_python314.so), so the component name python314 is plausible.
+* Arch package versions, re-checked with pacman -Si on kirios-build on 2026-12-08: kcoreaddons 6.32.0-1, kpmcore 26.08.3-1, libpwquality 1.4.5-7, qt6-declarative/qt6-svg/qt6-tools/qt6-translations 6.12.1-1, yaml-cpp 0.9.0-1, extra-cmake-modules 6.32.0-1, ninja 1.13.2-3, polkit-qt6 0.201.1-1, kcrash 6.32.0-1, python 3.14.10-1, boost 1.92.0-2, rsync 3.5.2-3, squashfs-tools 4.7.5-1, grub 2:2.16-1, efibootmgr 18-4, os-prober 1.85-1, grub-btrfs 4.14-1, snapper 0.13.2-2, snap-pac 3.0.1-3, plymouth 26.134.222-3, plasma-login-manager 6.8.4-1, sddm 0.21.0-7, kbd 2.10.0-1, xkeyboard-config 2.49-1, libglvnd 1.7.0-3, mkinitcpio-archiso 73-1, appstream-qt 1.2.3-1, parted 3.8-1. ckbcomp is NOT in the Arch repos.
+    EVIDENCE: Output of C:/Users/Jay/AppData/Local/Temp/claude/s/731496385775/scratchpad/p4r/adv/z.sh.
+* The AUR calamares PKGBUILD is at 3.4.2-2 (sha256 733bbbb00dc9f84874bd5c22960952f317ea2537565431179fa2152b2fbfdccc), uses -DINSTALL_CONFIG=ON, and has no validpgpkeys. Its skip list includes dummypythonqt, which no longer exists in the 3.4.3 module tree; listing it is harmless.
+    EVIDENCE: I re-fetched https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=calamares (lines 6, 7, 31, 60). The src/modules listing for 3.4.3 has no dummypythonqt directory.
+* Every module named in the recommended SKIP_MODULES list exists in 3.4.3: dracut dracutlukscfg initramfs initramfscfg mkinitfs services-openrc openrcdmcryptcfg dummycpp dummyprocess dummypython interactiveterminal zfs zfshostid tracking plasmalnf fsresizer rawfs oemid notesqml netinstall. Also present, and not skipped: luksopenswaphookcfg, hostinfo, unpackfsc, keyboardq, localeq, usersq, welcomeq, summaryq, finishedq, license.
+    EVIDENCE: ls of src/modules in the 3.4.3 tarball.
+* ckbcomp AUR recipe: version 1.249, licence GPL-2.0-or-later, source tarball from the salsa archive, sha256 15570cf19f6251da4c7e0a25745da7b8a7ab27092484ba166039d5da2b06c093. ckbcomp is only needed for the keyboard preview.
+    EVIDENCE: I re-fetched https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=ckbcomp (lines 7, 11, 18, 19). The Debian pool checksum and the preview-only claim come from the earlier agent; I did not re-check them.
+* unpackfs entry keys are source, sourcefs, destination, exclude, excludeFile, weight, condition and optional. Copying uses 'rsync -aHAXSr --filter=-x trusted.overlay.*', and excludeFile becomes --exclude-from.
+    EVIDENCE: src/modules/unpackfs/main.py: lines 50-51 (__slots__), 181-184 (rsync arguments), 465 ('optional'), 497 ('condition').
+* archiso 92-1 facts, re-checked: (1) mkarchiso deletes the contents of airootfs /boot (line 166), the pacman sync database (line 170), and writes /etc/machine-id as 'uninitialized' (lines 181-182). (2) The hook mounts the image at /run/archiso/airootfs (line 370). copytoram 'auto' turns on when the boot device is not /dev/sr*, the image is under 4 GiB and MemAvailable is more than the image size + 2 GiB (lines 344-349). With copytoram=y it unmounts /run/archiso/bootmnt (line 378). (3) releng's /etc/mkinitcpio.conf.d/archiso.conf contains HOOKS=(base udev microcode modconf memdisk archiso archiso_loop_mnt archiso_pxe_common archiso_pxe_nbd archiso_pxe_http archiso_pxe_nfs block filesystems keyboard) and COMPRESSION=xz. (4) releng's /etc/resolv.conf is a symlink to /run/systemd/resolve/stub-resolv.conf. (5) releng profiledef.sh has install_dir="arch" (line 9) and airootfs_image_type="squashfs" (line 13). (6) releng's airootfs/etc/systemd/system contains: choose-mirror.service, etc-pacman.d-gnupg.mount, getty@tty1.service.d, livecd-alsa-unmuter.service, livecd-talk.service, pacman-init.service, systemd-networkd-wait-online.service.d, cloud-init.target.wants, dbus-org.freedesktop.{ModemManager1,network1,resolve1,timesync1}.service, and several *.wants directories.
+    EVIDENCE: /usr/bin/mkarchiso, /usr/lib/initcpio/hooks/archiso and /usr/share/archiso/configs/releng on the builder (archiso 92-1), via adv/z.sh.
+* mount.conf: btrfsSubvolumes upstream default is /@, /@home, /@cache, /@log. An empty subvolume name suppresses creation. btrfsSwapSubvol is /@swap. The upstream btrfs mountOptions entry is [defaults, compress=zstd:1]. extraMounts includes a fresh tmpfs mounted on /run.
+    EVIDENCE: src/modules/mount/mount.conf lines 31-32, 50-66, 118-120.
+* partition.conf upstream defaults: efi.mountPoint '/boot/efi', recommendedSize 300MiB, minimumSize 32MiB, label 'EFI'; luksGeneration luks1; initialSwapChoice none; defaultFileSystemType ext4; essentialMounts [live-*, control, ventoy]; lvm.enable true.
+    EVIDENCE: src/modules/partition/partition.conf lines 35-38, 102, 157, 217, 281, 311-312.
+* bootloader.conf keys and defaults: efiBootLoader grub, efiBootLoaderVar, kernelSearchPath, kernelPattern, loaderEntries, kernelParams, grubInstall, grubMkconfig, grubCfg /boot/grub/grub.cfg, grubProbe, efiBootMgr, efiBootloaderId (commented out by default), installEFIFallback true, installHybridGRUB false.
+    EVIDENCE: src/modules/bootloader/bootloader.conf lines 13-86.
+* grubcfg.conf keys: overwrite, prefer_grub_d, keep_distributor, kernel_params ['quiet'], defaults (GRUB_TIMEOUT 5, GRUB_DEFAULT saved, GRUB_DISABLE_SUBMENU, GRUB_TERMINAL_OUTPUT console, GRUB_DISABLE_RECOVERY), always_use_defaults. GRUB_SAVEDEFAULT is NOT in the upstream defaults.
+    EVIDENCE: src/modules/grubcfg/grubcfg.conf lines 21-51.
+* initcpiocfg builds its hook list from autodetect, microcode, kms, modconf, block and keyboard. When useSystemdHook is true and 'which systemd-cat' succeeds in the target, it inserts 'systemd' first and appends sd-vconsole, and it does NOT add base. Otherwise it inserts base and udev and appends keymap and consolefont. It then appends plymouth when detected (before any encrypt hook), sd-encrypt or encrypt, lvm2, zfs, openswap/resume, and filesystems. It adds fsck only when no partition is btrfs. The final list is hooks.prepend + hooks + hooks.append minus hooks.remove.
+    EVIDENCE: src/modules/initcpiocfg/main.py lines 84-118 and 129-192 (useSystemdHook defaults to False; fsck at lines 191-192).
+* initcpio runs 'mkinitcpio -p <kernel>', or '-P' when kernel is empty or 'all'. The upstream default is kernel: linux, be_unsafe: false.
+    EVIDENCE: src/modules/initcpio/InitcpioJob.cpp lines 73-92, and initcpio.conf.
+* CORRECTED: displaymanager's selectable list (schema enum) is slim, plasmalogin, sddm, lightdm, gdm, mdm, lxdm, greetd. 'sysconfig' is not a list entry. It is a separate openSUSE path that is enabled by sysconfigSetup: true and then replaces the list. plasmalogin writes /etc/plasmalogin.conf [Autologin] User and Session. sddm's default configuration_file is /etc/sddm.conf. Per-DM settings are read from a config key named after the DM (configuration.get(dm.name)), so an 'sddm:' block is valid. defaultDesktopEnvironment and basicSetup are top-level keys.
+    EVIDENCE: displaymanager.schema.yaml line 13; main.py lines 750-830, 939-1003, 1042-1075.
+* users.conf: the upstream example sets sudoersGroup wheel, autologinGroup autologin, setRootPassword true, displayAutologin false, doAutologin false, user.home_permissions o700 and user.nopasswd_group nopasswdlogin. In code, autologinGroup (alias autoLoginGroup) defaults to an empty string when absent. sudoersConfigureWithGroup, allowActiveDirectory and allowWeakPasswords default to false. hostname.writeHostsFile defaults to true and hostname.template to '${first}-${product}'. The user shell defaults to /bin/bash, and useradd is called with -s <shell>.
+    EVIDENCE: src/modules/users/users.conf lines 62-251; Config.cpp lines 970-978, 1002-1040; CreateUserJob.cpp lines 49-68.
+* keyboard: writeEtcDefaultKeyboard defaults to true and useLocale1 defaults to !isX11. The upstream keyboard.conf has convertedKeymapPath '/lib/kbd/keymaps/xkb' and configure.kwin false. The rest of the earlier keyboard analysis (one layout only, and the install job writing vconsole.conf and 00-keyboard.conf directly into the target) comes from the earlier agent; I did not re-read SetKeyboardLayoutJob.cpp.
+    EVIDENCE: src/modules/keyboard/Config.cpp lines 893-894; keyboard.conf lines 10-47.
+* locale.conf upstream defaults: region America, zone New_York, and an ACTIVE geoip block (style json, url https://geoip.kde.org/v1/calamares). geoip must therefore be left out or set to style none in our config to avoid a third-party lookup.
+    EVIDENCE: src/modules/locale/locale.conf lines 20-21 and 119-122.
+* shellprocess/CommandList: ${ROOT} becomes '/' when the command runs in the target (dontChroot false) and rootMountPoint when it runs on the host. Also available are ${USER} (globalstorage username), ${LANG}, and globalstorage keys via ${gs[...]}. Expansion is done with KMacroExpander expandMacrosShellQuote. An unknown ${NAME} is reported as an error (expander.hasErrors). @@ROOT@@ is not supported. Upstream shellprocess.conf has timeout 10 (not 30), plus dontChroot, verbose, script and i18n.name.
+    EVIDENCE: src/libcalamares/utils/CommandList.cpp lines 95-132, 158-166, 225-232; shellprocess.conf lines 93-144.
+* packages with pacman: remove runs 'pacman -Rs --noconfirm'. update_db runs 'pacman -Sy' and update_system runs 'pacman -Su', but both run only if globalstorage hasInternet is true. skip_if_no_internet also checks hasInternet. needed_only adds --needed.
+    EVIDENCE: src/modules/packages/main.py lines 452-518 and 763-784.
+* welcome.conf: check can include storage, ram, power, internet, root and screen. The upstream sample checks internet (internetCheckUrl http://example.com) and sets geoip style none. Upstream showDonateUrl is a URL, with a TODO to make it a bool. requiredStorage is 5.5 and requiredRam 1.0.
+    EVIDENCE: src/modules/welcome/welcome.conf lines 22-125.
+* Other upstream defaults: finished uses restartNowMode user-unchecked, restartNowCommand 'systemctl -i reboot' and notifyOnFinished false. machineid has the keys systemd, systemd-style uuid, dbus, dbus-symlink, entropy-copy and entropy-files. fstab tmpOptions sets ssd tmpfs: true in upstream. removeuser's username is 'live'. services-systemd has units: []. luksbootkeyfile has luks2Hash: default. plymouthcfg has plymouth_theme: spinfinity.
+    EVIDENCE: The respective *.conf files in src/modules of the 3.4.3 tarball.
+* branding: the upstream default has slideshowAPI 2 and an uploadServer pointing at http://termbin.com:9999. Setting uploadServer type none is needed to avoid uploading install logs.
+    EVIDENCE: src/branding/default/branding.desc lines 219 and 236-238.
+* The upstream settings.conf exec sequence is: partition, mount, unpackfs, machineid, locale, keyboard, localecfg, fstab, initcpiocfg, initcpio, users, displaymanager, networkcfg, hwclock, services-systemd, initramfs, bootloader, umount. The upstream branding is 'default'.
+    EVIDENCE: settings.conf in the 3.4.3 tarball.
+-- RECOMMENDATIONS
+* Package calamares 3.4.3 from the Codeberg tarball with sha256 144cbbf6bdcebfb21685950db4f0777218519df095f62f4aa392f28348110d18 and validpgpkeys=('00ACD15E25A79FEE028B0EE57FEA3DA6169C77D6'). Ship keys/pgp/00ACD15E25A79FEE028B0EE57FEA3DA6169C77D6.asc from https://codeberg.org/adridg.gpg. The primary key expires 2027-02-03 and the signing subkey expires 2027-02-28: track a key refresh in docs/PLAN.md §4.
+* Use CMake flags -DWITH_QT6=ON -DWITH_PYTHON=ON -DWITH_QML=ON -DINSTALL_CONFIG=OFF -DINSTALL_POLKIT=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_LIBDIR=lib, with the SKIP_MODULES list above (all names exist in 3.4.3). Test the bundled pybind11 2.11.1 against python 3.14.10 first. If it fails, use -DWITH_PYBIND11=OFF -DBOOSTPYTHON_COMPONENT=python314 (pattern from CMakeLists.txt line 47).
+* Dependencies: depends=(kcoreaddons kpmcore libpwquality qt6-base qt6-declarative qt6-svg yaml-cpp polkit-qt6 python kcrash rsync squashfs-tools grub efibootmgr dosfstools btrfs-progs e2fsprogs cryptsetup util-linux os-prober), with ckbcomp optional. makedepends=(extra-cmake-modules ninja qt6-tools qt6-translations libglvnd). Run namcap in the clean chroot.
+* Package ckbcomp from Debian console-setup (AUR recipe 1.249, GPL-2.0-or-later). It is optional: without it only the keyboard preview is lost.
+* Add copytoram=n to the live boot entries if the Phase 5 offline repo lives on the ISO filesystem, because copytoram=y unmounts /run/archiso/bootmnt (archiso hook line 378). Use source /run/archiso/airootfs with sourcefs file in unpackfs; the hook mounts the image there (line 370).
+* Add a post-unpack script (shipped in kiri-calamares-config) that runs after unpackfs and before initcpiocfg. It should: copy /usr/lib/modules/*/vmlinuz to /boot/vmlinuz-<pkgbase> (mkarchiso empties /boot); remove /etc/mkinitcpio.conf.d/archiso.conf; disable or remove releng's live-only units (choose-mirror.service, etc-pacman.d-gnupg.mount, pacman-init.service, livecd-alsa-unmuter.service, livecd-talk.service, the getty@tty1 drop-in, the systemd-networkd-wait-online drop-in, cloud-init wants); run pacman-key --init and --populate offline; replace the resolv.conf symlink or enable systemd-resolved. In a chrooted shellprocess, ${ROOT} expands to '/'. Avoid other ${...} names, which cause expansion errors.
+* Set efi.mountPoint /boot/efi (the upstream default), defaultFileSystemType btrfs, availableFileSystemTypes [btrfs, ext4], and lvm.enable false (upstream is true).
+* Set initcpiocfg useSystemdHook: true with hooks.prepend [base], because systemd mode does not add base. Set initcpio kernel: linux-lts; upstream defaults to linux.
+* Override upstream privacy and network defaults explicitly: locale.conf has an ACTIVE geoip (geoip.kde.org), so omit it or set style none; welcome.conf checks internet by default, so leave it out of check; branding uploadServer defaults to termbin.com, so set type none.
+* displaymanager: list [plasmalogin, sddm] (sysconfig is not a list entry). Set defaultDesktopEnvironment {executable: /usr/bin/startplasma-wayland, desktopFile: plasma}. Choose one DM per PLAN.md.
+* users: set autologinGroup explicitly to empty or leave it out (the code default is empty; the upstream sample sets 'autologin'). Set setRootPassword false (upstream sample is true). Use sudoersGroup wheel, and make sure sudo is installed.
+* Second keyboard layout: write /etc/X11/xorg.conf.d/00-keyboard.conf (us,nz / ,mao) and /etc/xdg/kxkbrc after install instead of using localectl in the chroot.
+* Validate kiri-calamares-config in CI with ci/configvalidator.py against each module's schema.yaml.
+-- SNIPPETS
+### iso/kiri-desktop/airootfs/etc/calamares/settings.conf  (The top-level structure matches the 3.4.3 settings.conf. Upstream's 'initramfs' step (Debian) is dropped, and grubcfg, packages, removeuser, luksbootkeyfile, preservefiles and two shellprocess instances are added.)
+---
+modules-search: [ local, /usr/lib/calamares/modules ]
+instances:
+- id: postunpack
+  module: shellprocess
+  config: shellprocess-postunpack.conf
+- id: final
+  module: shellprocess
+  config: shellprocess-final.conf
+sequence:
+- show:
+  - welcome
+  - locale
+  - keyboard
+  - partition
+  - users
+  - summary
+- exec:
+  - partition
+  - mount
+  - unpackfs
+  - shellprocess@postunpack
+  - machineid
+  - locale
+  - keyboard
+  - localecfg
+  - luksbootkeyfile
+  - fstab
+  - initcpiocfg
+  - initcpio
+  - removeuser
+  - users
+  - displaymanager
+  - networkcfg
+  - hwclock
+  - services-systemd
+  - packages
+  - grubcfg
+  - bootloader
+  - shellprocess@final
+  - preservefiles
+  - umount
+- show:
+  - finished
+branding: kirios
+prompt-install: true
+dont-chroot: false
+oem-setup: false
+disable-cancel: false
+disable-cancel-during-exec: true
+hide-back-and-next-during-exec: true
+quit-at-end: false
+
+
+### /etc/calamares/modules/unpackfs.conf  (Keys verified in main.py. /run/archiso/airootfs is the archiso 92-1 mount point (hook line 370). Not verified: that it is still visible after switch_root, and how rsync anchors the excludes. Remove these files in post-unpack as well, as a safety net.)
+---
+unpack:
+    -   source: "/run/archiso/airootfs"
+        sourcefs: "file"
+        destination: ""
+        exclude: [ "/etc/mkinitcpio.conf.d/archiso.conf", "/etc/systemd/system/etc-pacman.d-gnupg.mount" ]
+
+
+### /etc/calamares/modules/mount.conf  (Keys verified against mount.conf in 3.4.3. /@tmp is our addition. Leave out /.snapshots so that Phase 6 snapper create-config can make it.)
+---
+extraMounts:
+    - device: proc
+      fs: proc
+      mountPoint: /proc
+    - device: sys
+      fs: sysfs
+      mountPoint: /sys
+    - device: /dev
+      mountPoint: /dev
+      options: [ bind ]
+    - device: tmpfs
+      fs: tmpfs
+      mountPoint: /run
+    - device: /run/udev
+      mountPoint: /run/udev
+      options: [ bind ]
+    - device: efivarfs
+      fs: efivarfs
+      mountPoint: /sys/firmware/efi/efivars
+      efi: true
+btrfsSubvolumes:
+    - mountPoint: /
+      subvolume: /@
+    - mountPoint: /home
+      subvolume: /@home
+    - mountPoint: /var/cache
+      subvolume: /@cache
+    - mountPoint: /var/log
+      subvolume: /@log
+    - mountPoint: /var/tmp
+      subvolume: /@tmp
+btrfsSwapSubvol: /@swap
+mountOptions:
+    - filesystem: default
+      options: [ defaults ]
+    - filesystem: efi
+      options: [ defaults, umask=0077 ]
+    - filesystem: btrfs
+      options: [ defaults, noatime, compress=zstd:1 ]
+      ssdOptions: [ discard=async ]
+    - filesystem: btrfs_swap
+      options: [ defaults, noatime ]
+
+
+### /etc/calamares/modules/partition.conf  (Keys verified. Upstream defaults differ: recommendedSize 300MiB, minimumSize 32MiB, ext4, lvm enabled.)
+---
+efi:
+    mountPoint: "/boot/efi"
+    recommendedSize: 512MiB
+    minimumSize: 260MiB
+    label: "EFI"
+userSwapChoices:
+    - none
+    - small
+    - file
+initialSwapChoice: file
+luksGeneration: luks1
+drawNestedPartitions: false
+alwaysShowPartitionLabels: true
+initialPartitioningChoice: none
+defaultFileSystemType: "btrfs"
+availableFileSystemTypes: [ "btrfs", "ext4" ]
+essentialMounts: [ "live-*", "control", "ventoy" ]
+lvm:
+    enable: false
+
+
+### /etc/calamares/modules/bootloader.conf  (Keys verified against bootloader.conf in 3.4.3.)
+---
+efiBootLoader: "grub"
+grubInstall: "grub-install"
+grubMkconfig: "grub-mkconfig"
+grubCfg: "/boot/grub/grub.cfg"
+grubProbe: "grub-probe"
+efiBootMgr: "efibootmgr"
+efiBootloaderId: "kiriOS"
+installEFIFallback: true
+installHybridGRUB: false
+
+
+### /etc/calamares/modules/grubcfg.conf  (Matches the upstream keys and values. GRUB_SAVEDEFAULT has been dropped because it was not upstream and its interaction with grub-btrfs is unverified.)
+---
+overwrite: false
+prefer_grub_d: false
+keep_distributor: false
+kernel_params: [ "quiet" ]
+defaults:
+    GRUB_TIMEOUT: 5
+    GRUB_DEFAULT: "saved"
+    GRUB_DISABLE_SUBMENU: true
+    GRUB_TERMINAL_OUTPUT: "console"
+    GRUB_DISABLE_RECOVERY: true
+always_use_defaults: false
+
+
+### /etc/calamares/modules/initcpiocfg.conf  (Verified in main.py: the result is base systemd autodetect microcode kms modconf block keyboard sd-vconsole [plymouth] [sd-encrypt] filesystems, with no fsck on btrfs.)
+---
+useSystemdHook: true
+hooks:
+    prepend: [ base ]
+    append: []
+    remove: []
+source: "/etc/mkinitcpio.conf"
+
+
+### /etc/calamares/modules/initcpio.conf  (Runs 'mkinitcpio -p linux-lts'. post-unpack must first restore /boot/vmlinuz-linux-lts.)
+---
+kernel: linux-lts
+be_unsafe: false
+
+
+### /etc/calamares/modules/displaymanager.conf  (Keys verified. Per-DM blocks are read via configuration.get(dm.name). I did not verify that DMsddm actually uses an overridden configuration_file; test in the VM.)
+---
+displaymanagers:
+  - plasmalogin
+  - sddm
+defaultDesktopEnvironment:
+    executable: "/usr/bin/startplasma-wayland"
+    desktopFile: "plasma"
+basicSetup: false
+sysconfigSetup: false
+sddm:
+  configuration_file: "/etc/sddm.conf.d/kde_settings.conf"
+
+
+### /etc/calamares/modules/users.conf  (Keys verified in Config.cpp. autologinGroup is now set to empty explicitly (the upstream sample uses 'autologin'). Replace liveuser with the real live account name.)
+---
+defaultGroups:
+    - name: users
+      must_exist: true
+      system: true
+    - name: wheel
+      must_exist: true
+      system: true
+    - name: lp
+      must_exist: true
+      system: true
+    - name: scanner
+      must_exist: false
+      system: true
+autologinGroup: ""
+sudoersGroup: wheel
+sudoersConfigureWithGroup: false
+setRootPassword: false
+doReusePassword: false
+displayAutologin: true
+doAutologin: false
+passwordRequirements:
+    minLength: 1
+    maxLength: -1
+    libpwquality:
+        - minlen=0
+        - minclass=0
+allowWeakPasswords: true
+allowWeakPasswordsDefault: true
+user:
+  shell: /bin/bash
+  forbidden_names: [ root, liveuser ]
+  home_permissions: "o700"
+hostname:
+  location: EtcFile
+  writeHostsFile: true
+  template: "${first}-${product}"
+  forbidden_names: [ localhost ]
+allowActiveDirectory: false
+
+
+### /etc/calamares/modules/locale.conf  (Upstream locale.conf has geoip ENABLED (json, geoip.kde.org). Setting style none, or leaving the block out of our file, disables it.)
+---
+region: "Pacific"
+zone: "Rarotonga"
+useSystemTimezone: false
+adjustLiveTimezone: true
+localeGenPath: "/etc/locale.gen"
+geoip:
+    style: "none"
+
+
+### /etc/calamares/modules/keyboard.conf  (Keys verified in keyboard.conf and Config.cpp:893-894. Upstream's convertedKeymapPath is /lib/kbd/keymaps/xkb; it is empty here because Arch kbd ships no keymaps/xkb (earlier agent's check).)
+---
+xOrgConfFileName: "/etc/X11/xorg.conf.d/00-keyboard.conf"
+convertedKeymapPath: ""
+writeEtcDefaultKeyboard: false
+useLocale1: true
+guessLayout: false
+configure:
+    kwin: true
+    gnome: false
+
+
+### /etc/calamares/modules/shellprocess-postunpack.conf  (Keys verified. In chroot mode ${ROOT} expands to '/'. Unknown ${...} names make expansion fail.)
+---
+dontChroot: false
+timeout: 300
+verbose: true
+script:
+    - command: "/usr/lib/kiri-installer/post-unpack.sh"
+      timeout: 600
+i18n:
+    name: "Preparing the installed system"
+
+
+### /etc/calamares/modules/shellprocess-final.conf  (The kiri-hwdetect flags are placeholders. A leading '-' ignores failure.)
+---
+dontChroot: false
+timeout: 120
+script:
+    - "/usr/lib/kiri-installer/post-install.sh ${USER}"
+    - "-/usr/bin/kiri-hwdetect --install --offline"
+
+
+### /etc/calamares/modules/services-systemd.conf  (Format verified. pacman-init.service and choose-mirror.service are confirmed to exist in releng airootfs/etc/systemd/system.)
+---
+units:
+  - name: "NetworkManager.service"
+    action: "enable"
+    mandatory: true
+  - name: "systemd-resolved.service"
+    action: "enable"
+  - name: "systemd-timesyncd.service"
+    action: "enable"
+  - name: "bluetooth.service"
+    action: "enable"
+  - name: "cups.socket"
+    action: "enable"
+  - name: "avahi-daemon.service"
+    action: "enable"
+  - name: "fstrim.timer"
+    action: "enable"
+  - name: "pacman-init.service"
+    action: "disable"
+  - name: "choose-mirror.service"
+    action: "disable"
+
+
+### /etc/calamares/modules/removeuser.conf  (The single key is verified (upstream value 'live'). Use the real live account name.)
+---
+username: liveuser
+
+
+### /etc/calamares/modules/packages.conf  (Verified: remove uses -Rs (offline, local database only), and -Sy and -Su run only when hasInternet is set. mkinitcpio-archiso exists (73-1). -Rs also removes kpmcore and other dependencies that become orphaned; check this against the final package list.)
+---
+backend: pacman
+skip_if_no_internet: false
+update_db: false
+update_system: false
+ignore_update_db_error: false
+pacman:
+    num_retries: 0
+    disable_download_timeout: false
+    needed_only: true
+operations:
+  - try_remove:
+    - calamares
+    - kiri-calamares-config
+    - ckbcomp
+    - mkinitcpio-archiso
+
+
+### /etc/calamares/modules/welcome.conf  (Check names verified. 'internet' is left out on purpose. The size numbers are placeholders.)
+---
+showSupportUrl: true
+showKnownIssuesUrl: true
+showReleaseNotesUrl: true
+showDonateUrl: false
+requirements:
+    requiredStorage: 30
+    requiredRam: 2.0
+    check:
+        - storage
+        - ram
+        - power
+        - root
+        - screen
+    required:
+        - storage
+        - ram
+        - root
+geoip:
+    style: "none"
+
+
+### /etc/calamares/modules/finished.conf  (Keys verified.)
+---
+restartNowMode: user-checked
+restartNowCommand: "systemctl -i reboot"
+notifyOnFinished: false
+
+
+### /etc/calamares/modules/machineid.conf  (Keys verified.)
+---
+systemd: true
+systemd-style: uuid
+dbus: true
+dbus-symlink: true
+entropy-copy: false
+entropy-files:
+    - /var/lib/systemd/random-seed
+
+
+### /etc/calamares/modules/fstab.conf  (Keys verified. Upstream sets ssd tmpfs: true; it is false here on the unverified assumption that Arch's tmp.mount already handles /tmp.)
+---
+crypttabOptions: luks
+tmpOptions:
+    default:
+        tmpfs: false
+        options: ""
+    ssd:
+        tmpfs: false
+        options: ""
+
+
+### /etc/calamares/modules/preservefiles.conf  (Keys (from/dest/perm) verified.)
+---
+files:
+  - from: log
+    dest: /var/log/Calamares.log
+    perm: root:root:0600
+  - from: config
+    dest: /var/log/Calamares-install.json
+    perm: root:root:0600
+
+
+### /etc/calamares/modules/plymouthcfg.conf  (Single key verified (upstream spinfinity).)
+---
+plymouth_theme: kirios
+
+
+### /etc/calamares/modules/luksbootkeyfile.conf  (Verified.)
+---
+luks2Hash: default
+
+
+### /usr/share/calamares/branding/kirios/branding.desc  (Verified: slideshowAPI 2, and the upstream uploadServer is termbin.com:9999, which this overrides. The URLs and colours are placeholders.)
+---
+componentName: kirios
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 1024px,640px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+strings:
+    productName: "${NAME}"
+    shortProductName: kiriOS
+    version: "${VERSION_ID}"
+    shortVersion: "${VERSION_ID}"
+    versionedName: "kiriOS ${VERSION_ID}"
+    shortVersionedName: "kiriOS ${VERSION_ID}"
+    bootloaderEntryName: kiriOS
+    productUrl: https://example.invalid/
+    supportUrl: https://example.invalid/help
+    knownIssuesUrl: https://example.invalid/issues
+    releaseNotesUrl: https://example.invalid/notes
+    donateUrl: ""
+images:
+    productIcon: "vaka.svg"
+    productLogo: "vaka.svg"
+    productWelcome: "welcome.png"
+style:
+    SidebarBackground: "#0B3C5D"
+    SidebarText: "#FFFFFF"
+    SidebarTextCurrent: "#0B3C5D"
+    SidebarBackgroundCurrent: "#F2C14E"
+slideshow: "show.qml"
+slideshowAPI: 2
+uploadServer:
+    type: "none"
+    url: ""
+    sizeLimit: -1
+
+
+### pkgs/aur/calamares/PKGBUILD (excerpt)  (Checksum, signature, key fingerprints, option names and module names were re-verified. Not test-built.)
+pkgname=calamares
+pkgver=3.4.3
+pkgrel=1
+arch=(x86_64)
+license=('GPL-3.0-or-later')
+url='https://codeberg.org/Calamares/calamares'
+source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz"{,.asc})
+sha256sums=('144cbbf6bdcebfb21685950db4f0777218519df095f62f4aa392f28348110d18' 'SKIP')
+validpgpkeys=('00ACD15E25A79FEE028B0EE57FEA3DA6169C77D6') # Adriaan de Groot (signing subkey 6D0837841C068A233F24127B14B6CC381BC256D6)
+build() {
+  cmake -B build -S $pkgname-$pkgver -G Ninja \
+    -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib \
+    -DWITH_QT6=ON -DWITH_PYTHON=ON -DWITH_QML=ON \
+    -DINSTALL_CONFIG=OFF -DINSTALL_POLKIT=ON -DBUILD_TESTING=OFF \
+    -DSKIP_MODULES='dracut dracutlukscfg initramfs initramfscfg mkinitfs services-openrc openrcdmcryptcfg dummycpp dummyprocess dummypython interactiveterminal zfs zfshostid tracking plasmalnf fsresizer rawfs oemid notesqml netinstall' \
+    -Wno-dev
+  cmake --build build
+}
+package() { DESTDIR="$pkgdir" cmake --install build; }
+
+
+-- UNVERIFIED
+* No test build of Calamares 3.4.3 has been done against Qt 6.12.1, KF 6.32 and python 3.14.10. The bundled pybind11 2.11.1 may not support Python 3.14. The python314 Boost component name is inferred from the boost-libs file names.
+* Not checked: whether /run/archiso/airootfs stays visible after switch_root.
+* Not checked: how rsync anchors the leading-'/' exclude patterns in unpackfs relative to the source path.
+* Not checked: whether DMsddm uses an overridden configuration_file from the 'sddm:' block (it is read by dm.name, but I did not read the code that applies it).
+* Not checked: whether the plasmalogin daemon itself reads /etc/plasmalogin.conf or a conf.d directory.
+* The keyboard behaviour comes from the earlier agent and was not re-checked: one layout only, the target files written directly, and localectl not usable in the chroot. Also unchecked: KWin Wayland ignoring 00-keyboard.conf, and the exact kxkbrc keys.
+* The earlier agent's claim that a literal '$' cannot be passed through shellprocess ('$$' becoming escaped) was not re-checked. Assume only that KMacroExpander shell-quote expansion applies, and keep logic in scripts.
+* Not checked: that Arch systemd mounts /tmp via tmp.mount by default, and the snapper /.snapshots caveat.
+* Not re-checked: the keys.openpgp.org and Ubuntu keyserver results, the Debian pool console-setup checksum and the 1.250 release, and the 3.4.3 CHANGES text.
+* Not checked: the releng getty@tty1 autologin drop-in contents, the /root/.automated_script.sh path, and a complete list of live-only files (this needs a diff of the built image).
+* Not checked: initcpiocfg/bootloader detection of systemd hooks for rd.luks.uuid, networkcfg symlink behaviour, hwclock retry, and localecfg keeping existing locale.gen lines. All of these come from the earlier agent only.
+
+======================================================================
+== TOPIC: offline-flow
+======================================================================
+-- FACTS
+* VERIFIED: mkarchiso (archiso 92-1) empties the airootfs /boot ('find ${pacstrap_dir}/boot -mindepth 1 -delete', line 166). It runs pacstrap with '-c -G -M' (line 351) and writes /etc/machine-id as 'uninitialized' (lines 179-182). The squashfs therefore has no vmlinuz, initramfs or ucode images in /boot. linux-lts 6.18.67-1 ships usr/lib/modules/6.18.67-1-lts/vmlinuz and a pkgbase file next to it.
+    EVIDENCE: /usr/bin/mkarchiso on kirios-build (pacman -Q archiso = 92-1); bsdtar -tf linux-lts-6.18.67-1-x86_64.pkg.tar.zst
+* VERIFIED: in mkinitcpio-archiso 73-1, copytoram defaults to 'auto' (hooks/archiso line 221). In auto mode it is switched on under the conditions at lines 340-349. When it is on, the image is copied to /run/archiso/copytoram/<img>, and /run/archiso/bootmnt is unmounted and removed (lines 377-379). A single hard-coded bootmnt path (EOS style) therefore breaks on PCs with plenty of RAM.
+    EVIDENCE: bsdtar -xOf mkinitcpio-archiso-73-1-any.pkg.tar.zst usr/lib/initcpio/hooks/archiso
+* CORRECTED: stock releng uses install_dir="arch" (releng/profiledef.sh line 9), so its squashfs is at /run/archiso/bootmnt/arch/x86_64/airootfs.sfs. The path /run/archiso/bootmnt/kirios/x86_64/airootfs.sfs is only right once our profile sets install_dir="kirios". The kiri profile (iso/kiri-desktop) does not exist yet: C:/Users/Jay/Documents/KiriOS/iso is missing.
+    EVIDENCE: grep install_dir /usr/share/archiso/configs/releng/profiledef.sh; ls KiriOS/iso -> No such file
+* VERIFIED: releng airootfs (archiso 92-1) contains /etc/mkinitcpio.conf.d/archiso.conf with HOOKS=(base udev microcode modconf memdisk archiso archiso_loop_mnt archiso_pxe_common archiso_pxe_nbd archiso_pxe_http archiso_pxe_nfs block filesystems keyboard). It also has: root with an empty password (shadow 'root::14871::::::') and shell /usr/bin/zsh; etc-pacman.d-gnupg.mount (tmpfs) plus pacman-init.service (pacman-key --init and --populate, enabled in multi-user.target.wants); /etc/resolv.conf as a symlink to /run/systemd/resolve/stub-resolv.conf; sshd_config.d/10-archiso.conf; the journald, logind and resolved drop-ins; the masked systemd-gpt-auto-generator; getty@tty1 autologin; motd; /root/.automated_script.sh, .zlogin and .gnupg/scdaemon.conf; and /usr/local/bin/{choose-mirror,Installation_guide,livecd-sound}.
+    EVIDENCE: find /usr/share/archiso/configs/releng/airootfs; cat of the listed files
+* ADDED: releng's systemd links go beyond multi-user.target.wants (ModemManager, choose-mirror, hv_fcopy/kvp/vss_daemon, iwd, livecd-talk, pacman-init, sshd, systemd-networkd, systemd-resolved, vboxservice, vmtoolsd, vmware-vmblock-fuse). Also present: network-online.target.wants/systemd-networkd-wait-online.service, sockets.target.wants/{pcscd,systemd-networkd}.socket, sysinit.target.wants/{systemd-time-wait-sync,systemd-timesyncd}.service, sound.target.wants/livecd-alsa-unmuter.service, cloud-init.target.wants/cloud-{config,final,init-local,init-main,init-network}.service, and the D-Bus alias links dbus-org.freedesktop.{ModemManager1,network1,resolve1,timesync1}.service. Unless the network1/resolve1 aliases are removed (systemctl disable of networkd/resolved should drop them through their Alias= lines), D-Bus could start networkd or resolved on demand.
+    EVIDENCE: find releng/airootfs/etc/systemd/system
+* ADDED: releng's /etc/pacman.d/hooks/zzzz99-remove-custom-hooks-from-airootfs.hook deletes every hook marked 'remove from airootfs' after the build's pacstrap transaction. uncomment-mirrors.hook is therefore probably not in the squashfs any more, and deleting it in the target does no harm.
+    EVIDENCE: cat releng/airootfs/etc/pacman.d/hooks/zzzz99-remove-custom-hooks-from-airootfs.hook
+* VERIFIED: in mkinitcpio 42.2-1, /etc/mkinitcpio.conf line 55 has HOOKS=(base systemd autodetect microcode modconf kms keyboard sd-vconsole block filesystems fsck). The template hook.preset has ALL_kver="/boot/vmlinuz-%PKGBASE%", PRESETS=('default') and default_image=/boot/initramfs-%PKGBASE%.img. The libalpm script creates a missing preset from the template with sed s|%PKGBASE%|...|.
+    EVIDENCE: bsdtar -xOf mkinitcpio-42.2-1-any.pkg.tar.zst etc/mkinitcpio.conf, usr/share/mkinitcpio/hook.preset, usr/share/libalpm/scripts/mkinitcpio lines 22-44
+* VERIFIED: Calamares v3.4.3 unpackfs supports 'optional' (main.py 465-475: a missing source logs a warning and sets condition False), 'condition' (a bool or a GS key) and 'excludeFile'.
+    EVIDENCE: codeberg.org/Calamares/calamares archive v3.4.3, src/modules/unpackfs/main.py lines 50-75, 183-184, 465-509
+* VERIFIED: shellprocess/CommandList expands ${ROOT} (rootMountPoint, or '/' when chrooted), ${USER} and ${LANG}, and turns string or int GS keys into gs[key] (nested maps become gs[a.b]). If any referenced variable is undefined, the job fails with 'The commands use variables that are not defined' before anything runs. The keyboard module always inserts keyboardLayout and keyboardVariant (Config.cpp lines 847-848; the variant may be an empty string), so ${gs[keyboardLayout]} and ${gs[keyboardVariant]} expand.
+    EVIDENCE: v3.4.3 src/libcalamares/utils/CommandList.cpp lines 59-120, 224-240; src/modules/keyboard/Config.cpp 847-848
+* VERIFIED: the shellprocess.conf comments say the timeout defaults to 30 seconds if not set and must be tuned. Always set it explicitly.
+    EVIDENCE: v3.4.3 src/modules/shellprocess/shellprocess.conf lines 36-46
+* VERIFIED: the packages module's operation_try_remove removes packages one by one and only warns on CalledProcessError. The pacman backend runs 'pacman -Rs --noconfirm <pkg>' (main.py line 510). Order matters: remove dependents first.
+    EVIDENCE: v3.4.3 src/modules/packages/main.py lines 223-237, 510
+* VERIFIED: the upstream mount.conf btrfsSubvolumes default is @ (/), @home, @cache (/var/cache) and @log (/var/log), with btrfsSwapSubvol /@swap. There is no @snapshots, so we must add it. fstab/main.py reads btrfsSubvolumes from global storage (lines 202-211).
+    EVIDENCE: v3.4.3 src/modules/mount/mount.conf lines 50-65; src/modules/fstab/main.py 202-211
+* VERIFIED with CORRECTION: initcpiocfg (useSystemdHook defaults to False) builds the hooks base udev autodetect microcode kms modconf block keyboard keymap consolefont, then [plymouth], [encrypt/lvm2/...], filesystems, and fsck only when root is not btrfs, with hooks.prepend/append/remove applied (lines 95-195). It writes only <root>/etc/mkinitcpio.conf. CORRECTED: plymouth is NOT detected by looking for /usr/bin/plymouth. detect_plymouth() runs target_env_call(['sh','-c','which plymouth']) (lines 30-37). The 'which' package is not in Arch 'base' (pacman -Si base Depends), not in releng packages.x86_64, and not in any KiriOS pkgs/*/PKGBUILD. Without 'which' in the image, the plymouth hook is silently left out of the initramfs.
+    EVIDENCE: v3.4.3 src/modules/initcpiocfg/main.py lines 30-37, 95-195, write_mkinitcpio_lines target etc/mkinitcpio.conf; pacman -Si base; grep which releng/packages.x86_64 (no match); grep KiriOS/pkgs
+* VERIFIED: initcpio.conf takes 'kernel' (the upstream default is 'linux'; empty or 'all' means -P) and runs mkinitcpio -p <kernel>; 'be_unsafe' defaults to false. grubcfg kernel_params defaults to ["quiet"].
+    EVIDENCE: v3.4.3 src/modules/initcpio/initcpio.conf lines 16, 26; InitcpioJob.cpp 73-94; src/modules/grubcfg/grubcfg.conf line 38
+* VERIFIED: libcalamares.utils.target_env_process_output(args, callback, input, timeout) exists in the pybind11 API (Api.cpp line 220). A non-zero exit raises subprocess.CalledProcessError (raise_on_error, Api.cpp 108-120). In the pybind11 build (WITH_PYBIND11 defaults to ON, CMakeLists.txt line 89), Job::emitProgress only emits progress ('// TODO: update prettyname', PythonJob.cpp 405-408). setprogress is exposed (line 169).
+    EVIDENCE: v3.4.3 src/libcalamares/pybind11/Api.cpp, PythonJob.cpp; CMakeLists.txt
+* VERIFIED: removeuser runs userdel in the target and only logs a warning if it fails ('The module never fails').
+    EVIDENCE: v3.4.3 src/modules/removeuser/RemoveUserJob.cpp 45-51; removeuser.conf line 8
+* VERIFIED: snapper 0.13.2-2 ships /etc/conf.d/snapper, /usr/share/snapper/config-templates/default (SUBVOLUME="/", ALLOW_GROUPS="", SYNC_ACL="no", NUMBER_LIMIT="50", NUMBER_LIMIT_IMPORTANT="10", TIMELINE_CREATE="yes") and the timers snapper-cleanup, snapper-timeline, snapper-boot and snapper-backup. snap-pac is 3.0.1-3.
+    EVIDENCE: bsdtar of snapper-0.13.2-2-x86_64.pkg.tar.zst; pacman -Si snap-pac
+* VERIFIED: in grub-btrfs 4.14-1, grub-btrfsd.service runs 'ExecStart=/usr/bin/grub-btrfsd --syslog /.snapshots'. The hook grub-btrfs-overlayfs is a '#!/usr/bin/ash' run_latehook (busybox initramfs only). Package files: /etc/default/grub-btrfs/config and /etc/grub.d/41_snapshots-btrfs. CORRECTED: pacman -Si grub-btrfs lists only 'snapper: For snapper support' as an optional dependency, NOT inotify-tools. inotify-tools 4.26.291-1 is in the repos and grub-btrfsd needs inotifywait, so add it to the package list explicitly.
+    EVIDENCE: bsdtar of grub-btrfs-4.14-1-any.pkg.tar.zst; pacman -Si grub-btrfs inotify-tools
+* VERIFIED: nvidia-open-lts 1:620.85.02-2 depends on 'linux-lts' (no version), nvidia-utils=620.85.02 and libglvnd. A '-Sy' from live mirrors against an older ISO is therefore a partial-upgrade risk.
+    EVIDENCE: pacman -Si nvidia-open-lts on kirios-build
+* VERIFIED: calamares and ckbcomp are not in the Arch repos. These are in the repos: memtest86+ 9.10-1, memtest86+-efi 9.10-1, edk2-shell 202611-1, syslinux 6.04.pre3.r3.g05ac953c-5, mkinitcpio-archiso 73-1, archinstall 4.5-1, plymouth 26.134.222-3.
+    EVIDENCE: pacman -Si on kirios-build
+* VERIFIED: kiri-hwdetect exit codes are E_OK=0, E_USAGE=1, E_DATA=2, E_NOTROOT=3, E_PACMAN=4 and E_CHANGE=10. --install removes the other NVIDIA set, then installs. --config FILE runs -Sy against that config's repos. --root DIR uses pacman --sysroot.
+    EVIDENCE: KiriOS/pkgs/kiri-hwdetect/kiri-hwdetect lines 20-25, 60-75, 427-432
+* VERIFIED: kiri-keyring installs kiri.gpg, kiri-trusted and kiri-revoked into /usr/share/pacman/keyrings/, so 'pacman-key --populate archlinux kiri' is correct. kiri-pacific-defaults installs /usr/share/kiri/arch-mirrorlist-pacific, and its PKGBUILD comment says the installer copies it to /etc/pacman.d/mirrorlist.
+    EVIDENCE: KiriOS/pkgs/kiri-keyring/PKGBUILD lines 20-25; KiriOS/pkgs/kiri-pacific-defaults/PKGBUILD lines 10, 39-40
+* Not re-checked, carried over from the first agent: the EOS settings_offline.conf exec order, its unpackfs path /run/archiso/bootmnt/arch/x86_64/airootfs.sfs, its chrooted_cleaner_script.sh contents, its copy_kernel/eos_bootloader code, and the licence status (EOS .conf files are CC0-1.0; scripts and Python modules have no licence header). These are reference only and none of their code is copied.
+    EVIDENCE: github.com/endeavouros-team/calamares branch calamares, commit 2c81b05e8886 (first agent's reading)
+-- RECOMMENDATIONS
+* Exec order (unchanged; it checks out against the module sources): partition, mount, unpackfs, shellprocess@kiri_checkcopy, machineid, fstab, locale, keyboard, localecfg, shellprocess@kiri_keyboard, removeuser, shellprocess@kiri_cleanup, users, displaymanager, networkcfg, hwclock, packages@kiri_removelive, initcpiocfg, kiri_hwdetect, initcpio, services-systemd, grubcfg, bootloader, shellprocess@kiri_snapper, preservefiles, umount. kiri_cleanup must come before any pacman transaction in the target, and initcpiocfg before kiri_hwdetect.
+* NEW: add 'which' to the ISO package list (or to kiri-meta's depends). Calamares initcpiocfg finds plymouth with 'sh -c "which plymouth"'. 'which' is in neither base nor releng, so without it the plymouth hook is silently left out. As a belt-and-braces measure, also list plymouth explicitly in initcpiocfg hooks.append, before grub-btrfs-overlayfs; Calamares does not de-duplicate, so do only one or the other. Simplest: add 'which' and keep append: [grub-btrfs-overlayfs].
+* NEW: add inotify-tools explicitly. grub-btrfs 4.14-1 does not list it as an optional dependency, but grub-btrfsd needs inotifywait.
+* Phase 4 profile: set install_dir="kirios" in iso/kiri-desktop/profiledef.sh (releng uses "arch"). The unpackfs bootmnt path must match it; otherwise use /run/archiso/bootmnt/arch/....
+* unpackfs: two optional entries (copytoram and bootmnt), followed by kiri_checkcopy. Both archiso paths are confirmed in mkinitcpio-archiso 73-1.
+* Keep the offline driver repo inside the squashfs (copytoram unmounts bootmnt), and pass it to kiri-hwdetect with --config. Never run -Sy against the live mirrors in Phase 4: nvidia-open-lts depends on an unversioned linux-lts.
+* Cleanup script: also remove the D-Bus alias links /etc/systemd/system/dbus-org.freedesktop.network1.service and dbus-org.freedesktop.resolve1.service, plus /etc/systemd/system/network-online.target.wants/systemd-networkd-wait-online.service, and set root's shell to /bin/bash unconditionally (the original script only did this when zsh was missing, which is the reverse of the stated intent). Keep systemd-timesyncd and its timesync1 alias. Drop cloud-init, iwd, openssh (or keep sshd disabled), and the VM guest daemons from the kiri package list if possible, so less needs cleaning.
+* Set a timeout explicitly on every shellprocess instance (default 30 s per the shellprocess.conf comments).
+* Order of packages@kiri_removelive (dependents first; try_remove runs 'pacman -Rs' one package at a time): kiri-live-overrides, kiri-calamares-config, calamares, ckbcomp, mkinitcpio-archiso, memtest86+-efi, memtest86+, edk2-shell, syslinux.
+* snapper: write /etc/snapper/configs/root from the template rather than running create-config; the template values are confirmed. Add @snapshots to mount.conf, because the upstream default has only @, @home, @cache and @log.
+* kiri_hwdetect as a Python job: setprogress moves the bar in the default pybind11 build. Live status text needs -DWITH_PYBIND11=OFF (confirmed by the TODO in pybind11 emitProgress). Treat exit 4 (E_PACMAN) as non-fatal.
+* Write our own scripts and configs (GPL-3.0-or-later for scripts, CC0-1.0 for .conf files derived from the Calamares examples). Copy nothing from EOS.
+-- SNIPPETS
+### pkgs/kiri-calamares-config/etc/calamares/settings.conf (excerpt)  (Unchanged proposal. The weight and instance syntax was not re-checked in this pass. Calling the single-instance modules unpackfs and initcpio as plain 'unpackfs'/'initcpio' while also defining instances with the same id should be checked: Calamares may want unpackfs@unpackfs. Verify in the VM.)
+---
+modules-search: [ local, /usr/lib/calamares/modules ]
+instances:
+- id: kiri_checkcopy
+  module: shellprocess
+  config: shellprocess_kiri_checkcopy.conf
+- id: kiri_keyboard
+  module: shellprocess
+  config: shellprocess_kiri_keyboard.conf
+- id: kiri_cleanup
+  module: shellprocess
+  config: shellprocess_kiri_cleanup.conf
+  weight: 3
+- id: kiri_removelive
+  module: packages
+  config: packages_kiri_removelive.conf
+  weight: 3
+- id: kiri_snapper
+  module: shellprocess
+  config: shellprocess_kiri_snapper.conf
+- id: unpackfs
+  module: unpackfs
+  config: unpackfs.conf
+  weight: 50
+- id: kiri_hwdetect
+  module: kiri_hwdetect
+  config: kiri_hwdetect.conf
+  weight: 15
+- id: initcpio
+  module: initcpio
+  config: initcpio.conf
+  weight: 5
+sequence:
+- show: [ welcome, locale, keyboard, partition, users, summary ]
+- exec:
+  - partition
+  - mount
+  - unpackfs
+  - shellprocess@kiri_checkcopy
+  - machineid
+  - fstab
+  - locale
+  - keyboard
+  - localecfg
+  - shellprocess@kiri_keyboard
+  - removeuser
+  - shellprocess@kiri_cleanup
+  - users
+  - displaymanager
+  - networkcfg
+  - hwclock
+  - packages@kiri_removelive
+  - initcpiocfg
+  - kiri_hwdetect
+  - initcpio
+  - services-systemd
+  - grubcfg
+  - bootloader
+  - shellprocess@kiri_snapper
+  - preservefiles
+  - umount
+- show: [ finished ]
+branding: kirios
+prompt-install: true
+dont-chroot: false
+hide-back-and-next-during-exec: true
+
+### pkgs/kiri-calamares-config/etc/calamares/modules/unpackfs.conf  (Both paths are confirmed against mkinitcpio-archiso 73-1. 'optional' is confirmed in unpackfs/main.py 465-475.)
+# SPDX-FileCopyrightText: no
+# SPDX-License-Identifier: CC0-1.0
+---
+unpack:
+    # archiso copytoram=auto: exactly one of these exists at install time
+    -   source: /run/archiso/copytoram/airootfs.sfs
+        sourcefs: squashfs
+        destination: ""
+        optional: true
+    -   source: /run/archiso/bootmnt/kirios/x86_64/airootfs.sfs   # requires install_dir="kirios" in profiledef.sh (releng default is "arch")
+        sourcefs: squashfs
+        destination: ""
+        optional: true
+
+### pkgs/kiri-calamares-config/etc/calamares/modules/shellprocess_kiri_checkcopy.conf  (Fails the install if neither squashfs was copied.)
+# SPDX-License-Identifier: CC0-1.0
+---
+dontChroot: true
+timeout: 10
+script:
+  - "test -x ${ROOT}/usr/bin/pacman -a -d ${ROOT}/usr/lib/modules"
+i18n:
+  name: "Checking the copied system"
+
+### pkgs/kiri-calamares-config/etc/calamares/modules/mount.conf (btrfs part)  (The first four entries and @swap are the confirmed upstream defaults; @snapshots is our addition (Arch wiki snapper layout). Keep the upstream extraMounts and mountOptions; add compress=zstd for btrfs if wanted.)
+btrfsSubvolumes:
+    - mountPoint: /
+      subvolume: /@
+    - mountPoint: /home
+      subvolume: /@home
+    - mountPoint: /var/cache
+      subvolume: /@cache
+    - mountPoint: /var/log
+      subvolume: /@log
+    - mountPoint: /.snapshots
+      subvolume: /@snapshots
+btrfsSwapSubvol: /@swap
+
+### pkgs/kiri-calamares-config/etc/calamares/modules/removeuser.conf  (userdel in the target; never fails the install (confirmed).)
+# SPDX-License-Identifier: CC0-1.0
+---
+username: live
+
+### pkgs/kiri-calamares-config/etc/calamares/modules/machineid.conf  (Replaces the 'uninitialized' machine-id that mkarchiso writes (confirmed, mkarchiso lines 179-182).)
+---
+systemd: true
+dbus: true
+dbus-symlink: true
+entropy-copy: false
+
+### pkgs/kiri-calamares-config/etc/calamares/modules/shellprocess_kiri_cleanup.conf  (The first agent's extra step that copied the live resolv.conf into the target is dropped: it was immediately undone by the script's resolv.conf step, and Phase 4 should not go online inside the target.)
+# SPDX-License-Identifier: CC0-1.0
+---
+dontChroot: true
+verbose: true
+timeout: 300
+script:
+  - command: "chroot ${ROOT} /bin/bash -s < /usr/lib/kiri-calamares/kiri-target-cleanup"
+    timeout: 300
+i18n:
+  name: "Turning the live system into an installed system"
+
+### pkgs/kiri-calamares-config/usr/lib/kiri-calamares/kiri-target-cleanup  (Paths checked against the archiso 92-1 releng airootfs. Changes from the first agent: removes the D-Bus aliases and the wait-online wants link, sets root's shell to bash unconditionally, and creates the preset per pkgbase. Keyring name 'kiri' and the mirrorlist path were confirmed in KiriOS/pkgs.)
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Runs INSIDE the target after unpackfs + removeuser, BEFORE any pacman run.
+set -uo pipefail
+msg() { echo "==> kiri-target-cleanup: $*"; }
+die() { msg "ERROR: $*"; exit 1; }
+
+# 1. releng (archiso 92-1) live-only files
+live_files=(
+  /etc/mkinitcpio.conf.d/archiso.conf
+  /etc/systemd/system/etc-pacman.d-gnupg.mount
+  /etc/systemd/system/pacman-init.service
+  /etc/systemd/system/multi-user.target.wants/pacman-init.service
+  /etc/systemd/system/choose-mirror.service
+  /etc/systemd/system/multi-user.target.wants/choose-mirror.service
+  /etc/systemd/system/livecd-talk.service
+  /etc/systemd/system/multi-user.target.wants/livecd-talk.service
+  /etc/systemd/system/livecd-alsa-unmuter.service
+  /etc/systemd/system/sound.target.wants/livecd-alsa-unmuter.service
+  /etc/systemd/system/getty@tty1.service.d/autologin.conf
+  /etc/systemd/system/systemd-networkd-wait-online.service.d/wait-for-only-one-interface.conf
+  /etc/systemd/system/network-online.target.wants/systemd-networkd-wait-online.service
+  /etc/systemd/system/dbus-org.freedesktop.network1.service
+  /etc/systemd/system/dbus-org.freedesktop.resolve1.service
+  /etc/systemd/system-generators/systemd-gpt-auto-generator
+  /etc/systemd/journald.conf.d/volatile-storage.conf
+  /etc/systemd/logind.conf.d/do-not-suspend.conf
+  /etc/systemd/resolved.conf.d/archiso.conf
+  /etc/ssh/sshd_config.d/10-archiso.conf
+  /etc/pacman.d/hooks/uncomment-mirrors.hook
+  /etc/pacman.d/hooks/zzzz99-remove-custom-hooks-from-airootfs.hook
+  /etc/motd
+  /usr/local/bin/choose-mirror /usr/local/bin/Installation_guide /usr/local/bin/livecd-sound
+  /usr/local/share/livecd-sound
+  /root/.automated_script.sh /root/.zlogin /root/.gnupg
+)
+for f in "${live_files[@]}"; do rm -rf -- "$f"; done
+rmdir --ignore-fail-on-non-empty /etc/systemd/system/getty@tty1.service.d \
+  /etc/systemd/system/systemd-networkd-wait-online.service.d 2>/dev/null || true
+
+for u in sshd.service iwd.service systemd-networkd.service systemd-networkd.socket \
+         systemd-networkd-wait-online.service systemd-resolved.service \
+         systemd-time-wait-sync.service pcscd.socket hv_fcopy_daemon.service \
+         hv_kvp_daemon.service hv_vss_daemon.service vboxservice.service \
+         vmtoolsd.service vmware-vmblock-fuse.service cloud-init-main.service \
+         cloud-init-local.service cloud-init-network.service cloud-config.service cloud-final.service; do
+  systemctl disable "$u" >/dev/null 2>&1 || true
+done
+
+# 2. root: releng ships an EMPTY password and zsh
+passwd -l root >/dev/null || die "could not lock root"
+usermod -s /bin/bash root || die "could not set root shell"
+
+# 3. kernel image (mkarchiso emptied /boot)
+found=0
+for pb in /usr/lib/modules/*/pkgbase; do
+  [ -r "$pb" ] || continue
+  read -r base < "$pb"
+  install -Dm644 "${pb%/pkgbase}/vmlinuz" "/boot/vmlinuz-${base}" || die "copy kernel ${base}"
+  [ -e "/etc/mkinitcpio.d/${base}.preset" ] || \
+    sed "s|%PKGBASE%|${base}|g" /usr/share/mkinitcpio/hook.preset | install -Dm644 /dev/stdin "/etc/mkinitcpio.d/${base}.preset"
+  msg "installed /boot/vmlinuz-${base}"; found=1
+done
+[ "$found" = 1 ] || die "no kernel found under /usr/lib/modules"
+
+# 4. pacman keyring (live one was a tmpfs filled at boot)
+rm -rf /etc/pacman.d/gnupg
+pacman-key --init || die "pacman-key --init"
+pacman-key --populate archlinux kiri || die "pacman-key --populate"
+gpgconf --homedir /etc/pacman.d/gnupg --kill all 2>/dev/null || true
+
+# 5. online pacman config + Pacific mirrorlist
+install -m644 /usr/share/kiri/arch-mirrorlist-pacific /etc/pacman.d/mirrorlist || die "mirrorlist"
+grep -q '^\[kiri\]' /etc/pacman.conf || die "/etc/pacman.conf has no [kiri]"
+grep -Eq '^[[:space:]]*Server[[:space:]]*=[[:space:]]*file://' /etc/pacman.conf && die "offline repo left in /etc/pacman.conf"
+find /etc -xdev -type f \( -name '*.pacnew' -o -name '*.pacsave' \) -delete
+
+# 6. DNS: releng symlinks to the resolved stub; kiriOS uses NetworkManager only
+if [ -L /etc/resolv.conf ]; then rm -f /etc/resolv.conf; : > /etc/resolv.conf; fi
+
+msg "done"
+
+### pkgs/kiri-calamares-config/etc/calamares/modules/packages_kiri_removelive.conf  (try_remove runs 'pacman -Rs --noconfirm' one package at a time and only warns (confirmed). The pacman: sub-keys from the first draft were omitted because they were not re-checked. Do not set i18n here unless the packages module supports it; not checked.)
+# SPDX-License-Identifier: CC0-1.0
+---
+backend: pacman
+skip_if_no_internet: false
+update_db: false
+update_system: false
+operations:
+  - try_remove:
+      - kiri-live-overrides
+      - kiri-calamares-config
+      - calamares
+      - ckbcomp
+      - mkinitcpio-archiso
+      - memtest86+-efi
+      - memtest86+
+      - edk2-shell
+      - syslinux
+
+### pkgs/kiri-calamares-config/etc/calamares/modules/initcpiocfg.conf + initcpio.conf  (CORRECTED: plymouth is added only if 'which plymouth' succeeds in the target, so ship the 'which' package. The 'source' key was not checked in this pass. In grubcfg.conf set kernel_params: [ quiet, splash ] (upstream default is ["quiet"]).)
+# initcpiocfg.conf
+---
+useSystemdHook: false
+hooks:
+    prepend: []
+    append: [ grub-btrfs-overlayfs ]
+    remove: []
+source: "/etc/mkinitcpio.conf"
+
+# initcpio.conf
+---
+kernel: linux-lts
+be_unsafe: false
+
+### pkgs/kiri-calamares-config/etc/calamares/modules/shellprocess_kiri_keyboard.conf + /usr/lib/kiri-calamares/kiri-keyboard  (gs[keyboardLayout] and gs[keyboardVariant] are confirmed (Config.cpp 847-848; CommandList expands string GS keys). An undefined key would fail the job before it runs.)
+# shellprocess_kiri_keyboard.conf
+---
+dontChroot: true
+timeout: 30
+script:
+  - "chroot ${ROOT} /bin/bash -s -- '${gs[keyboardLayout]}' '${gs[keyboardVariant]}' < /usr/lib/kiri-calamares/kiri-keyboard"
+i18n:
+  name: "Adding the Māori keyboard layout"
+
+# /usr/lib/kiri-calamares/kiri-keyboard
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -eu
+layout=${1:-us}; variant=${2:-}
+if [ "$layout" = nz ] && [ "$variant" = mao ]; then L=nz; V=mao; else L="$layout,nz"; V="$variant,mao"; fi
+install -d /etc/X11/xorg.conf.d
+cat > /etc/X11/xorg.conf.d/00-keyboard.conf <<EOF
+Section "InputClass"
+        Identifier "system-keyboard"
+        MatchIsKeyboard "on"
+        Option "XkbLayout" "$L"
+        Option "XkbVariant" "$V"
+EndSection
+EOF
+install -d /etc/xdg
+cat > /etc/xdg/kxkbrc <<EOF
+[Layout]
+LayoutList=$L
+VariantList=$V
+Use=true
+EOF
+
+### pkgs/kiri-calamares-config/usr/lib/calamares/modules/kiri_hwdetect/main.py (key call)  (The rest is as in the first agent's draft. Confirmed: the target_env_process_output signature, CalledProcessError on a non-zero exit, kiri-hwdetect exit codes (E_PACMAN=4), and setprogress existing. Skip the job when the offline config is missing and allowOnline is false.)
+# module.desc: type job, interface python, script main.py
+# kiri_hwdetect.conf: offlineConfig: /etc/kiri/pacman-offline.conf ; allowOnline: false ; expectedLines: 400 ; timeout: 3600
+cmd = ["kiri-hwdetect", "--install", "--config", offline_conf]
+try:
+    libcalamares.utils.target_env_process_output(cmd, cb, "", timeout)
+except subprocess.CalledProcessError as e:
+    if e.returncode == 4:   # E_PACMAN: non-fatal, boots on open driver
+        libcalamares.utils.warning("kiri-hwdetect exit 4")
+        return None
+    return (_("Graphics driver setup failed"), _("kiri-hwdetect stopped with code {}.").format(e.returncode))
+
+### pkgs/kiri-calamares-config/usr/lib/kiri-calamares/kiri-snapper-setup  (Template keys and timer names confirmed in snapper 0.13.2-2. The inotify line now uses if/else, because under set -e the original '&& ... ||' form could misfire. Run it through shellprocess_kiri_snapper.conf (dontChroot: true, timeout: 300, chroot ${ROOT} /bin/bash -s < script).)
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -euo pipefail
+if [ "$(stat -f -c %T /)" != btrfs ]; then echo "root is not btrfs: no snapshots"; exit 0; fi
+mountpoint -q /.snapshots || echo "WARNING: /.snapshots is not a separate subvolume"
+install -Dm640 /usr/share/snapper/config-templates/default /etc/snapper/configs/root
+sed -i -e 's/^ALLOW_GROUPS=.*/ALLOW_GROUPS="wheel"/' \
+       -e 's/^SYNC_ACL=.*/SYNC_ACL="yes"/' \
+       -e 's/^TIMELINE_CREATE=.*/TIMELINE_CREATE="no"/' \
+       -e 's/^NUMBER_LIMIT=.*/NUMBER_LIMIT="10"/' \
+       -e 's/^NUMBER_LIMIT_IMPORTANT=.*/NUMBER_LIMIT_IMPORTANT="5"/' /etc/snapper/configs/root
+sed -i 's/^SNAPPER_CONFIGS=.*/SNAPPER_CONFIGS="root"/' /etc/conf.d/snapper
+chmod 750 /.snapshots
+systemctl enable snapper-cleanup.timer
+if [ -x /usr/bin/inotifywait ]; then systemctl enable grub-btrfsd.service; else echo "inotify-tools missing: grub-btrfsd not enabled"; fi
+snapper --no-dbus -c root create -t single -c number -d "kiriOS installed" --userdata important=yes
+grub-mkconfig -o /boot/grub/grub.cfg
+
+### pkgs/kiri-calamares-config/etc/calamares/modules/services-systemd.conf  (The 'mandatory' key is confirmed in services-systemd.conf comments. Unit names were not re-checked against the packages in this pass.)
+# SPDX-License-Identifier: CC0-1.0
+---
+units:
+  - { name: NetworkManager.service, action: enable }
+  - { name: ModemManager.service, action: enable }
+  - { name: bluetooth.service, action: enable }
+  - { name: cups.socket, action: enable }
+  - { name: avahi-daemon.service, action: enable }
+  - { name: firewalld.service, action: enable }
+  - { name: systemd-timesyncd.service, action: enable }
+  - { name: sddm.service, action: enable }
+  - { name: fstrim.timer, action: enable }
+  - { name: paccache.timer, action: enable, mandatory: false }
+  - { name: graphical.target, action: set-default }
+
+-- UNVERIFIED
+* The EOS-specific facts (settings_offline.conf order, cleaner scripts, copy_kernel, licence headers) were not re-checked in this pass; they come from the first agent's reading of github.com/endeavouros-team/calamares commit 2c81b05e8886.
+* Whether the instance ids 'unpackfs' and 'initcpio' in settings.conf, when referenced in exec without '@', resolve to the configured instance. Calamares may need 'unpackfs@unpackfs'. Check in the VM.
+* Whether packages.conf accepts an i18n name and the pacman: sub-keys from the first draft (not re-checked).
+* Whether initcpiocfg.conf uses the key 'source' (not re-checked).
+* Whether shellprocess runs host commands through /bin/sh -c, which the 'chroot ${ROOT} /bin/bash -s < script' redirection needs. Not run.
+* Whether /run/archiso/airootfs stays mounted in the live session, whether welcome always sets 'hasInternet', whether Plasma 6.8 reads /etc/xdg/kxkbrc for new users, and SDDM drop-in precedence. All need a live VM.
+* Whether writing the snapper config by hand works the same as 'snapper create-config' with @snapshots mounted. Not run in a VM.
+* Whether DKMS (nvidia-580xx-dkms) builds inside the Calamares chroot (PHASE3-HANDOVER open item).
+* Whether pacman-key --init in the chroot gets enough entropy quickly on old hardware, and whether gpgconf --kill releases the mount.
+* Whether KDE Plasma or kiri-meta already pull in 'which' transitively. Not found in base, releng or the kiri PKGBUILDs; the full Plasma dependency tree was not checked.
+* Whether the mkinitcpio libalpm script reads /etc/mkinitcpio.conf.d. mkinitcpio itself reads conf.d; deleting archiso.conf first is right either way.
+* copytoram auto conditions (under 4 GiB image, not on /dev/sr*, RAM headroom): the line range was confirmed, the exact thresholds were not re-read.

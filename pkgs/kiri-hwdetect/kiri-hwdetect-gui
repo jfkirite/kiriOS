@@ -1,0 +1,104 @@
+#!/bin/bash
+# "Check my graphics driver" for kiriOS (docs/PLAN.md §8): shows what kiri-hwdetect
+# found in plain English and, if the driver should change, installs it through
+# polkit (pkexec asks for the admin password). No terminal needed.
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+set -u
+
+HWDETECT=/usr/bin/kiri-hwdetect
+WELCOME=/usr/bin/kiri-welcome
+
+# The Welcome window has the full graphics page (download size, metered
+# question, battery check). This kdialog flow stays as the fallback when the
+# window is not installed or cannot start (docs/PHASE7-DESIGN.md §5.5).
+if [[ -x $WELCOME && ${KIRI_HWDETECT_GUI_KDIALOG:-} != 1 ]]; then
+    "$WELCOME" --page=graphics && exit 0
+fi
+TITLE='Graphics driver'
+ICON=video-display
+
+msg()   { kdialog --title "$TITLE" --icon "$ICON" --msgbox "$1"; }
+error() { kdialog --title "$TITLE" --icon "$ICON" --error "$1"; }
+
+# One run: the summary, and exit code 10 if the driver should change.
+summary=$("$HWDETECT" --status 2>&1)
+rc=$?
+
+case $rc in
+    0)
+        msg "$summary"
+        exit 0 ;;
+    10) ;;
+    *)
+        error "Sorry, the graphics check did not work.
+
+$summary"
+        exit 1 ;;
+esac
+
+kdialog --title "$TITLE" --icon "$ICON" --yes-label 'Install' --no-label 'Not now' --yesno \
+"$summary
+
+Install the recommended driver now?
+
+This can take 5 to 15 minutes on older computers. Keep the computer switched on
+(laptops: plug in the charger) until it says it is finished." || exit 0
+
+workdir=${XDG_RUNTIME_DIR:-/tmp}
+log=$(mktemp "$workdir/kiri-hwdetect-gui.XXXXXX") || log=/dev/null
+trap 'rm -f "$log"' EXIT
+
+# Busy indicator (a progress bar with no end). kdialog prints "<service> <path>".
+read -r pb_service pb_path < <(kdialog --title "$TITLE" --icon "$ICON" --progressbar \
+    'Installing the graphics driver. Please wait and keep the computer switched on...' 0 2>/dev/null)
+close_progress() {
+    [[ -n ${pb_service:-} && -n ${pb_path:-} ]] || return 0
+    dbus-send --session --type=method_call --dest="$pb_service" "$pb_path" \
+        org.kde.kdialog.ProgressDialog.close >/dev/null 2>&1 || true
+}
+
+pkexec "$HWDETECT" --install >"$log" 2>&1
+rc=$?
+close_progress
+
+case $rc in
+    0)
+        if kdialog --title "$TITLE" --icon "$ICON" --yes-label 'Restart now' --no-label 'Later' --yesno \
+            'The graphics driver is installed. Restart the computer to start using it.
+
+Restart now?'; then
+            # Ask Plasma to log out and restart (lets apps save first); fall back to systemd.
+            dbus-send --session --type=method_call --dest=org.kde.Shutdown /Shutdown \
+                org.kde.Shutdown.logoutAndReboot >/dev/null 2>&1 || systemctl reboot
+        fi ;;
+    126|127)
+        # pkexec: the password window was closed, or permission was refused.
+        msg 'Nothing was changed: the administrator password was not given.' ;;
+    3)
+        error 'Nothing was changed: installing a driver needs administrator rights.' ;;
+    11)
+        # Metered or unknown connection (kiri-hwdetect asks no questions itself).
+        if kdialog --title "$TITLE" --icon "$ICON" --yes-label 'Use my data' --no-label 'Not now' --yesno \
+            'This connection may cost money (mobile data, a hotspot, or kiriOS does not know). The driver must be downloaded.
+
+Download it anyway?'; then
+            pkexec "$HWDETECT" --install --allow-metered >"$log" 2>&1
+            rc=$?
+            case $rc in
+                0)  msg 'The graphics driver is installed. Restart the computer to start using it.' ;;
+                126|127) msg 'Nothing was changed: the administrator password was not given.' ;;
+                *)  kdialog --title "$TITLE" --icon "$ICON" --detailederror \
+                        'The graphics driver could not be installed. Your computer will still start and work.' \
+                        "$(tail -n 40 "$log" 2>/dev/null)" ;;
+            esac
+        fi ;;
+    *)
+        kdialog --title "$TITLE" --icon "$ICON" --detailederror \
+            'The graphics driver could not be installed. Your computer will still start and work.
+
+If you are online, install the latest updates first and then try again. If it still fails, show the details below to your IT support.' \
+            "$(tail -n 40 "$log" 2>/dev/null)" ;;
+esac
+exit 0

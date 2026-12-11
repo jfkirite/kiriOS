@@ -1,0 +1,5 @@
+# Live session: the "Welcome to kiriOS" window does not open by itself (it is
+# still in the menu, with a "You are trying kiriOS" banner). Installed systems
+# open it once at the first sign-in. docs/PHASE7-DESIGN.md §11.
+[General]
+ShowOnStartup=false

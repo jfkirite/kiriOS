@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Updates
+GenericName=Software updates
+Comment=Check for and install updates for kiriOS and your apps
+Exec=kiri-update
+Icon=system-software-update
+Terminal=false
+Categories=System;Settings;
+Keywords=update;upgrade;undo;rollback;usb;

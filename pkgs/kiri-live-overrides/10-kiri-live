@@ -1,0 +1,5 @@
+# kiriOS LIVE ISO only (package kiri-live-overrides, removed by the installer).
+# The live user may do anything as root without a password, as on every
+# live/installer medium: there is no password to type, and nothing on the
+# live system is kept after a restart. Installed systems never get this file.
+live ALL=(ALL:ALL) NOPASSWD: ALL

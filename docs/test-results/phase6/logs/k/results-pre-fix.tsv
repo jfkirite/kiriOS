@@ -1,0 +1,5 @@
+time	test	fw	outcome	failed_checks	notes
+2026-12-09T02:18:41	K0-uefi	uefi	FAIL	6	T (transaction started -> install unit end) = 134s
+2026-12-09T02:28:55	K0-uefi	uefi	PASS	0	T (transaction started -> install unit end) = 181s
+2026-12-09T02:30:40	K3a-uefi	uefi	PASS	0	
+2026-12-09T02:32:15	K1-uefi	uefi	FAIL	5	plan download 2154301069 B; still to fetch after the cut 0 B;second download fetched  B (expected exactly the remaining 0 B)

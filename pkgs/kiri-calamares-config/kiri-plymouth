@@ -1,0 +1,64 @@
+#!/bin/bash
+# kiri-plymouth TARGET-ROOT: make the kiriOS boot splash (Plymouth theme
+# "kirios", package kiri-branding) the theme of the installed system.
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Why: Arch's plymouth package defaults to the "bgrt" theme, which shows the
+# Arch Linux logo when the firmware has no logo of its own (QEMU, many older
+# PCs). CLAUDE.md §1 forbids the Arch logo in our branding.
+#
+# How, without overwriting a file owned by an Arch package: plymouthd reads its
+# theme only from /etc/plymouth/plymouthd.conf ("Administrator customizations
+# go in this file"; a backup= file of extra/plymouth, so pacman keeps our
+# change and writes .pacnew on upgrades) and /usr/share/plymouth/plymouthd.defaults
+# (distribution defaults, overwritten on upgrades). There is no drop-in
+# directory. So the installer sets the theme the way an administrator would,
+# with plymouth's own tool, plymouth-set-default-theme (without -R: the
+# initcpio step that runs right after this one builds the initramfs, and
+# mkinitcpio's plymouth hook copies the configured theme into it).
+#
+# Order (settings.conf): after initcpiocfg (which adds the plymouth hook),
+# before initcpio (which runs mkinitcpio -P). Safe to run twice.
+# Never stops the install: a missing theme is logged as a warning.
+
+set -u
+KIRI_STEP=kiri-plymouth
+. "$(dirname "$(readlink -f "$0")")/kiri-common.sh"
+kiri_root "${1:-}"
+
+THEME=kirios
+conf=/etc/plymouth/plymouthd.conf
+
+if [ ! -x "$ROOT/usr/bin/plymouth-set-default-theme" ]; then
+    log "plymouth is not installed on the target; nothing to do"
+    exit 0
+fi
+if [ ! -f "$ROOT/usr/share/plymouth/themes/$THEME/$THEME.plymouth" ]; then
+    warn "theme '$THEME' not found on the target (is kiri-branding installed?); boot splash not changed"
+    exit 0
+fi
+
+current=$(in_target plymouth-set-default-theme 2>/dev/null || true)
+if [ "$current" = "$THEME" ] && [ "${KIRI_CALAMARES_TEST:-0}" != 1 ]; then
+    log "boot splash is already '$THEME'"
+    exit 0
+fi
+
+if in_target plymouth-set-default-theme "$THEME"; then
+    log "boot splash set to '$THEME' in $conf (was '${current:-unknown}')"
+else
+    warn "plymouth-set-default-theme $THEME failed; boot splash not changed"
+    exit 0
+fi
+
+# Check what plymouthd will read.
+if [ "${KIRI_CALAMARES_TEST:-0}" != 1 ]; then
+    now=$(in_target plymouth-set-default-theme 2>/dev/null || true)
+    if [ "$now" = "$THEME" ]; then
+        log "checked: plymouth-set-default-theme reports '$now'"
+    else
+        warn "theme is '$now' after setting '$THEME'"
+    fi
+fi
+exit 0

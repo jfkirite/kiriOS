@@ -1,0 +1,52 @@
+# Monthly (or by hand): build the kiriOS ISO from the published [kiri] repo, smoke-boot it,
+# sign the checksum, and upload everything as a DRAFT release. The owner publishes by hand.
+# Free runners have ~14 GB free after clean-up; the build needs roughly 15-20 GB. If it runs
+# out of space, use a self-hosted runner (docs/RELEASE.md).
+name: iso
+on:
+  schedule:
+    - cron: '23 4 1 * *'   # 1st of each month, 04:23 UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - name: Free disk space on the runner
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune -af >/dev/null
+          df -h /
+      - uses: actions/checkout@v4
+      - name: Download the [kiri] repo
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: mkdir -p repo-in && gh release download repo -D repo-in
+      - name: Build and smoke-test in an Arch container
+        run: >
+          docker run --rm --privileged -v "$PWD:/src" -v /dev:/dev
+          archlinux:latest bash /src/scripts/ci/in-container.sh iso
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: smoke-screenshots, path: out-ci/shots }
+      - name: Sign the checksum
+        env:
+          KIRI_SIGNING_KEY_B64: ${{ secrets.KIRI_SIGNING_KEY_B64 }}
+          KIRI_SIGNING_PASSPHRASE: ${{ secrets.KIRI_SIGNING_PASSPHRASE }}
+        run: |
+          export GNUPGHOME=$(mktemp -d)
+          echo "$KIRI_SIGNING_KEY_B64" | base64 -d | gpg --batch --import
+          for f in out-ci/*.sha256; do
+            gpg --batch --pinentry-mode loopback --passphrase "$KIRI_SIGNING_PASSPHRASE" \
+                --detach-sign --armor "$f"
+          done
+          rm -rf "$GNUPGHOME"
+      - name: Upload as a draft release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          v=$(date -u +%Y.%m)
+          gh release create "v$v-draft-${{ github.run_number }}" --draft \
+            --title "kiriOS $v (draft)" \
+            --notes "Built from the [kiri] repo and Arch on $(date -u +%F). Check with: sha256sum -c *.sha256 and gpg --verify *.sha256.asc. Test it (docs/RELEASE.md) before publishing." \
+            out-ci/*.iso out-ci/*.sha256 out-ci/*.sha256.asc

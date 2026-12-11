@@ -1,0 +1,4 @@
+2026-12-09T10:45:29 HEAD /repo/archlinux/core/os/x86_64/core.db 130989 corrupted=False
+2026-12-09T10:45:37 HEAD /repo/archlinux/core/os/x86_64/core.db 130989 corrupted=False
+2026-12-09T10:45:38 GET /repo/archlinux/core/os/x86_64/archlinux-keyring-20261204-1-any.pkg.tar.zst 1273506 corrupted=True
+2026-12-09T10:45:38 GET /repo/archlinux/core/os/x86_64/archlinux-keyring-20261204-1-any.pkg.tar.zst.sig 119 corrupted=False

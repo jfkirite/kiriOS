@@ -1,0 +1,24 @@
+# kiriOS install script for nvidia-580xx-utils (replaces the AUR version, which
+# ran "systemctl enable" directly and re-checked an old version on upgrade).
+# Works offline inside a chroot / pacstrap / Calamares target; never fails the
+# transaction; never restarts anything.
+
+_units='nvidia-suspend.service nvidia-hibernate.service nvidia-resume.service nvidia-suspend-then-hibernate.service'
+
+post_install() {
+    # Enable once, from our preset file
+    # (/usr/lib/systemd/system-preset/80-kiri-nvidia-580xx-utils.preset).
+    # Upgrades leave the user's choice alone.
+    systemctl preset ${_units} >/dev/null 2>&1 || true
+}
+
+pre_remove() {
+    # Same as Arch's nvidia-utils: disable the helpers when the driver goes away
+    # (also when kiri-hwdetect swaps it for nvidia-utils or nouveau).
+    local u
+    for u in ${_units}; do
+        if systemctl is-enabled --quiet "${u}" 2>/dev/null; then
+            systemctl disable --quiet "${u}" >/dev/null 2>&1 || true
+        fi
+    done
+}

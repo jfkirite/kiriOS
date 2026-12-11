@@ -1,0 +1,70 @@
+[10:53:16] XT-START remedy-unowned-kiri12
+    | >> aged-uefi-Xrem: started AGED-UEFI VM, pid 402629, user-mode network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-Xrem/serial.log
+[10:53:32] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts
+>> aged-uefi-Xrem: booted after 15s of waiting
+    | (8/8) Performing snapper post snapshots for the following configurations...
+    | ==> root: 4
+    | kiri-update 2026.12.09-12
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+    | K: mirrors=Server = http://10.0.2.2:9131/repo/d1/$repo/os/$arch Server = http://10.0.2.2:8091/rem1 
+    | K: nm-metered=u 2
+    | ==> root: 6
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | error: No package owns /usr/share/kiri-test/conflict.txt
+    | K: mirrors=Server = http://10.0.2.2:9131/repo/d1/$repo/os/$arch Server = http://10.0.2.2:8091/rem2-nofix 
+    | K: check={"code": "ok", "result": {"blocked": false, "changed": true, "check_bytes": 9259136, "count": 390, "download_bytes": 2163262956, "held": false}, "verb": "check"}
+    | K: plan count=390 held=False reasons=[] remedies=[] blocked=None conflict_check=ok
+    | [exit 0]
+[10:53:47] NOTE: check: plan count=390 held=False reasons=[] remedies=[] blocked=None conflict_check=ok -- a FILE conflict is not seen by the prepare-only check (libalpm checks files only at commit); design 4.2 accepts that it is found at install with nothing changed
+    | K: fp=93b770976059d9bf
+    | K: dl={"code": "ok", "result": {"apps": null, "system_bytes": 2163262956}, "verb": "download"}
+    | K: install={"code": "needs-maintainer", "detail": {"changed": false, "keyrings_updated": true, "output": "24-5  vlc-plugin-mpeg2-3.0.24-5  vlc-plugin-mpg123-3.0.24-5  vlc-plugin-mtp-3.0.24-5  vlc-plugin-musepack-3.0.24-5  vlc-plugin-nfs-3.0.24-5  vlc-plugin-not
+    | K: inst2 code=needs-maintainer changed=False keyrings_updated=True
+    | K: fp=93b770976059d9bf
+    | kiri-test-b 1-1
+    | ls: cannot access '/boot/grub/kiri-recovery.cfg': No such file or directory
+    | K: journal=aborted
+    | archlinux-keyring 20261204-1
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | Job for kiri-update-install.service failed because the control process exited with error code.
+    | See "systemctl status kiri-update-install.service" and "journalctl -xeu kiri-update-install.service" for details.
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+[10:54:37] PASS: install refused ('needs a fix': "code": "needs-maintainer"), nothing changed
+    | K: mirrors=Server = http://10.0.2.2:9131/repo/d1/$repo/os/$arch Server = http://10.0.2.2:8091/rem2-fix 
+    | K: check={"code": "ok", "result": {"blocked": false, "changed": true, "check_bytes": 11979, "count": 390, "download_bytes": 5624, "held": false}, "verb": "check"}
+    | K: plan count=390 held=False reasons=[] remedies=[{'news': 'kiri-test-conflict', 'ops': [{'globs': ['/usr/share/kiri-test/conflict.txt'], 'op': 'overwrite'}], 'status': 'cleared-with-remedy'}] blocked=None conflict_check=ok
+    | [exit 0]
+[10:54:48] PASS: with the overwrite remedy in the signed policy: not held, not blocked, remedy applied in the plan
+    | K: dl={"code": "ok", "result": {"apps": null, "system_bytes": 0}, "verb": "download"}
+    | K: install={"code": "ok", "result": {"apps": null, "phase": "done", "restart_needed": true}, "verb": "finish"}
+    | K: journal=done
+    | kiri-test-b 1-2
+    | /usr/share/kiri-test/conflict.txt is owned by kiri-test-b 1-2
+    | [2026-12-09T10:53:36-1000] [PACMAN] Running 'pacman --noconfirm -U http://10.0.2.2:8091/rem1/kiri-test-b-1-1-any.pkg.tar.zst'
+    | [2026-12-09T10:53:36-1000] [ALPM] installed kiri-test-b (1-1)
+    | [2026-12-09T10:54:55-1000] [PACMAN] Running 'pacman --noprogressbar --color never -Su --noconfirm --overwrite /usr/share/kiri-test/conflict.txt'
+    | [2026-12-09T10:56:01-1000] [ALPM] upgraded kiri-test-b (1-1 -> 1-2)
+    | 6,post,5,kiri-test-b
+    | 8,pre,,Before update
+    | 9,post,8,After update
+    | error: package 'kiri-test-a' was not found
+    | [exit 0]
+[10:58:02] PASS: install with the remedy succeeded inside the snapshot window (journal done, conflict.txt now owned by kiri-test-b 1-2)
+[10:58:07] XT-RESULT remedy-unowned-kiri12: PASS

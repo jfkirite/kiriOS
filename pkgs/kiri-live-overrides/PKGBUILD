@@ -1,0 +1,82 @@
+# Maintainer: kiriOS project
+#
+# Everything that must exist ONLY in the kiriOS live session (PHASE4-DESIGN.md
+# "Live-only files"). Installed systems are made by copying the live system,
+# and Calamares' packages@kiri_removelive step then runs
+# 'pacman -Rs kiri-live-overrides', so pacman removes every file below from
+# the installed PC. Per-user live settings live in /home/live in the ISO
+# profile instead (the installer deletes that home with the live user).
+#
+#   /etc/plasmalogin.conf.d/50-kiri-live.conf   auto-login of user "live"
+#   /etc/sudoers.d/10-kiri-live                 passwordless sudo for "live"
+#   /usr/share/polkit-1/rules.d/49-kiri-live.rules
+#                                               no password prompts for "live";
+#                                               internal disks never mounted
+#   /usr/share/applications/kiri-install.desktop "Install kiriOS" (menu, and
+#                                               the desktop icon links to it)
+#   /usr/bin/kiri-install-launcher              starts Calamares as root under
+#                                               Plasma Wayland (see the script)
+#   /usr/lib/systemd/journald.conf.d/50-kiri-live.conf  logs in RAM (releng)
+#   /usr/lib/systemd/logind.conf.d/50-kiri-live.conf    no lid/key suspend (releng)
+#   /etc/xdg/autostart/kiri-live-screenreader.desktop and
+#   /usr/lib/kiri-live-overrides/kiri-live-screenreader
+#                                               Orca screen reader when booted
+#                                               with the speech entry (D8)
+#
+# Do NOT install this on a normal PC: it gives a user named "live" root
+# without a password.
+
+pkgname=kiri-live-overrides
+pkgver=2026.12.08
+pkgrel=1
+pkgdesc='kiriOS: live ISO session only (auto-login, no password prompts, Install kiriOS icon); removed by the installer'
+arch=('any')
+url='https://kirios.invalid/'   # TODO: project URL once hosting is decided
+license=('GPL-3.0-or-later')
+depends=(
+    'calamares' 'kiri-calamares-config'   # the installer the icon starts
+    'plasma-login-manager'                # reads our auto-login drop-in
+    'sudo' 'polkit'                       # our sudoers drop-in and polkit rule
+    'kdialog'                             # the launcher's error messages
+    'procps-ng'                           # pgrep: one installer at a time
+    'orca' 'kconfig'                      # screen reader + kwriteconfig6 (speech boot)
+    'systemd'                             # busctl: accessibility bus address
+)
+source=(
+    '50-kiri-live.conf'
+    '10-kiri-live'
+    '49-kiri-live.rules'
+    'kiri-install.desktop'
+    'kiri-install-launcher'
+    'journald-50-kiri-live.conf'
+    'logind-50-kiri-live.conf'
+    'kiri-live-screenreader'
+    'kiri-live-screenreader.desktop'
+)
+sha256sums=(
+    '909e3d1518fcb5400998c767fd5eac3f361d09adedb5800f36ce5abc3a171398'
+    '701c1eb43aee0ab506e92e59342c5d8a985ed27249974f77a53d7c67cdb1e2b9'
+    '7ae67a32f5a27e50cb909a0bfe1847305844361d4031bd2687b37148d47525f0'
+    '829e030c080b7977ccf8921f9eeee4f2fe7f3d2cd19545b896f258a0fd34a6e0'
+    '3947bd624fdb90e491499d4adc2bc4921fdcf15dab16d0c1a340a9fd409dd6c3'
+    'c2a18ff106f1c894806321ab1921543d8493fc012957643e203d3d0d9c7e5332'
+    '0f380b2673bb0360d3092521975e446ed13f0f9f6c4b1a0ddf85e4f993d6b086'
+    'e61e84b03743a6c8b2861e08ff2e024c0489bed2d6cfd53d6595e15891b8655b'
+    'f01b87ff118b38f90d2f2e3fe65d943ee1bc7382fec3ae9163cf2a7c0ff7e1c1'
+)
+
+package() {
+    install -Dm644 50-kiri-live.conf "${pkgdir}/etc/plasmalogin.conf.d/50-kiri-live.conf"
+    # sudo ships /etc/sudoers.d as 0750 root:root; match it so pacman sees no
+    # permission conflict. sudo ignores drop-ins that are not 0440 (or 0400).
+    install -dm750 "${pkgdir}/etc/sudoers.d"
+    install -m440 10-kiri-live "${pkgdir}/etc/sudoers.d/10-kiri-live"
+    # Directory mode 755 matches extra/polkit 128 (and kiri-desktop-defaults).
+    install -Dm644 49-kiri-live.rules "${pkgdir}/usr/share/polkit-1/rules.d/49-kiri-live.rules"
+    install -Dm644 kiri-install.desktop "${pkgdir}/usr/share/applications/kiri-install.desktop"
+    install -Dm755 kiri-install-launcher "${pkgdir}/usr/bin/kiri-install-launcher"
+    install -Dm644 journald-50-kiri-live.conf "${pkgdir}/usr/lib/systemd/journald.conf.d/50-kiri-live.conf"
+    install -Dm644 logind-50-kiri-live.conf "${pkgdir}/usr/lib/systemd/logind.conf.d/50-kiri-live.conf"
+    install -Dm755 kiri-live-screenreader "${pkgdir}/usr/lib/kiri-live-overrides/kiri-live-screenreader"
+    install -Dm644 kiri-live-screenreader.desktop "${pkgdir}/etc/xdg/autostart/kiri-live-screenreader.desktop"
+}

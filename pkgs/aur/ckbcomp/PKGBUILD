@@ -1,0 +1,46 @@
+# Maintainer: kiriOS project
+# Vendored for kiriOS [kiri] from the AUR recipe https://aur.archlinux.org/packages/ckbcomp
+# (https://aur.archlinux.org/cgit/aur.git/tree/?h=ckbcomp, 1.249-1) on 2026-12-08; reviewed:
+# same Debian console-setup 1.249 tag tarball from salsa.debian.org over https, same
+# sha256 (recomputed on kirios-build 2026-12-08); dropped the unused makedepends=git;
+# depends moved to the top level and xkeyboard-config added (ckbcomp reads the layouts
+# from /usr/share/X11/xkb); the copyright/licence file is now installed.
+# If salsa ever regenerates the tag tarball and the checksum changes, the same release
+# is at https://deb.debian.org/debian/pool/main/c/console-setup/console-setup_1.249.tar.xz
+# (and permanently on snapshot.debian.org).
+#
+# LIVE ISO ONLY. ckbcomp is a small Perl script that Calamares' keyboard page runs to
+# draw the keyboard preview picture (without it only the picture is missing). It is not
+# in the Arch repos. The installer's packages@kiri_removelive step removes it from the
+# installed system together with calamares. Implements docs/PHASE4-DESIGN.md
+# "Calamares > Packages", docs/PLAN.md §4 and CLAUDE.md rule 10.
+# Upstream licence of ckbcomp: GPL-2.0-or-later (header of Keyboard/ckbcomp).
+#
+# Mirror the source tarball with each [kiri] release (GPL-2.0 section 3 source offer;
+# e.g. makepkg --allsource).
+#
+# Original recipe credits:
+# Maintainer: aur.chaotic.cx
+# Contributor: Nissar Chababy <funilrys at outlook dot com>
+# Contributor: Jeroen Bollen <jbinero at gmail dot comau>
+
+pkgname=ckbcomp
+pkgver=1.249
+pkgrel=1
+pkgdesc="Compile a XKB keyboard description to a keymap suitable for loadkeys or kbdcontrol"
+arch=('any')
+url="https://salsa.debian.org/installer-team/console-setup"
+license=('GPL-2.0-or-later')
+depends=('perl' 'xkeyboard-config')
+_pkgsrc="console-setup-$pkgver"
+source=("$_pkgsrc.tar.gz::$url/-/archive/$pkgver/$_pkgsrc.tar.gz")
+sha256sums=('15570cf19f6251da4c7e0a25745da7b8a7ab27092484ba166039d5da2b06c093')
+
+package() {
+  cd "$_pkgsrc"
+  # Only the one script: the rest of console-setup (fonts, setupcon, udev and
+  # init scripts) is Debian's console setup, which Arch does differently.
+  install -Dm755 Keyboard/ckbcomp -t "$pkgdir/usr/bin/"
+  # Debian's copyright file names who holds the copyright on ckbcomp and its terms.
+  install -Dm644 COPYRIGHT "$pkgdir/usr/share/licenses/$pkgname/COPYRIGHT"
+}

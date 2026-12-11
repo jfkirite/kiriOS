@@ -1,0 +1,124 @@
+#!/bin/bash
+# kiri-keyboard TARGET-ROOT: add the NZ Maori layout as a second keyboard
+# layout on the installed system, switchable from the panel.
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Why: Cook Islands Maori names and words need macrons (a e i o u with a bar).
+# The xkb layout "nz" variant "mao" types them with right Alt+vowel. Calamares'
+# keyboard page sets ONE layout (default: us); this step keeps that choice
+# first and adds nz(mao) second (CLAUDE.md §5).
+#
+# Runs after Calamares' keyboard and localecfg steps (shellprocess@kiri_keyboard).
+# It reads the layout the user chose from the file Calamares just wrote,
+# /etc/X11/xorg.conf.d/00-keyboard.conf, instead of passing ${gs[...]}
+# variables through shellprocess: an undefined variable there would stop the
+# whole install before the command even starts.
+#
+# Writes (both are unowned by any package):
+#   /etc/X11/xorg.conf.d/00-keyboard.conf  the system keyboard, the same file
+#       and format systemd-localed uses, so "localectl" and X11 sessions agree
+#   /etc/xdg/kxkbrc  the default for every Plasma user. KWin (Wayland) builds
+#       its keymap from kxkbrc [Layout]: LayoutList, VariantList, Model, and
+#       Options only when ResetOldOptions=true (kwin 6.8.4 src/xkb.cpp).
+#       Key names checked against plasma-desktop 6.8.4
+#       kcms/keyboard/keyboardsettings.kcfg. With two layouts the Plasma
+#       keyboard-layout indicator shows itself in the system tray (applet
+#       status is Active only with more than one layout), so users switch with
+#       a click; Win+Space (grp:win_space_toggle) also switches, as on Windows.
+# vconsole.conf (text console) is left to Calamares: one layout is enough there.
+#
+# Safe to run twice: nz(mao) is only added when it is not there yet.
+
+set -u
+KIRI_STEP=kiri-keyboard
+# shellcheck source=kiri-common.sh
+. "$(dirname "$(readlink -f "$0")")/kiri-common.sh"
+kiri_root "${1:-}"
+
+xorg_conf=/etc/X11/xorg.conf.d/00-keyboard.conf
+kxkbrc=/etc/xdg/kxkbrc
+switch_option=grp:win_space_toggle
+
+# xorg_value KEY: the value of Option "KEY" "value" in Calamares' file.
+xorg_value() {
+    [ -f "$ROOT$xorg_conf" ] || return 0
+    sed -n "s/^[[:space:]]*Option[[:space:]]*\"$1\"[[:space:]]*\"\([^\"]*\)\".*/\1/p" \
+        "$ROOT$xorg_conf" | head -n 1
+}
+
+layouts=$(xorg_value XkbLayout)
+variants=$(xorg_value XkbVariant)
+model=$(xorg_value XkbModel)
+options=$(xorg_value XkbOptions)
+if [ -z "$layouts" ]; then
+    warn "$xorg_conf has no layout; assuming the default 'us'"
+    layouts=us
+    variants=
+fi
+[ -n "$model" ] || model=pc105
+log "chosen keyboard: layout '$layouts', variant '$variants', model '$model'"
+
+# Split into arrays. Calamares itself may already have written two layouts
+# (for non-Latin layouts it adds "us" second, with a switching option).
+IFS=, read -r -a L <<<"$layouts"
+IFS=, read -r -a V <<<"$variants"
+while [ "${#V[@]}" -lt "${#L[@]}" ]; do V+=(""); done
+
+have_mao=0
+for i in "${!L[@]}"; do
+    if [ "${L[$i]}" = nz ] && [ "${V[$i]}" = mao ]; then have_mao=1; fi
+done
+if [ "$have_mao" = 1 ]; then
+    log "NZ Maori layout is already in the list"
+elif [ "${#L[@]}" -ge 4 ]; then
+    # xkb allows at most four layouts at once.
+    warn "already ${#L[@]} layouts; not adding NZ Maori"
+else
+    L+=(nz)
+    V+=(mao)
+    log "added the NZ Maori layout (nz, variant mao) as layout ${#L[@]}"
+fi
+
+# Keep any options Calamares chose; add our switch key only when no layout
+# switching option (grp:...) is set yet.
+case ",$options," in
+    *,grp:*) ;;
+    *) options=${options:+$options,}$switch_option ;;
+esac
+
+layouts=$(IFS=,; echo "${L[*]}")
+variants=$(IFS=,; echo "${V[*]}")
+
+mkdir -p "$ROOT${xorg_conf%/*}" || die "cannot create ${xorg_conf%/*}"
+cat > "$ROOT$xorg_conf" <<EOF || die "cannot write $xorg_conf"
+# Written by the kiriOS installer (kiri-keyboard). Same format as
+# systemd-localed: change it with "localectl set-x11-keymap" or in
+# System Settings > Keyboard.
+Section "InputClass"
+        Identifier "system-keyboard"
+        MatchIsKeyboard "on"
+        Option "XkbLayout" "$layouts"
+        Option "XkbModel" "$model"
+        Option "XkbVariant" "$variants"
+        Option "XkbOptions" "$options"
+EndSection
+EOF
+log "wrote $xorg_conf (layouts '$layouts', variants '$variants', options '$options')"
+
+mkdir -p "$ROOT${kxkbrc%/*}" || die "cannot create ${kxkbrc%/*}"
+cat > "$ROOT$kxkbrc" <<EOF || die "cannot write $kxkbrc"
+# kiriOS default keyboard layouts for every Plasma user (kiri-keyboard).
+# Users change them in System Settings > Keyboard > Layouts.
+[Layout]
+LayoutList=$layouts
+VariantList=$variants
+Model=$model
+Options=$options
+ResetOldOptions=true
+SwitchMode=Global
+Use=true
+EOF
+chmod 644 "$ROOT$xorg_conf" "$ROOT$kxkbrc"
+log "wrote $kxkbrc"
+exit 0

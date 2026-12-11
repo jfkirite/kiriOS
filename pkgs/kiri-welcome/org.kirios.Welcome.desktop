@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to kiriOS
+GenericName=Welcome
+Comment=Printers, apps, video calls, shared folders, Windows drives and more
+Exec=/usr/bin/kiri-welcome
+Icon=org.kirios.Welcome
+Terminal=false
+StartupNotify=true
+Categories=System;
+Keywords=welcome;kiriOS;printer;scanner;apps;Zoom;Teams;WhatsApp;shared folder;Windows;NTFS;graphics;driver;country;time zone;

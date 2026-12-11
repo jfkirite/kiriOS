@@ -1,0 +1,44 @@
+time	test	fw	outcome	failed_checks	notes
+2026-12-09T03:59:27	K0-uefi	uefi	PASS	0	T (transaction started -> install unit end) = 133s
+2026-12-09T04:06:31	K1-uefi	uefi	PASS	0	plan download 2154301069 B; still to fetch after the cut 1560083164 B;on disk at the cut 663362481 B; kept after the reboot 594217905 B;second download fetched 1560083164 B (expected exactly the remaining 1560083164 B)
+2026-12-09T04:07:30	K6-uefi	uefi	PASS	0	
+2026-12-09T04:12:24	K2a-uefi	uefi	PASS	0	
+2026-12-09T04:15:45	K7-uefi	uefi	PASS	0	
+2026-12-09T04:18:01	K2b-uefi	uefi	PASS	0	
+2026-12-09T04:23:58	K-g-uefi	uefi	PASS	0	
+2026-12-09T04:26:09	K8-uefi	uefi	PASS	0	
+2026-12-09T04:30:42	K3a-uefi	uefi	PASS	0	
+2026-12-09T04:36:04	K9-uefi	uefi	PASS	0	
+2026-12-09T04:36:59	K3b-uefi	uefi	PASS	0	
+2026-12-09T04:43:57	K3-uefi	uefi	PASS	0	
+2026-12-09T04:46:08	K9b-uefi	uefi	PASS	0	
+2026-12-09T04:50:55	K9c-uefi	uefi	PASS	0	
+2026-12-09T04:51:13	K4-uefi	uefi	PASS	0	
+2026-12-09T04:55:35	K10-uefi	uefi	FAIL	13	
+2026-12-09T04:58:43	K5-uefi	uefi	PASS	0	
+2026-12-09T05:04:47	K12-uefi	uefi	FAIL	3	
+2026-12-09T05:14:13	K10-uefi	uefi	PASS	0	
+2026-12-09T05:14:52	K12-uefi	uefi	FAIL	6	
+2026-12-09T05:28:45	K12-uefi	uefi	FAIL	1	normal entry refused by GRUB (no kernel on @ during the transaction); back to the menu
+2026-12-09T05:34:40	K11-uefi-052718	uefi	PASS	0	K11 delay 37.2s after transaction started;first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3
+2026-12-09T05:43:40	K11-uefi-053440	uefi	PASS	0	K11 delay 91.1s after transaction started;first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3
+2026-12-09T05:44:21	K12-uefi	uefi	PASS	0	normal entry refused by GRUB (no kernel on @ during the transaction); back to the menu
+2026-12-09T05:47:23	K11-uefi-054436	uefi	PASS	0	K11 delay 83.8s after transaction started;first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3
+2026-12-09T05:50:02	K11-uefi-054723	uefi	PASS	0	K11 delay 60.1s after transaction started;first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3
+2026-12-09T05:50:33	K11-uefi-054340	uefi	PASS	0	K11 delay 3.2s after transaction started;first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3
+2026-12-09T05:52:40	K11-uefi-055033	uefi	PASS	0	K11 delay 31.0s after transaction started;first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3
+2026-12-09T05:52:44	K11-uefi-055002	uefi	PASS	0	K11 delay 71.9s after transaction started;first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3
+2026-12-09T05:54:57	K11-uefi-055244	uefi	PASS	0	K11 delay 43.3s after transaction started;first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3
+2026-12-09T05:56:10	K11-uefi-055240	uefi	PASS	0	K11 delay 124.5s after transaction started;first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3
+2026-12-09T05:56:46	K11-uefi-055457	uefi	PASS	0	K11 delay 16.7s after transaction started;first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3
+2026-12-09T06:03:45	K3-bios	bios	PASS	0	
+2026-12-09T06:05:08	K11-bios-055659	bios	PASS	0	K11 delay 73.9s after transaction started;first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3
+2026-12-09T06:06:51	K11-bios-060508	bios	PASS	0	K11 delay 24.5s after transaction started;first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3
+2026-12-09T06:08:11	K11-bios-060651	bios	PASS	0	K11 delay 0.7s after transaction started;first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3
+2026-12-09T06:25:17	K5-bios	bios	PASS	0	
+2026-12-09T06:25:54	K10-bios	bios	PASS	0	
+2026-12-09T06:33:46	K8-bios	bios	PASS	0	
+2026-12-09T06:40:05	K0-uefi	uefi	PASS	0	T (transaction started -> install unit end) = 178s
+2026-12-09T06:42:51	K11-uefi-063537	uefi	PASS	0	K11 delay 46.5s after transaction started;first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3
+2026-12-09T06:47:04	K11-uefi-064251	uefi	PASS	0	K11 delay 167.7s after transaction started;first boot: subvol=@snapshots/3/snapshot; journal phase=installing pre=3
+2026-12-09T06:47:29	K4-uefi	uefi	PASS	0	

@@ -1,0 +1,12 @@
+# kiriOS: when to consider an automatic check (the service decides whether to run).
+[Unit]
+Description=kiriOS: automatic update check
+ConditionPathExists=!/run/archiso
+
+[Timer]
+OnBootSec=20min
+OnUnitActiveSec=6h
+RandomizedDelaySec=1h
+
+[Install]
+WantedBy=timers.target

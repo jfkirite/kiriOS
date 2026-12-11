@@ -1,0 +1,32 @@
+# kiriOS LIVE session only: never dim, blank or suspend, and ignore the laptop
+# lid, so an install is never interrupted (the live system runs from RAM and
+# the USB stick; sleeping in the middle of copying files can break it).
+# Keys checked in powerdevil v6.8.4 PowerDevilProfileSettings.kcfg and
+# daemon/powerdevilenums.h (0 = NoAction); profile ids AC, Battery and
+# LowBattery checked in daemon/powerdevilcore.cpp.
+[AC][Display]
+DimDisplayWhenIdle=false
+TurnOffDisplayWhenIdle=false
+LockBeforeTurnOffDisplay=false
+
+[AC][SuspendAndShutdown]
+AutoSuspendAction=0
+LidAction=0
+
+[Battery][Display]
+DimDisplayWhenIdle=false
+TurnOffDisplayWhenIdle=false
+LockBeforeTurnOffDisplay=false
+
+[Battery][SuspendAndShutdown]
+AutoSuspendAction=0
+LidAction=0
+
+[LowBattery][Display]
+DimDisplayWhenIdle=false
+TurnOffDisplayWhenIdle=false
+LockBeforeTurnOffDisplay=false
+
+[LowBattery][SuspendAndShutdown]
+AutoSuspendAction=0
+LidAction=0

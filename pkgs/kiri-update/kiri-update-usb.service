@@ -1,0 +1,14 @@
+# kiriOS (user unit): a USB drive was plugged in (pulled in by the udev rule
+# 70-kiri-update-usb.rules through SYSTEMD_USER_WANTS, in the session of every
+# logged-in user). Waits up to 60 s for the drive to be mounted; if it carries
+# kiriOS updates (kiriOS-updates/manifest.json) the user has not been shown yet,
+# the tray offers "Updates found on this USB stick" (design §7). Runs as the
+# user, reads only the user's own /run/media/<user>; nothing is copied or
+# installed until the user chooses to.
+[Unit]
+Description=kiriOS: look for updates on a plugged-in USB stick
+ConditionPathExists=!/run/archiso
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/kiri-update --tray-if-needed --usb-wait=60

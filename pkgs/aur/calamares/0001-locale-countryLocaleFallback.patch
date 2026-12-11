@@ -1,0 +1,76 @@
+kiriOS modification of Calamares 3.4.3 (GPL-3.0-or-later), 2026-12-08.
+
+locale: add `countryLocaleFallback` (country code -> locale) to locale.conf.
+Why: the locale page guesses the locale from the interface language plus the
+time zone's country. The Cook Islands (CK), Niue (NU) and Tokelau (TK) have no
+glibc locale, so English + Pacific/Rarotonga became en_US (US dollars, US
+dates). With `countryLocaleFallback: { CK: en_NZ.UTF-8 }` the guess becomes
+en_NZ, which is what those countries use (NZ dollar). Applies only when the
+language matches; the user can still change it on the page. Candidate for
+upstreaming.
+
+diff -ru a/src/modules/locale/Config.cpp b/src/modules/locale/Config.cpp
+--- a/src/modules/locale/Config.cpp	2026-09-09 10:31:23.000000000 -1000
++++ b/src/modules/locale/Config.cpp	2026-12-08 20:46:13.403208186 -1000
+@@ -9,6 +9,7 @@
+ 
+ #include "Config.h"
+ 
++#include "LocaleNames.h"
+ #include "SetTimezoneJob.h"
+ 
+ #include "GlobalStorage.h"
+@@ -326,6 +327,15 @@
+     {
+         lang = QLocale().name();
+     }
++    // Countries without a locale of their own (e.g. the Cook Islands) can name
++    // the locale they really use (en_NZ.UTF-8), if the language is the same.
++    const QString fallback = Calamares::getString( m_countryLocaleFallback, currentLocation()->country() );
++    if ( !fallback.isEmpty()
++         && LocaleNameParts::fromName( fallback ).language == LocaleNameParts::fromName( lang ).language )
++    {
++        const auto parts = LocaleNameParts::fromName( fallback );
++        return LocaleConfiguration::fromLanguageAndLocation( fallback, supportedLocales(), parts.country );
++    }
+     return LocaleConfiguration::fromLanguageAndLocation( lang, supportedLocales(), currentLocation()->country() );
+ }
+ 
+@@ -519,6 +529,8 @@
+     getAdjustLiveTimezone( configurationMap, m_adjustLiveTimezone );
+     getStartingTimezone( configurationMap, m_startingTimezone );
+     getGeoIP( configurationMap, m_geoip );
++    bool fallbackOk = false;
++    m_countryLocaleFallback = Calamares::getSubMap( configurationMap, "countryLocaleFallback", fallbackOk );
+ 
+ #ifndef BUILD_AS_TEST
+     if ( m_geoip && m_geoip->isValid() )
+diff -ru a/src/modules/locale/Config.h b/src/modules/locale/Config.h
+--- a/src/modules/locale/Config.h	2026-09-09 10:31:23.000000000 -1000
++++ b/src/modules/locale/Config.h	2026-12-08 20:46:13.399388706 -1000
+@@ -188,6 +188,13 @@
+      */
+     std::unique_ptr< Calamares::GeoIP::Handler > m_geoip;
+ 
++    /** @brief Locale to use for a country that has no locale of its own
++     *
++     * Maps ISO country codes to a locale, e.g. CK (Cook Islands) to
++     * en_NZ.UTF-8. Used only when the language matches.
++     */
++    QVariantMap m_countryLocaleFallback;
++
+     // Implementation details for doing GeoIP lookup
+     void startGeoIP();
+     void completeGeoIP();
+diff -ru a/src/modules/locale/locale.schema.yaml b/src/modules/locale/locale.schema.yaml
+--- a/src/modules/locale/locale.schema.yaml	2026-09-09 10:31:23.000000000 -1000
++++ b/src/modules/locale/locale.schema.yaml	2026-12-08 20:46:13.403320423 -1000
+@@ -27,6 +27,8 @@
+ 
+     localeGenPath: { type: string }
+ 
++    countryLocaleFallback: { type: object, additionalProperties: { type: string } }
++
+     # TODO: refactor, this is reused in welcome
+     geoip:
+         additionalProperties: false

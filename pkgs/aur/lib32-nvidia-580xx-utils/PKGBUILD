@@ -1,0 +1,80 @@
+# Maintainer: kiriOS project
+#
+# 32-bit libraries of NVIDIA's 580xx legacy driver (GTX 9xx/10xx, Titan V), for
+# Steam and other 32-bit games. kiri-hwdetect installs it with nvidia-580xx-utils
+# when [multilib] is on (owner decision 2026-12-10: native Steam). Listed in
+# docs/PLAN.md §4.
+#
+# Based on the AUR recipe lib32-nvidia-580xx-utils (commit ba5d41b7a2b1,
+# pkgver 580.196.11-1), reviewed line by line. Credits of the AUR recipe:
+#   AUR maintainer: Vasiliy Stelmachenok
+#   Contributors: Sven-Hendrik Haase, Thomas Baechler, James Rayner
+# Built from NVIDIA's own .run (download.nvidia.com), the same file and checksum
+# as pkgs/aur/nvidia-580xx-utils; no CachyOS packages or repos.
+#
+# kiriOS changes against the AUR recipe:
+#   - only lib32-nvidia-580xx-utils (no lib32-opencl-nvidia-580xx: not needed
+#     for games, and it keeps the offline driver repo small)
+#   - no replaces= (forbidden in [kiri]); provides/conflicts versioned like
+#     nvidia-580xx-utils (lib32-nvidia-utils=${pkgver}, so Arch's 620.x
+#     lib32-nvidia-utils is never pulled in next to it)
+#   - depends on nvidia-580xx-utils=${pkgver} (as Arch's lib32-nvidia-utils
+#     depends on nvidia-utils=${pkgver}): the 32-bit and 64-bit parts must match
+#   - the .run is unpacked in prepare(), not build(): nothing is compiled, and
+#     build-packages.sh then skips installing the lib32 depends in the chroot
+#   - sha256 instead of sha512 (same pin as nvidia-580xx-utils); https url
+#   - the licence is the real NVIDIA LICENSE file (the AUR recipe's licence
+#     symlink pointed at itself); '!debug'
+#
+# LICENCE: NVIDIA Software License (see pkgs/aur/nvidia-580xx-utils): the 32-bit
+# binaries are redistributed unmodified (options=!strip) with the licence text.
+
+pkgname=lib32-nvidia-580xx-utils
+pkgver=580.196.11
+pkgrel=1
+pkgdesc='NVIDIA 580xx legacy driver utilities (32-bit)'
+arch=('x86_64')
+url='https://www.nvidia.com/'
+license=('LicenseRef-NVIDIA-Driver-License-Agreement')
+options=('!strip' '!debug')
+depends=('lib32-zlib' 'lib32-gcc-libs' 'lib32-libglvnd' "nvidia-580xx-utils=${pkgver}")
+provides=('lib32-vulkan-driver' 'lib32-opengl-driver' "lib32-nvidia-utils=${pkgver}")
+conflicts=('lib32-nvidia-utils')
+_pkg="NVIDIA-Linux-x86_64-${pkgver}"
+source=("https://download.nvidia.com/XFree86/Linux-x86_64/${pkgver}/${_pkg}.run")
+sha256sums=('ffc99e852d31cc0d01d246a35374c8ff18035b4adb328ead4cd06ef878dac57e')
+
+create_links() {
+    # soname links
+    local _lib _soname _base
+    for _lib in $(find "${pkgdir}" -name '*.so*' | grep -v 'xorg/'); do
+        _soname=$(dirname "${_lib}")/$(readelf -d "${_lib}" | grep -Po 'SONAME.*: \[\K[^]]*' || true)
+        _base=$(echo "${_soname}" | sed -r 's/(.*).so.*/\1.so/')
+        [[ -e "${_soname}" ]] || ln -s "$(basename "${_lib}")" "${_soname}"
+        [[ -e "${_base}" ]] || ln -s "$(basename "${_soname}")" "${_base}"
+    done
+}
+
+prepare() {
+    rm -rf "${_pkg}"
+    sh "${_pkg}.run" --extract-only
+}
+
+package() {
+    cd "${_pkg}/32"
+    local f
+    for f in libGLX_nvidia libEGL_nvidia libGLESv1_CM_nvidia libGLESv2_nvidia \
+             libnvidia-glcore libnvidia-eglcore libnvidia-glsi libnvidia-fbc \
+             libnvidia-encode libnvidia-ml libnvidia-glvkspirv libnvidia-allocator \
+             libnvidia-gpucomp libnvidia-tls libcuda libnvcuvid \
+             libnvidia-ptxjitcompiler libnvidia-opticalflow; do
+        install -Dm755 "${f}.so.${pkgver}" "${pkgdir}/usr/lib32/${f}.so.${pkgver}"
+    done
+    install -Dm755 "libvdpau_nvidia.so.${pkgver}" "${pkgdir}/usr/lib32/vdpau/libvdpau_nvidia.so.${pkgver}"
+    mkdir -p "${pkgdir}/usr/lib32/gbm"
+    ln -sr "${pkgdir}/usr/lib32/libnvidia-allocator.so.${pkgver}" "${pkgdir}/usr/lib32/gbm/nvidia-drm_gbm.so"
+
+    create_links
+
+    install -Dm644 ../LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

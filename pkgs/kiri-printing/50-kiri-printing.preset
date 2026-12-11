@@ -1,0 +1,7 @@
+# kiri-printing: start the print server and printer/scanner discovery at boot.
+# cups.service also enables cups.socket and cups.path (its Also= line).
+# ipp-usb.service is not listed: udev starts it when a USB printer is plugged in.
+# cups-browsed.service is not listed on purpose (only needed for legacy shared
+# CUPS queues; driverless IPP printers appear without it).
+enable cups.service
+enable avahi-daemon.service

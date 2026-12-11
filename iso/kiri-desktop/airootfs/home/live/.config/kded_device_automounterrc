@@ -1,0 +1,18 @@
+# kiriOS LIVE session only (removed with the live user's home at install).
+# The installed system's /etc/xdg/kded_device_automounterrc (kiri-desktop-
+# defaults) mounts every drive automatically. In the live session that would
+# mount the hard disk the installer is about to partition, and the installer
+# creates new partitions while it runs, which Plasma sees as "plugged in".
+#
+# So nothing is mounted by itself here. Plasma's automounter (plasma-desktop
+# 6.8.4 solid-device-automounter/lib/AutomounterSettings.cpp) only mounts a
+# device it has never seen before if AutomountUnknownDevices=true, and in a
+# fresh live session every device is new. USB sticks, SD cards and phones
+# still appear in the Disks & Devices pop-up and in Dolphin; one click opens
+# them (the polkit rule of kiri-live-overrides allows removable drives and
+# refuses internal disks).
+[General]
+AutomountEnabled=true
+AutomountOnLogin=false
+AutomountOnPlugin=true
+AutomountUnknownDevices=false

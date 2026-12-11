@@ -1,0 +1,10 @@
+#!/usr/bin/python3 -I
+# kiriOS: exits 1 (and prints locked/unfinished/reboot-needed) while an update
+# is running or unfinished, so kiri-hwdetect --install can refuse
+# (docs/PHASE6-DESIGN.md §2.4). Runs as any user; see kiri_update/gate.py.
+import sys
+
+sys.path.insert(0, "/usr/lib/kiri-update")
+from kiri_update.gate import main  # noqa: E402
+
+sys.exit(main())

@@ -1,0 +1,166 @@
+[16:13:18] XT-START p7-probe
+    | >> uefi-p7a: started UEFI VM, pid 798839, user-mode network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/uefi-p7a/serial.log
+[16:13:30] booted: KIRI-BOOT-OK subvol=@ - 6.18.67-1-lts
+>> uefi-p7a: booted after 12s of waiting
+[16:13:30] guest: g-probe.sh 
+    | 6.18.67-1-lts
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | ntfs-3g 2026.11.30-1
+    | udisks2 2.12.0-1
+    | flatpak 1:1.18.6-1
+    | polkit 128-1
+    | plasma-welcome 6.8.4-1
+    | plasma-workspace 6.8.4-1
+    | kio-extras 26.08.3-1
+    | libreoffice-fresh 26.8.3-1
+    | dolphin 26.08.3-1
+    | plasma-login-manager 6.8.4-1
+    | /lib/modules/6.18.67-1-lts/kernel/fs/ntfs3/ntfs3.ko.zst
+    | /usr/bin/mount.ntfs
+    | /usr/bin/mount.ntfs-3g
+    | /usr/sbin/mount.ntfs
+    | /usr/sbin/mount.ntfs-3g
+    | NAME    SIZE TYPE FSTYPE MOUNTPOINT
+    | sr0    1024M rom         
+    | vda      40G disk        
+    | |-vda1  300M part vfat   /boot/efi
+    | `-vda2 39.7G part btrfs  /var/log
+    | vdb       1G disk        
+    | # kiri-desktop-defaults (Phase 4): no "What's new in Plasma" pop-up after
+    | # Plasma updates. plasma-welcome 6.8 reads [General] ShowUpdatePage (default
+    | # true) from plasma-welcomerc; KConfig also reads /etc/xdg, so this is the
+    | # system-wide default and a user can still change it. The first-login tour
+    | # stays. Phase 7 (kiri-welcome) revisits this.
+    | [General]
+    | ShowUpdatePage=false
+    | plasma-welcome /usr/bin/plasma-welcome
+    | plasma-welcome /usr/lib/libplasma-welcome-publicplugin.a
+    | plasma-welcome /usr/lib/qt6/plugins/kf6/kded/kded_plasma_welcome.so
+    | plasma-welcome /usr/share/applications/org.kde.plasma-welcome.desktop
+    | plasma-welcome /usr/share/config.kcfg/plasma-welcome.kcfg
+    | plasma-welcome /usr/share/metainfo/org.kde.plasma-welcome.appdata.xml
+    | plasma-welcome /usr/share/qlogging-categories6/welcome.categories
+    | flathub	verified	https://dl.flathub.org/repo/
+    | [core]
+    | repo_version=1
+    | mode=bare-user-only
+    | min-free-space-size=500MB
+    | xa.applied-remotes=flathub;
+    | 
+    | [remote "flathub"]
+    | url=https://dl.flathub.org/repo/
+    | xa.title=Flathub
+    | gpg-verify=true
+    | gpg-verify-summary=true
+    | xa.comment=Central repository of Flatpak applications
+    | xa.description=Central repository of Flatpak applications
+    | xa.icon=https://dl.flathub.org/repo/logo.svg
+    | xa.homepage=https://flathub.org/
+    | xa.subset=verified
+    | xa.subset-is-set=true
+    | mount_options.conf.example
+    | udisks2.conf
+    | # This file contains custom mount options for udisks 2.x
+    | # Typically placed at /etc/udisks2/mount_options.conf
+    | #
+    | # The simplified syntax is 'fs_signature[:fs_driver]_key=value1,value2,...'
+    | # where 'fs_signature' is the on-disk superblock identifier as exposed by blkid/udev
+    | # and 'fs_driver' is (optionally) the filesystem type (a kernel driver) passed
+    | # to the mount call. The 'key' is either "defaults", "allow" or "drivers".
+    | #
+    | # Refer to https://storaged.org/udisks/docs/mount_options.html
+    | #
+    | 
+    | ### Simple global overrides
+    | # [defaults]
+    | # # common options, applied to any filesystem, always merged with specific filesystem type options
+    | # defaults=ro
+    | # allow=exec,noexec,nodev,nosuid,atime,noatime,nodiratime,ro,rw,sync,dirsync,noload
+    | 
+    | ### Specific filesystem type options
+    | # vfat_defaults=uid=$UID,gid=$GID,shortname=mixed,utf8=1,showexec,flush
+    | # vfat_allow=uid=$UID,gid=$GID,flush,utf8,shortname,umask,dmask,fmask,codepage,iocharset,usefree,showexec
+    | # ntfs_defaults=uid=$UID,gid=$GID,windows_names
+    | # ntfs_allow=uid=$UID,gid=$GID,umask,dmask,fmask,locale,norecover,ignore_case,windows_names,compression,nocompression,big_writes
+    | 
+    | ### Matching single block device by its UUID
+    | # [/dev/disk/by-uuid/18afd8f0-0d86-4d96-8de0-5f92d2ee9800]
+    | # vfat_defaults=uid=$UID,gid=$GID,noexec
+    | #
+    | # [/dev/disk/by-label/EFI]
+    | # vfat_defaults=uid=$UID,gid=$GID,noexec,umask=111,dmask=000
+    | 
+    | 
+    | ### For the reference, these are the builtin mount options:
+    | # #
+    | # # see https://storaged.org/udisks/docs/mount_options.html
+    | # 
+    | # [defaults]
+    | # allow=exec,noexec,nodev,nosuid,atime,noatime,nodiratime,relatime,strictatime,lazytime,ro,rw,sync,dirsync,noload,acl,nosymfollow
+    | # 
+    | # vfat_defaults=uid=$UID,gid=$GID,shortname=mixed,utf8=1,showexec,flush
+    | # vfat_allow=uid=$UID,gid=$GID,flush,utf8,shortname,umask,dmask,fmask,codepage,iocharset,usefree,showexec
+    | # 
+    | # exfat_defaults=uid=$UID,gid=$GID,iocharset=utf8,errors=remount-ro
+    | # exfat_allow=uid=$UID,gid=$GID,umask,dmask,fmask,allow_utime,iocharset,errors,discard,keep_last_dots,sys_tz,time_offset,zero_size_dir,namecase,codepage
+    | # 
+    | # # 'ntfs' signature, definitions for the legacy ntfs kernel driver and the ntfs-3g fuse driver
+    | # ntfs:ntfs_defaults=uid=$UID,gid=$GID,windows_names
+    | # ntfs:ntfs_allow=uid=$UID,gid=$GID,umask,dmask,fmask,locale,norecover,ignore_case,windows_names,compression,nocompression,big_writes
+    | # 
+    | # # 'ntfs' signature, the new 'ntfs3' kernel driver
+    | # ntfs:ntfs3_defaults=uid=$UID,gid=$GID
+    | # ntfs:ntfs3_allow=uid=$UID,gid=$GID,umask,dmask,fmask,iocharset,discard,nodiscard,sparse,nosparse,hidden,nohidden,sys_immutable,nosys_immutable,showmeta,noshowmeta,prealloc,noprealloc,hide_dot_files,nohide_dot_files,windows_names,nocase,case
+    | # 
+    | # # drivers: filesystem driver priorities for actual mount call attempts, required
+    | # # in case of non-matching driver vs. fs_signature names or to skip unavailable
+    | # # drivers. Mount errors are reported as usual and are not subject to the fallback.
+    | # ntfs_drivers=ntfs3,ntfs
+    | # 
+    | # iso9660_defaults=uid=$UID,gid=$GID,iocharset=utf8,mode=0400,dmode=0500
+    | # iso9660_allow=uid=$UID,gid=$GID,norock,nojoliet,iocharset,mode,dmode,map,check
+    | # 
+    | /etc/polkit-1/rules.d:
+    | 
+    | /usr/share/polkit-1/rules.d:
+    | 10-systemd-logind-root-ignore-inhibitors.rules.example
+    | 50-default.rules
+    | 50-kiri-udisks.rules
+    | empower.rules
+    | org.a11y.brlapi.rules
+    | org.freedesktop.Flatpak.rules
+    | org.freedesktop.NetworkManager.rules
+    | org.freedesktop.bolt.rules
+    | org.freedesktop.upower.rules
+    | systemd-networkd.rules
+    | polkit.addRule(function(action, subject) {
+    |     if ((action.id == "org.freedesktop.Flatpak.app-install" ||
+    |          action.id == "org.freedesktop.Flatpak.runtime-install"||
+    |          action.id == "org.freedesktop.Flatpak.app-uninstall" ||
+    |          action.id == "org.freedesktop.Flatpak.runtime-uninstall" ||
+    |          action.id == "org.freedesktop.Flatpak.modify-repo") &&
+    |         subject.active == true && subject.local == true &&
+    |         subject.isInGroup("wheel")) {
+    |             return polkit.Result.YES;
+    |     }
+    | 
+    |     return polkit.Result.NOT_HANDLED;
+    | });
+    | 
+    | polkit.addRule(function(action, subject) {
+    |     if (action.id == "org.freedesktop.Flatpak.override-parental-controls") {
+    |             return polkit.Result.AUTH_ADMIN;
+    |     }
+    | 
+    |     return polkit.Result.NOT_HANDLED;
+    | });
+    | uid=1000(testu) gid=1000(testu) groups=1000(testu),998(wheel),96(scanner),989(lp),982(users)
+    | uid=1001(student) gid=1001(student) groups=1001(student),96(scanner),989(lp),982(users)
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | ls: cannot access '/var/lib/pacman/sync/': No such file or directory
+    | [exit 2]

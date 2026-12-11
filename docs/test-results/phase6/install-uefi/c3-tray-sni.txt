@@ -1,0 +1,10 @@
+===C3-BEGIN
++ pgrep -af kiri-update
+1490 /usr/bin/python3 -I /usr/bin/kiri-update
++ busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems
+as 0
+++ grep --color=auto -o '"[^"]*"'
+++ busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems
+++ tr -d '"'
++ set +x
+===C3-END

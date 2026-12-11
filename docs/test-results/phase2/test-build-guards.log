@@ -1,0 +1,34 @@
+>> 1. Empty work dir: seeds from the published repo and rebuilds nothing
+   PASS: fresh work dir seeds from repo/test, all 3 skipped
+   PASS: no published version was rebuilt (3/3 skipped)
+>> 2. --only on a brand-new repo is refused (would publish a DB missing packages)
+   PASS: --only with no existing repo (!! --only needs an existing repo; build everything once first.)
+>> 3. Server list changed without a version bump
+   PASS: changed servers, same kiri-mirrorlist version (!! kiri-mirrorlist: generated content (keys or servers) changed but kiri-mirrorlist-2026.12.08-1-any)
+>> 4. A different test key than the one the repo was signed with
+   PASS: repo signed by another key (!! The test repo was signed with an older test key (DD22D44534E70F48039B7FCC35355E5291CCA0FB). Throw)
+>> 5. Release build with the localhost test server
+   PASS: release build pointing at 127.0.0.1 (!! Release server must use https: http://127.0.0.1:8080)
+>> 6. Release build without a pinned signing subkey
+   PASS: release without KIRI_SIGNING_SUBKEY (!! Set KIRI_SIGNING_SUBKEY (40 hex) in kiri-repo.conf.)
+>> 7. --force is refused for release
+   PASS: --force without --test-key (!! --force is only allowed with --test-key. For release, bump pkgrel.)
+>> 8. A package name that shadows upstream
+   PASS: pkgname not starting with kiri- (!! kiri-shadow: package name 'pacman' must start with kiri-.)
+>> 9. A normal version bump publishes the new version and retires the old one
+   PASS: pkgrel bump builds and publishes
+   PASS: new kiri-meta (+ .sig) published and indexed; old version removed from folder and DB
+
+==== build-packages.sh guard tests ====
+PASS  fresh work dir seeds from repo/test, all 3 skipped
+PASS  no published version was rebuilt (3/3 skipped)
+PASS  --only with no existing repo (!! --only needs an existing repo; build everything once first.)
+PASS  changed servers, same kiri-mirrorlist version (!! kiri-mirrorlist: generated content (keys or servers) changed but kiri-mirrorlist-2026.12.08-1-any)
+PASS  repo signed by another key (!! The test repo was signed with an older test key (DD22D44534E70F48039B7FCC35355E5291CCA0FB). Throw)
+PASS  release build pointing at 127.0.0.1 (!! Release server must use https: http://127.0.0.1:8080)
+PASS  release without KIRI_SIGNING_SUBKEY (!! Set KIRI_SIGNING_SUBKEY (40 hex) in kiri-repo.conf.)
+PASS  --force without --test-key (!! --force is only allowed with --test-key. For release, bump pkgrel.)
+PASS  pkgname not starting with kiri- (!! kiri-shadow: package name 'pacman' must start with kiri-.)
+PASS  pkgrel bump builds and publishes
+PASS  new kiri-meta (+ .sig) published and indexed; old version removed from folder and DB
+11/11 passed.

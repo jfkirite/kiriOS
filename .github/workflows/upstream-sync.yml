@@ -1,0 +1,36 @@
+# Weekly: compare archiso's releng profile (our pinned version vs the newest in Arch),
+# apply what applies cleanly to iso/kiri-desktop/, and open a PULL REQUEST for review.
+# Never merges by itself. The packages/iso workflows and a test ISO check the result.
+name: upstream-sync
+on:
+  schedule:
+    - cron: '41 2 * * 3'   # Wednesdays 02:41 UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Diff and apply in an Arch container
+        run: docker run --rm -v "$PWD:/src" archlinux:latest bash /src/scripts/ci/in-container.sh sync
+      - name: Open a pull request if anything changed
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          sudo chown -R "$USER" .
+          cat out-ci/sync-report.md >> "$GITHUB_STEP_SUMMARY"
+          git diff --quiet -- iso iso-upstream.conf && { echo "No upstream change."; exit 0; }
+          new=$(sed -n 's/^ARCHISO_VERSION="\(.*\)"/\1/p' iso-upstream.conf)
+          branch="upstream-sync/archiso-$new"
+          git ls-remote --exit-code --heads origin "$branch" >/dev/null && { echo "PR branch exists."; exit 0; }
+          git config user.name "kiriOS upstream sync"
+          git config user.email "upstream-sync@users.noreply.github.com"
+          git switch -c "$branch"
+          git add iso iso-upstream.conf
+          git commit -m "Sync ISO profile with archiso $new releng"
+          git push origin "$branch"
+          head -c 60000 out-ci/sync-report.md > body.md
+          printf '\n\nBefore merging: build a test ISO, boot it (UEFI and BIOS) and update docs/UPSTREAM-DIFF.md.\n' >> body.md
+          gh pr create --title "Sync ISO profile with archiso $new" --body-file body.md

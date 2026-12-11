@@ -1,0 +1,122 @@
+===C1-BEGIN
++ date
+Wed 09 Dec 2026 14:30:14 -10
++ uname -r
+6.18.67-1-lts
++ cat /proc/cmdline
+BOOT_IMAGE=/@/boot/vmlinuz-linux-lts root=UUID=b5f87690-d157-46c1-b6a4-fbf6f91bfc69 rw rootflags=subvol=@ quiet splash loglevel=3
++ grep -v '^#' /etc/plymouth/plymouthd.conf
+[Daemon]
+Theme=kirios
++ plymouth-set-default-theme
+kirios
++ lsinitcpio /boot/initramfs-linux-lts.img
++ grep themes/kirios
+usr/share/plymouth/themes/kirios/
+usr/share/plymouth/themes/kirios/bullet.png
+usr/share/plymouth/themes/kirios/capslock.png
+usr/share/plymouth/themes/kirios/entry.png
+usr/share/plymouth/themes/kirios/kirios.plymouth
+usr/share/plymouth/themes/kirios/lock.png
+usr/share/plymouth/themes/kirios/throbber-0001.png
+usr/share/plymouth/themes/kirios/throbber-0002.png
+usr/share/plymouth/themes/kirios/throbber-0003.png
+usr/share/plymouth/themes/kirios/throbber-0004.png
+usr/share/plymouth/themes/kirios/throbber-0005.png
+usr/share/plymouth/themes/kirios/throbber-0006.png
+usr/share/plymouth/themes/kirios/throbber-0007.png
+usr/share/plymouth/themes/kirios/throbber-0008.png
+usr/share/plymouth/themes/kirios/throbber-0009.png
+usr/share/plymouth/themes/kirios/throbber-0010.png
+usr/share/plymouth/themes/kirios/throbber-0011.png
+usr/share/plymouth/themes/kirios/throbber-0012.png
+usr/share/plymouth/themes/kirios/throbber-0013.png
+usr/share/plymouth/themes/kirios/throbber-0014.png
+usr/share/plymouth/themes/kirios/throbber-0015.png
+usr/share/plymouth/themes/kirios/throbber-0016.png
+usr/share/plymouth/themes/kirios/throbber-0017.png
+usr/share/plymouth/themes/kirios/throbber-0018.png
+usr/share/plymouth/themes/kirios/throbber-0019.png
+usr/share/plymouth/themes/kirios/throbber-0020.png
+usr/share/plymouth/themes/kirios/throbber-0021.png
+usr/share/plymouth/themes/kirios/throbber-0022.png
+usr/share/plymouth/themes/kirios/throbber-0023.png
+usr/share/plymouth/themes/kirios/throbber-0024.png
+usr/share/plymouth/themes/kirios/watermark.png
++ snapper -c root list
+# │ Type   │ Pre # │ Date                     │ User │ Cleanup │ Description      │ Userdata
+──┼────────┼───────┼──────────────────────────┼──────┼─────────┼──────────────────┼──────────────
+0 │ single │       │                          │ root │         │ current          │
+1 │ single │       │ Wed 09 Dec 2026 14:19:06 │ root │ number  │ kiriOS installed │ important=yes
++ grep -n -E '^(menuentry|submenu)|safety' /boot/grub/grub.cfg
+98:menuentry 'kiriOS Linux, with Linux linux-lts' --class kirios --class gnu-linux --class gnu --class os $menuentry_id_option 'gnulinux-linux-lts-advanced-b5f87690-d157-46c1-b6a4-fbf6f91bfc69' {
+208:submenu 'kiriOS safety copies' {
++ ls -la /boot/grub/
+total 16
+drwxr-xr-x 1 root root  112 Dec  9 14:19 .
+drwxr-xr-x 1 root root   94 Dec  9 14:19 ..
+drwxr-xr-x 1 root root   22 Dec  9 14:19 fonts
+-rw-r--r-- 1 root root 1363 Dec  9 14:19 grub-btrfs.cfg
+-rw------- 1 root root 5360 Dec  9 14:19 grub.cfg
+-rw-r--r-- 1 root root 1024 Dec  9 14:19 grubenv
+drwxr-xr-x 1 root root  566 Dec  9 14:19 locale
+drwxr-xr-x 1 root root   18 Dec  9 14:19 themes
+drwxr-xr-x 1 root root 7348 Dec  9 14:19 x86_64-efi
++ grep -E 'submenu|menuentry' /boot/grub/grub-btrfs.cfg
++ head
+menuentry '|         Date        |        Snapshot       |  Type  |    Description   |' { echo }
+submenu '| 2026-12-09 14:19:06 | @snapshots/1/snapshot | single | kiriOS installed |' {
+    submenu '| 2026-12-09 14:19:06 | @snapshots/1/snapshot | single | kiriOS installed |' { echo }
+    menuentry '  vmlinuz-linux-lts & initramfs-linux-lts.img' --class snapshots --class gnu-linux --class gnu --class os $menuentry_id_option 'gnulinux-snapshots-b5f87690-d157-46c1-b6a4-fbf6f91bfc69' {
++ ls -la /etc/kiri/
+total 8
+drwxr-xr-x 1 root root   48 Dec  9 14:18 .
+drwxr-xr-x 1 root root 3380 Dec  9 14:25 ..
+-rw-r--r-- 1 root root 1350 Dec  9 08:19 pacoloco.yaml
+-rw-r--r-- 1 root root 1087 Dec  9 13:17 update.conf
++ test -e /etc/kiri/offline-repo.conf
++ echo NO-offline-repo-conf
+NO-offline-repo-conf
++ grep -rn kiri-offline /etc/pacman.conf /etc/pacman.d/
++ ls /var/lib/pacman/sync/
+ls: cannot access '/var/lib/pacman/sync/': No such file or directory
++ systemctl --failed --no-pager
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
++ pacman -Q kiri-update kiri-update-policy kiri-calamares-config kiri-branding kiri-desktop-defaults kiri-meta
+warning: database file for 'core' does not exist (use '-Sy' to download)
+warning: database file for 'extra' does not exist (use '-Sy' to download)
+warning: database file for 'kiri' does not exist (use '-Sy' to download)
+kiri-update 2026.12.09-15
+kiri-update-policy 2026.12.09-2
+error: package 'kiri-calamares-config' was not found
+kiri-branding 2026.12.08-2
+kiri-desktop-defaults 2026.12.08-3
+kiri-meta 2026.12.08-7
++ systemctl is-enabled kiri-update-boot.service kiri-update-autocheck.timer
+enabled
+enabled
++ systemctl is-active kiri-update-boot.service kiri-update-autocheck.timer
+active
+active
++ systemctl list-timers --all --no-pager
+NEXT                    LEFT LAST PASSED UNIT                ACTIVATES          
+Wed 2026-12-09 14:… 4min 56s -         - snapper-cleanup.ti… snapper-cleanup.se…
+Wed 2026-12-09 14:…     9min -         - systemd-tmpfiles-c… systemd-tmpfiles-c…
+Wed 2026-12-09 15:…    55min -         - kiri-update-autoch… kiri-update-autoch…
+Thu 2026-12-10 00:…       9h -         - shadow.timer        shadow.service
+Mon 2026-12-14 00:…   4 days -         - paccache.timer      paccache.service
+Mon 2026-12-14 01:…   4 days -         - fstrim.timer        fstrim.service
+
+6 timers listed.
++ journalctl -b -u kiri-update-boot -o cat --no-pager
++ tail -5
+Starting kiriOS: tidy up after an interrupted update...
+{"code": "ok", "result": {"mode": "normal", "phase": null, "snapshot": null, "updated": "2026-12-10T00:25:19+00:00"}, "verb": "boot"}
+Finished kiriOS: tidy up after an interrupted update.
++ grep -i -E plymouth /var/log/installation.log
++ tail -8
+grep: /var/log/installation.log: No such file or directory
++ set +x
+===C1-END

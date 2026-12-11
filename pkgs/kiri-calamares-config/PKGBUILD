@@ -1,0 +1,176 @@
+# Maintainer: kiriOS project
+#
+# kiriOS installer configuration for Calamares 3.4.3 (docs/PHASE4-DESIGN.md,
+# "Calamares"; docs/PLAN.md §3, §6). Live ISO only: the installer removes this
+# package from the installed system (packages@kiri_removelive), so nothing here
+# reaches users' installed machines.
+#   /etc/calamares/settings.conf          pages and install steps, in order
+#   /etc/calamares/modules/*.conf         one file per Calamares module/instance
+#   /etc/calamares/branding/kirios/       name, logo, colours, slideshow
+#   /usr/lib/kiri-calamares/              our install steps (run by shellprocess)
+# Defaults: Pacific/Rarotonga, en_NZ.UTF-8, US + NZ Maori keyboards, btrfs with
+# snapshots, GRUB, offline install (unpackfs copies the live system), no GeoIP,
+# no internet check, no log upload.
+#
+# Every .conf was validated against its module's schema.yaml from the
+# Calamares 3.4.3 release tarball (ci/configvalidator.py).
+#
+# Dependencies: calamares and ckbcomp are [kiri] packages, and
+# scripts/build-packages.sh builds packages that have a build() in an
+# Arch-only chroot with full dependency installation, where they cannot be
+# found. They are therefore optdepends; the ISO package list installs
+# calamares and ckbcomp explicitly. The vaka logo is copied from
+# pkgs/kiri-branding (same files) instead of depending on kiri-branding.
+
+pkgname=kiri-calamares-config
+pkgver=2026.12.08
+pkgrel=8
+pkgdesc='kiriOS: Calamares installer settings, branding and install steps (live ISO only)'
+arch=('any')
+url='https://kirios.invalid/'   # TODO: project URL once hosting is decided
+# Scripts and slideshow: GPL-3.0-or-later. Calamares .conf files (derived from
+# the upstream CC0 examples): CC0-1.0. Logo images: see LICENSE-artwork.
+license=('GPL-3.0-or-later' 'CC0-1.0' 'LicenseRef-kiriOS-artwork')
+# Tools the install steps use (all in base): chroot, findmnt, sed, grep.
+depends=('bash' 'coreutils' 'util-linux' 'sed' 'grep')
+optdepends=(
+    'calamares: the installer this package configures ([kiri])'
+    'ckbcomp: keyboard layout preview on the Keyboard page ([kiri])'
+)
+# rsvg-convert renders the logo PNGs; Noto Sans draws the "kiriOS" text.
+makedepends=('librsvg' 'noto-fonts')
+# No backup=(): these files only live on the ISO and are removed with the
+# package during installation.
+source=(
+    'settings.conf'
+    'welcome.conf'
+    'locale.conf'
+    'keyboard.conf'
+    'partition.conf'
+    'mount.conf'
+    'unpackfs.conf'
+    'machineid.conf'
+    'fstab.conf'
+    'removeuser.conf'
+    'users.conf'
+    'displaymanager.conf'
+    'initcpiocfg.conf'
+    'initcpio.conf'
+    'services-systemd.conf'
+    'grubcfg.conf'
+    'bootloader.conf'
+    'luksbootkeyfile.conf'
+    'preservefiles.conf'
+    'umount.conf'
+    'finished.conf'
+    'packages_kiri_removelive.conf'
+    'shellprocess_kiri_checkcopy.conf'
+    'shellprocess_kiri_keyboard.conf'
+    'shellprocess_kiri_cleanup.conf'
+    'shellprocess_kiri_dmcleanup.conf'
+    'shellprocess_kiri_hwdetect.conf'
+    'shellprocess_kiri_snapper.conf'
+    'shellprocess_kiri_plymouth.conf'
+    'branding.desc'
+    'show.qml'
+    'kirios-app-icon.svg'
+    'kirios-icon-on-dark.svg'
+    'kirios-logo-horizontal.svg'
+    'LICENSE-artwork'
+    'kiri-common.sh'
+    'kiri-checkcopy'
+    'kiri-keyboard'
+    'kiri-cleanup'
+    'kiri-dmcleanup'
+    'kiri-hwdetect-step'
+    'kiri-snapper'
+    'kiri-plymouth'
+)
+sha256sums=('ad6c8b4c0207eaf81aa24cf9df7139dbd0b6acb251c02ff7f08a8d1a9233b226'
+            '553ef5de394146e61541b45c90ebe852bc3210ce3b54fd78ea1df33f40f977b3'
+            '302488f4f8bd40ab680a25158e9a80a2f922fbd304b6c0935fa518dcd6c479f4'
+            'b6bf6fa3ba2ae45a75593f65573af3a79b60cd3a5cdc9b5091067b2af8b168a8'
+            '51965280131cb142571fcd9c1dd7817e4d6a4fb7e39c87bb463668aace83370f'
+            'cb01776d66d49da174c754aee57861ce38e849c6caa3694906fe642a593f2edd'
+            'beaa3fc077449385a5e9d15489e65437568287aec1345768a26834ee2900c1e6'
+            'c84e6413500622299905a2291a128d42366507ffab997e8b7918126bf801d32a'
+            'debba3574237b21b5c8e78093a7368e68d03c829eddde22a0d33a4227217266e'
+            'e63c1b5bdee941bcef4700b29f261af1b08b5dec4cff1f01ad940e0444c5ead6'
+            'a6decbb7009e58eb8a672ade75b2f746a9c9ac5c5079ec47820251f76b9400f5'
+            '2fedad397a83d254f39a2dbde794cb0aaeb6db62b16c9702796595d7ffd2021c'
+            'ab52a24aaef0ef4408c68a82a19a613f65981ac4566069a24804c0f12efc24a9'
+            '15714a0619c8857995e78b8d3262b3f6d88493258947794f8a17edb76e7c93b0'
+            '01a62ada95bd0a8cbad3d679f68bd8be2204191444b30e6363b33896233fe43a'
+            '8b9e25e197ab20b2e46fbe2529957a1c786410d74301c5a783f37ee42960aa94'
+            'a71fc0d95b8f4c1e0834dd39bf0f04a7b1fcb47ab7d5a4fff23586fd22d44fe6'
+            'dcd5ed4592c023f598064ce869b0723becc1eaf0ec3e5e55fa46259a05b7e198'
+            '8ea71a18e2fa9ee362c18e52c4614e89009e25205536cd3f01eafffe14bb57d7'
+            '10f31bfe58f93301d3987c24db756c1d5acd6acaf66ff4b37487c06bae9ff79a'
+            '3e661e5e4b2130c8a122bef97f8fbe3fc8e7ccf1a1464ff1ac2fb30fcb1a5801'
+            'a81905d84dc8b412fbc06868573317536460d8bb014adf8dab7ae50076d196a2'
+            '021c6b5e30660d74507a4faf8dd9dc2d918d97ce0bb9250968796bb1159a66c4'
+            '72651683ef8ac8964ad8306f016d3f2c2f8614b8f851ec3dc2db8786ef896b1a'
+            'cee6288d62fd1c61a4cd555ff92658209447bea7f35a2fe58d6b9293d296b993'
+            '1472901146a0b1f6b1567a340899f9686a7fc8d1d0cf2fe404e24e8e46cca110'
+            '7ade5aa4b0550829cf695886a20bd0b629a8ded40de06e99fb4a67b84b4b67b1'
+            'd8774a526af25bb8391d4058220a9e24193f2eae7bf90a74841f639d71ee6af9'
+            'ba55e0ce46b1837a52d5aed3204e309f11e470057193ba97ac3bceadda429a1a'
+            'ace5d4e951a0e182ee6e00bcbe01444c1d598490e0b115e6d1600b7220bc82c7'
+            'b17b839ce3aad43c2d963689d1c796a688f2df364c71f5e0235bd0e3e2cef179'
+            'b5b36d667e300291db541ff2cf17946235e503e8d4d4ada24fa57214a2e7a255'
+            '208871ed4a8be4ce7480d7e6d3761e6d3c5d7c6573a364d25e61c9d5201c76d2'
+            '696795cbf1b40b870d4d75f81da462b966f324b56fa6775cf48e9d1deb0d1a91'
+            '773013a2345651611ae9b855fa8c408344080becea1e8d4c339b803652bd1c66'
+            '61913b0dbc321ab77e5142a873986b8e474aeb9c6d710a146d4e72e627f1a5c0'
+            '24c27a7bbbb6cd6bc8ae3ce1aa0b18047c484b2856ebda784f42ccf3fa60fc6a'
+            '6c112740b653a29035e7bf79c1ece9a2b80cbdb468330d8f7afec46d59f1f1b8'
+            'd96478005c72063897972aa686004549845c0a89e488ee7c7fc8eb1cb13c1fce'
+            '6b105d0487b8dc27d5fa3febd5096e7a578f575f86d7af455142fe55d1e33eb9'
+            '17c18b7916d42c096c2964c9a58957365d9f5eff94e1743e6b93a5ef74705c6e'
+            '5691f2c638ca8ffc10eb96e830ad2103158da460fb80b6ece1a8469b55546cb5'
+            'e352f8980385214ddb86cc29f56c860fff2573fbcac7c5ad0054dad4ce207812')
+
+_modconfs=(
+    welcome locale keyboard partition mount unpackfs machineid fstab
+    removeuser users displaymanager initcpiocfg initcpio services-systemd
+    grubcfg bootloader luksbootkeyfile preservefiles umount finished
+    packages_kiri_removelive
+    shellprocess_kiri_checkcopy shellprocess_kiri_keyboard
+    shellprocess_kiri_cleanup shellprocess_kiri_dmcleanup
+    shellprocess_kiri_hwdetect shellprocess_kiri_snapper
+    shellprocess_kiri_plymouth
+)
+_steps=(
+    kiri-checkcopy kiri-keyboard kiri-cleanup
+    kiri-dmcleanup kiri-hwdetect-step kiri-snapper kiri-plymouth
+)
+
+build() {
+    # Window icon (round app icon), sidebar logo (light vaka for the navy
+    # sidebar) and the welcome-page logo with the name.
+    rsvg-convert -w 256 -h 256 -o kirios-icon.png         kirios-app-icon.svg
+    rsvg-convert -w 160 -h 160 -o kirios-logo-sidebar.png kirios-icon-on-dark.svg
+    rsvg-convert -w 660 -h 200 -o kirios-welcome.png      kirios-logo-horizontal.svg
+}
+
+package() {
+    local f b=/etc/calamares/branding/kirios
+
+    install -Dm644 settings.conf "${pkgdir}/etc/calamares/settings.conf"
+    for f in "${_modconfs[@]}"; do
+        install -Dm644 "${f}.conf" "${pkgdir}/etc/calamares/modules/${f}.conf"
+    done
+
+    install -Dm644 branding.desc           "${pkgdir}${b}/branding.desc"
+    install -Dm644 show.qml                "${pkgdir}${b}/show.qml"
+    install -Dm644 kirios-icon.png         "${pkgdir}${b}/kirios-icon.png"
+    install -Dm644 kirios-logo-sidebar.png "${pkgdir}${b}/kirios-logo-sidebar.png"
+    install -Dm644 kirios-welcome.png      "${pkgdir}${b}/kirios-welcome.png"
+
+    install -Dm644 kiri-common.sh "${pkgdir}/usr/lib/kiri-calamares/kiri-common.sh"
+    for f in "${_steps[@]}"; do
+        install -Dm755 "${f}" "${pkgdir}/usr/lib/kiri-calamares/${f}"
+    done
+
+    install -Dm644 LICENSE-artwork "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE-artwork"
+}

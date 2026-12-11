@@ -1,0 +1,135 @@
+# kiri-desktop-defaults install script (PLAN §5, §6, §7; decisions D4, D9).
+#
+# pacman runs these functions inside the target root (chroot), so they work
+# for pacstrap, the archiso build and Calamares as well as a normal install.
+# Nothing here prompts, starts or restarts a service, needs the network, or
+# fails the transaction.
+#
+# Opinionated defaults are applied ONCE in post_install, so later changes made
+# by an admin (System Settings -> Firewall, the welcome app's "Show all Flathub
+# apps" switch) are respected on upgrades. pre_remove undoes them, but only
+# while they still have our value.
+
+# firewalld's own default zone, as shipped in extra/firewalld's
+# /etc/firewalld/firewalld.conf (DefaultZone=public, checked 2026-12-08).
+_kiri_stock_zone=public
+_kiri_zone=kiri
+
+# Firewall on by default (PLAN §7) with our zone: switch the default zone to
+# "kiri" only while it is still firewalld's stock one. firewall-offline-cmd
+# edits /etc/firewalld/firewalld.conf and works without a running firewalld
+# (chroot, ISO build, Calamares). If firewalld is running (installing kiriOS
+# packages on an existing Arch PC), the change applies at the next boot.
+_kiri_firewall_zone_set() {
+    command -v firewall-offline-cmd >/dev/null 2>&1 || return 0
+    local cur
+    cur=$(firewall-offline-cmd --get-default-zone 2>/dev/null) || return 0
+    [ "$cur" = "$_kiri_stock_zone" ] || return 0
+    firewall-offline-cmd --set-default-zone="$_kiri_zone" >/dev/null 2>&1 ||
+        echo ' >>> kiri-desktop-defaults: could not set the firewall zone; set it in System Settings -> Firewall.'
+    return 0
+}
+
+# Undo: back to firewalld's stock zone, but only if ours is still the default.
+_kiri_firewall_zone_unset() {
+    command -v firewall-offline-cmd >/dev/null 2>&1 || return 0
+    local cur
+    cur=$(firewall-offline-cmd --get-default-zone 2>/dev/null) || return 0
+    [ "$cur" = "$_kiri_zone" ] || return 0
+    firewall-offline-cmd --set-default-zone="$_kiri_stock_zone" >/dev/null 2>&1 || true
+    return 0
+}
+
+# Print the subset of the system "flathub" remote: "" if the remote is
+# missing, "-" if no subset is set (flatpak's own notation), else its name.
+_kiri_flathub_subset() {
+    flatpak remotes --system --columns=name,subset 2>/dev/null |
+        awk -F'\t' '$1 == "flathub" { print ($2 == "" ? "-" : $2); exit }'
+}
+
+# D4: Discover shows only verified Flathub apps. Done once, only if the
+# flathub remote exists (flatpak ships it in /usr/share/flatpak/remotes.d)
+# and has no subset yet. Works offline: it only rewrites the remote's config.
+# Admins turn it off later from the welcome app (Phase 7).
+_kiri_flathub_verified() {
+    command -v flatpak >/dev/null 2>&1 || return 0
+    [ "$(_kiri_flathub_subset)" = "-" ] || return 0
+    flatpak remote-modify --system --subset=verified flathub >/dev/null 2>&1 ||
+        echo ' >>> kiri-desktop-defaults: could not limit Flathub to verified apps.'
+    return 0
+}
+
+# Undo: show all Flathub apps again, but only while our "verified" is set.
+# "remote-modify --subset=" leaves "xa.subset=" and "xa.subset-is-set=true" in
+# the repo config, where a pristine remote has neither key; remove those two
+# (only while they are still empty/true) so the remote is as flatpak made it.
+# ostree is a dependency of flatpak. FLATPAK_SYSTEM_DIR is flatpak's own
+# variable (unset on real systems; used for testing).
+_kiri_flathub_unverified() {
+    command -v flatpak >/dev/null 2>&1 || return 0
+    [ "$(_kiri_flathub_subset)" = "verified" ] || return 0
+    flatpak remote-modify --system --subset= flathub >/dev/null 2>&1 || return 0
+    command -v ostree >/dev/null 2>&1 || return 0
+    local repo="${FLATPAK_SYSTEM_DIR:-/var/lib/flatpak}/repo" g='remote "flathub"'
+    [ -z "$(ostree config --repo="$repo" get "$g.xa.subset" 2>/dev/null)" ] || return 0
+    [ "$(ostree config --repo="$repo" get "$g.xa.subset-is-set" 2>/dev/null)" = "true" ] || return 0
+    ostree config --repo="$repo" unset "$g.xa.subset" >/dev/null 2>&1 || true
+    ostree config --repo="$repo" unset "$g.xa.subset-is-set" >/dev/null 2>&1 || true
+    return 0
+}
+
+# The Flatpak drive override is created by our tmpfiles rule (systemd's pacman
+# hook runs it after the transaction, and again at every boot). On removal,
+# delete it only if it is still exactly what the rule wrote.
+_kiri_flatpak_override_remove() {
+    local f=/var/lib/flatpak/overrides/global
+    [ -f "$f" ] || return 0
+    if [ "$(cat "$f")" = "$(printf '[Context]\nfilesystems=/media;/run/media;/mnt;')" ]; then
+        rm -f "$f"
+    fi
+    return 0
+}
+
+post_install() {
+    # Units come from networkmanager, modemmanager, bluez and firewalld (all
+    # in depends). Presets work offline and inside a chroot; nothing starts.
+    systemctl preset NetworkManager.service ModemManager.service \
+        bluetooth.service firewalld.service >/dev/null 2>&1 || true
+    _kiri_login_manager_preset
+    _kiri_firewall_zone_set || true
+    _kiri_flathub_verified || true
+    return 0
+}
+
+# The login screen (D11), preset on its own: its unit is an alias of
+# display-manager.service, so if another login manager (e.g. sddm on an existing
+# Arch PC) is already enabled this fails, and that choice is kept.
+_kiri_login_manager_preset() {
+    systemctl preset plasmalogin.service >/dev/null 2>&1 || true
+    return 0
+}
+
+# post_upgrade: the settings files are package files, and the one-time choices
+# above must not overwrite what an admin changed since. Only one-time steps
+# added later run here, once, for systems upgrading from before they existed.
+post_upgrade() {
+    # $2 is the old version. 2026.12.08-2 added the login manager (Phase 4).
+    if [ "$(vercmp "$2" 2026.12.08-2)" -lt 0 ]; then
+        _kiri_login_manager_preset
+    fi
+    return 0
+}
+
+pre_remove() {
+    _kiri_firewall_zone_unset || true
+    _kiri_flathub_unverified || true
+    return 0
+}
+
+post_remove() {
+    _kiri_flatpak_override_remove || true
+    # Services stay enabled: an admin may rely on them, and turning off the
+    # network or firewall on removal would surprise. Our polkit rule, automount
+    # and Discover settings are package files that pacman deletes.
+    return 0
+}

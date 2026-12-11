@@ -1,0 +1,586 @@
+#!/bin/bash
+# kiri-hwdetect: choose (and optionally install) the right NVIDIA graphics driver.
+# Part of kiriOS (docs/PLAN.md §8, decision D3). Users never run this by hand: the
+# installer calls it, and "Check my graphics driver" (kiri-hwdetect-gui) runs it
+# through polkit.
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+set -u
+shopt -s nullglob
+
+VERSION='2026.12.08'
+DATA_DIR=${KIRI_HWDETECT_DATA:-/usr/share/kiri-hwdetect}
+SYSFS=${KIRI_SYSFS:-/sys}
+ROOT=''
+CONFIG=''
+MODE='summary'
+ALLOW_METERED=0
+
+# Exit codes (also printed by --help)
+E_OK=0
+E_USAGE=1
+E_DATA=2
+E_NOTROOT=3
+E_PACMAN=4
+E_CHANGE=10
+E_METERED=11
+
+# Driver sets. The *_FAMILY lists are what gets removed when switching away.
+# lib32-* (32-bit, for Steam and Windows games) come from Arch's [multilib];
+# they are only chosen when the target's pacman.conf has [multilib] (multilib_ok),
+# so a PC without it never fails with "target not found".
+OPEN_SET=(nvidia-open-lts nvidia-utils lib32-nvidia-utils)
+L580_SET=(nvidia-580xx-dkms nvidia-580xx-utils linux-lts-headers lib32-nvidia-580xx-utils)
+# Optional extras: --packages lists them and --install tries them, but a missing
+# one never counts as "a change is needed" (nouveau already works without it).
+NOUVEAU_OPT=(vulkan-nouveau)
+HYBRID_SET=(nvidia-prime switcheroo-control)
+# Graphics settings apps ("control centre"), optional like NOUVEAU_OPT: a missing
+# one never counts as "a change is needed", but the installer (offline repo) and
+# --install add them. nvidia-settings (extra) is built for the same version as
+# nvidia-utils, so only with the open driver; there is no matching one for 580xx
+# in Arch (the AUR's nvidia-580xx-settings would need building), so none there.
+# LACT (extra) for any AMD GPU; lactd.service is enabled (LACT's documented
+# setup, no Arch preset). Intel has no official Linux control centre: KDE's
+# Info Center (Graphics pages) shows the details, nothing extra is installed.
+OPEN_TOOLS=(nvidia-settings)
+AMD_TOOLS=(lact)
+OPEN_FAMILY=(nvidia-open-lts nvidia-open nvidia-open-dkms nvidia-utils
+             opencl-nvidia lib32-nvidia-utils lib32-opencl-nvidia nvidia-settings)
+L580_FAMILY=(nvidia-580xx-dkms nvidia-580xx-utils opencl-nvidia-580xx
+             lib32-nvidia-580xx-utils lib32-opencl-nvidia-580xx)
+
+usage() {
+    cat <<'EOF'
+Usage: kiri-hwdetect [MODE] [OPTIONS]
+
+Finds the graphics cards in this computer and picks the right driver:
+  NVIDIA RTX / GTX 16xx and newer   -> nvidia-open-lts + nvidia-utils
+  NVIDIA GTX 9xx / 10xx, Titan V    -> nvidia-580xx-dkms + nvidia-580xx-utils + linux-lts-headers
+  older NVIDIA cards (470 and older) -> nouveau (built in; vulkan-nouveau is optional)
+  Intel and AMD                     -> built in, nothing extra
+Settings apps (optional): nvidia-settings with nvidia-open; lact (and
+lactd.service) for AMD graphics; none for Intel or the 580 driver.
+  NVIDIA card in none of our lists  -> an ID from the Turing range up counts as
+                                       modern (nvidia-open); below it the current
+                                       setup is kept and nothing is changed
+A proprietary NVIDIA driver next to an Intel/AMD GPU (laptops) also gets
+nvidia-prime and switcheroo-control ("Run on discrete GPU"); --install enables
+switcheroo-control.service.
+
+Modes (pick one; default is a plain-English summary):
+  --packages        print the packages to install, one per line, nothing else
+  --json            print the detection result as JSON
+  --check           print nothing; exit 0 if the right driver is installed,
+                    10 if a change is recommended
+  --status          print the summary, then exit like --check (used by the GUI)
+  --install         (root only) remove the other NVIDIA driver set, then install
+                    the chosen packages with pacman
+  --package-sets    print every package set this version can ever install, one
+                    set per line (for the ISO's offline driver repo); needs no
+                    hardware or ID lists
+
+Options:
+  --allow-metered   with --install through pkexec: download even when the
+                    connection is metered or its cost is unknown (the user
+                    agreed to "Use my data" in the Welcome window)
+  --root DIR        work on the system mounted at DIR (uses pacman --sysroot DIR;
+                    --config and file:// repo paths are then inside DIR)
+  --config FILE     pacman config to use for --install (e.g. the ISO's offline
+                    repo); its repo databases are refreshed first (-Sy)
+  --sysfs DIR       read PCI devices from DIR/bus/pci/devices (tests; also
+                    KIRI_SYSFS). Default /sys
+  --data DIR        ID lists directory (also KIRI_HWDETECT_DATA).
+                    Default /usr/share/kiri-hwdetect
+  -h, --help        show this help
+  --version         show the version
+
+Exit codes:
+  0   success (for --check: the right driver is already installed)
+  1   bad command line
+  2   ID lists or PCI information could not be read
+  3   --install was run without root rights
+  4   pacman failed (nothing or only part was changed; see the messages)
+  10  --check / --status only: a driver change is recommended
+  11  --install through pkexec: the driver must be downloaded, the connection
+      is metered or its cost is unknown, and --allow-metered was not given.
+      Nothing was downloaded or changed.
+
+When started through pkexec (PKEXEC_UID is set) only "--install" and
+"--install --allow-metered" are accepted.
+EOF
+}
+
+die() { local code=$1; shift; echo "kiri-hwdetect: $*" >&2; exit "$code"; }
+
+if [[ -n ${PKEXEC_UID:-} ]]; then
+    # Through polkit (the GUI) only plain --install is allowed: the admin who typed
+    # the password must not be signing off on a hidden --config, --root, --data
+    # or --sysfs. The installer runs as root directly and is not affected.
+    # --allow-metered only skips the metered question below (docs/PHASE7-DESIGN.md
+    # Q4); it cannot change what is installed.
+    [[ ( $# -eq 1 && $1 == --install ) ||
+       ( $# -eq 2 && $1 == --install && $2 == --allow-metered ) ]] ||
+        die $E_USAGE "through pkexec only --install [--allow-metered] is allowed"
+    DATA_DIR=/usr/share/kiri-hwdetect
+    SYSFS=/sys
+fi
+
+while (($#)); do
+    case $1 in
+        --packages) MODE=packages ;;
+        --json)     MODE=json ;;
+        --check)    MODE=check ;;
+        --install)  MODE=install ;;
+        --summary)  MODE=summary ;;
+        --status)   MODE=status ;;
+        --package-sets) MODE=sets ;;
+        --root)     [[ $# -ge 2 && -n $2 ]] || die $E_USAGE "--root needs a directory"; ROOT=$2; shift ;;
+        --root=*)   ROOT=${1#*=} ;;
+        --config)   [[ $# -ge 2 && -n $2 ]] || die $E_USAGE "--config needs a file"; CONFIG=$2; shift ;;
+        --config=*) CONFIG=${1#*=} ;;
+        --sysfs)    [[ $# -ge 2 && -n $2 ]] || die $E_USAGE "--sysfs needs a directory"; SYSFS=$2; shift ;;
+        --sysfs=*)  SYSFS=${1#*=} ;;
+        --data)     [[ $# -ge 2 && -n $2 ]] || die $E_USAGE "--data needs a directory"; DATA_DIR=$2; shift ;;
+        --data=*)   DATA_DIR=${1#*=} ;;
+        -h|--help)  usage; exit $E_OK ;;
+        --version)  echo "kiri-hwdetect $VERSION"; exit $E_OK ;;
+        --allow-metered) ALLOW_METERED=1 ;;
+        *)          usage >&2; die $E_USAGE "unknown option: $1" ;;
+    esac
+    shift
+done
+
+# The ISO build reads these to fill the offline driver repository, so the repo
+# always matches the kiri-hwdetect on the ISO. One set per line: the NVIDIA sets
+# conflict with each other and must be resolved one at a time.
+if [[ $MODE == sets ]]; then
+    printf '%s
+' "${OPEN_SET[*]} ${OPEN_TOOLS[*]}" "${L580_SET[*]}" "${NOUVEAU_OPT[*]}" "${HYBRID_SET[*]}" \
+        "${AMD_TOOLS[*]}"
+    exit $E_OK
+fi
+
+if [[ -n $ROOT ]]; then
+    [[ -d $ROOT ]] || die $E_USAGE "--root: $ROOT is not a directory"
+    ROOT=${ROOT%/}
+fi
+
+# ---------------------------------------------------------------- ID lists
+declare -A IS_CURRENT=() IS_580=() IS_OLDER=() NAME=()
+load_ids() {
+    local f id name
+    for f in nvidia-current.ids nvidia-580.ids nvidia-older.ids; do
+        [[ -r $DATA_DIR/$f ]] || die $E_DATA "cannot read $DATA_DIR/$f"
+    done
+    while read -r id; do [[ $id =~ ^[0-9a-f]{4}$ ]] && IS_CURRENT[$id]=1; done < "$DATA_DIR/nvidia-current.ids"
+    while read -r id; do [[ $id =~ ^[0-9a-f]{4}$ ]] && IS_580[$id]=1; done < "$DATA_DIR/nvidia-580.ids"
+    while read -r id; do [[ $id =~ ^[0-9a-f]{4}$ ]] && IS_OLDER[$id]=1; done < "$DATA_DIR/nvidia-older.ids"
+    ((${#IS_CURRENT[@]} > 0 && ${#IS_580[@]} > 0 && ${#IS_OLDER[@]} > 0)) \
+        || die $E_DATA "the NVIDIA ID lists in $DATA_DIR are empty"
+    # Lowest ID the current driver knows (the first Turing chip, 1e02 today).
+    # NVIDIA numbers new chips upwards, and every Turing/Ampere/Ada/Blackwell
+    # variant released after this package was built lands at or above it.
+    MIN_CURRENT=ffff
+    for id in "${!IS_CURRENT[@]}"; do
+        (( 16#$id < 16#$MIN_CURRENT )) && MIN_CURRENT=$id
+    done
+    if [[ -r $DATA_DIR/nvidia-names.tsv ]]; then
+        while IFS=$'\t' read -r id name; do
+            [[ $id =~ ^[0-9a-f]{4}$ ]] && NAME[$id]=$name
+        done < "$DATA_DIR/nvidia-names.tsv"
+    fi
+}
+
+# ---------------------------------------------------------------- detection
+# One entry per display controller: "slot vendor device kind"
+GPUS=()
+detect() {
+    local dir class vendor device slot kind
+    [[ -d $SYSFS/bus/pci/devices ]] || die $E_DATA "cannot read $SYSFS/bus/pci/devices"
+    for dir in "$SYSFS"/bus/pci/devices/*; do
+        [[ -r $dir/class && -r $dir/vendor && -r $dir/device ]] || continue
+        class='' vendor='' device=''
+        read -r class < "$dir/class"; read -r vendor < "$dir/vendor"; read -r device < "$dir/device"
+        [[ -n $class && -n $vendor && -n $device ]] || continue
+        class=${class,,}; vendor=${vendor,,}; device=${device,,}
+        class=${class#0x}; vendor=${vendor#0x}; device=${device#0x}
+        # Display controllers: VGA 0300xx, 3D 0302xx, other display 0380xx
+        case $class in 0300??|0302??|0380??) ;; *) continue ;; esac
+        slot=${dir##*/}
+        case $vendor in
+            10de)
+                if [[ -n ${IS_CURRENT[$device]:-} ]]; then kind=nvidia-current
+                elif [[ -n ${IS_580[$device]:-} ]]; then kind=nvidia-580
+                elif [[ -n ${IS_OLDER[$device]:-} ]]; then kind=nvidia-old
+                elif [[ $device =~ ^[0-9a-f]{4}$ && $((16#$device)) -ge $((16#$MIN_CURRENT)) ]]; then kind=nvidia-newer
+                else kind=nvidia-unknown   # never guess "old": that would remove a driver
+                fi ;;
+            8086) kind=intel ;;
+            1002) kind=amd ;;
+            *)    kind=other ;;
+        esac
+        GPUS+=("$slot $vendor $device $kind")
+    done
+}
+
+# ---------------------------------------------------------------- decision
+DRIVER=none      # none | nvidia-open | nvidia-580xx | nouveau | keep
+HYBRID=0
+CHOSEN=()        # packages to install
+OPTIONAL=()      # nice to have; never makes a change "needed"
+REMOVE_FAMILY=() # packages that must not stay installed
+decide() {
+    local g kind n_cur=0 n_580=0 n_old=0 n_unknown=0 n_igpu=0 n_amd=0
+    for g in "${GPUS[@]}"; do
+        kind=${g##* }
+        case $kind in
+            nvidia-current|nvidia-newer) n_cur=$((n_cur + 1)) ;;
+            nvidia-580)     n_580=$((n_580 + 1)) ;;
+            nvidia-old)     n_old=$((n_old + 1)) ;;
+            nvidia-unknown) n_unknown=$((n_unknown + 1)) ;;
+            intel)          n_igpu=$((n_igpu + 1)) ;;
+            amd)            n_igpu=$((n_igpu + 1)); n_amd=$((n_amd + 1)) ;;
+        esac
+    done
+    if ((n_old > 0)); then
+        # A card that NVIDIA's own lists put in a 470-or-older branch: only nouveau
+        # can drive it, and the proprietary packages would switch nouveau off for
+        # it, so use nouveau for every NVIDIA card.
+        DRIVER=nouveau; OPTIONAL=("${NOUVEAU_OPT[@]}")
+        REMOVE_FAMILY=("${OPEN_FAMILY[@]}" "${L580_FAMILY[@]}" nvidia-prime)
+    elif ((n_580 > 0)); then
+        # 580xx also drives Turing and newer, so it covers mixed systems too.
+        DRIVER=nvidia-580xx; CHOSEN=("${L580_SET[@]}"); REMOVE_FAMILY=("${OPEN_FAMILY[@]}")
+    elif ((n_cur > 0)); then
+        DRIVER=nvidia-open; CHOSEN=("${OPEN_SET[@]}"); REMOVE_FAMILY=("${L580_FAMILY[@]}")
+        OPTIONAL+=("${OPEN_TOOLS[@]}")
+    elif ((n_unknown > 0)); then
+        # Only cards we cannot place: keep whatever is installed now.
+        DRIVER=keep
+    fi
+    if [[ $DRIVER == nvidia-open || $DRIVER == nvidia-580xx ]] && ((n_igpu > 0)); then
+        HYBRID=1; CHOSEN+=("${HYBRID_SET[@]}")
+    fi
+    ((n_amd > 0)) && OPTIONAL+=("${AMD_TOOLS[@]}")
+    if ! multilib_ok; then
+        local p keep=()
+        for p in "${CHOSEN[@]}"; do [[ $p == lib32-* ]] || keep+=("$p"); done
+        CHOSEN=("${keep[@]}")
+    fi
+}
+# Is Arch's [multilib] enabled in the target's pacman.conf? (KIRI_PACMAN_CONF: tests)
+multilib_ok() {
+    grep -qE '^[[:space:]]*\[multilib\][[:space:]]*$' "${KIRI_PACMAN_CONF:-$ROOT/etc/pacman.conf}" 2>/dev/null
+}
+
+# ---------------------------------------------------------------- installed state
+pac_q() { # list installed package names (of the target system)
+    if [[ -n $ROOT ]]; then
+        pacman --dbpath "$ROOT/var/lib/pacman" -Qq 2>/dev/null
+    else
+        pacman -Qq 2>/dev/null
+    fi
+}
+declare -A INSTALLED=()
+MISSING=()     # chosen but not installed
+MISSING_OPT=() # optional and not installed
+UNWANTED=()    # installed but from the other set
+state() {
+    local p
+    while read -r p; do INSTALLED[$p]=1; done < <(pac_q)
+    for p in "${CHOSEN[@]}"; do [[ -n ${INSTALLED[$p]:-} ]] || MISSING+=("$p"); done
+    for p in "${OPTIONAL[@]}"; do [[ -n ${INSTALLED[$p]:-} ]] || MISSING_OPT+=("$p"); done
+    for p in "${REMOVE_FAMILY[@]}"; do [[ -n ${INSTALLED[$p]:-} ]] && UNWANTED+=("$p"); done
+}
+change_needed() { ((${#MISSING[@]} + ${#UNWANTED[@]} > 0)); }
+
+# ---------------------------------------------------------------- output
+describe_gpu() { # describe_gpu "slot vendor device kind"
+    local slot vendor device kind name
+    read -r slot vendor device kind <<<"$1"
+    name=${NAME[$device]:-}
+    case $kind in
+        intel)          echo "Intel graphics (built-in driver)" ;;
+        amd)            echo "AMD graphics (built-in driver)" ;;
+        nvidia-current) echo "${name:-NVIDIA graphics card} (RTX / GTX 16 series or newer)" ;;
+        nvidia-newer)   echo "NVIDIA graphics card, model $device (newer than our list; treated as RTX or newer)" ;;
+        nvidia-580)     echo "${name:-NVIDIA graphics card} (GTX 900 / 1000 series or similar)" ;;
+        nvidia-old)     echo "${name:-NVIDIA graphics card, model $device} (older card)" ;;
+        nvidia-unknown) echo "NVIDIA graphics card, model $device (not in our list of known cards)" ;;
+        *)              echo "Other graphics device (vendor $vendor, model $device)" ;;
+    esac
+}
+
+summary() {
+    local g
+    if ((${#GPUS[@]} == 0)); then
+        echo "No graphics card was found. Nothing needs to be installed."
+        return
+    fi
+    echo "Graphics found in this computer:"
+    for g in "${GPUS[@]}"; do echo "  - $(describe_gpu "$g")"; done
+    echo
+    case $DRIVER in
+        none)         echo "Recommended driver: the built-in drivers. Nothing extra is needed." ;;
+        nvidia-open)  echo "Recommended driver: NVIDIA's driver for modern cards." ;;
+        nvidia-580xx) echo "Recommended driver: NVIDIA's 580 driver for GTX 900/1000 series cards." ;;
+        nouveau)      echo "Recommended driver: the built-in open driver (nouveau)."
+                      echo "NVIDIA no longer makes a driver for this card. The built-in driver works"
+                      echo "without installing anything." ;;
+        keep)         echo "This NVIDIA card is not in our list, so the graphics setup is left as it is."
+                      echo "If the screen works, nothing needs to be done. Otherwise ask your IT support." ;;
+    esac
+    ((HYBRID)) && echo "This computer has two graphics chips. Apps can be started on the NVIDIA card with right-click > \"Run on discrete GPU\"."
+    local t
+    for t in "${OPTIONAL[@]}"; do
+        case $t in
+            nvidia-settings) echo "Graphics settings app: NVIDIA Settings." ;;
+            lact)            echo "Graphics settings app: LACT (AMD graphics settings)." ;;
+        esac
+    done
+    echo
+    if change_needed; then
+        echo "What will change:"
+        ((${#UNWANTED[@]})) && echo "  - remove the NVIDIA driver that does not fit this card"
+        if ((${#MISSING[@]})); then
+            case $DRIVER in
+                nvidia-open)  echo "  - install NVIDIA's driver for modern cards" ;;
+                nvidia-580xx) echo "  - install NVIDIA's 580 driver" ;;
+            esac
+            ((HYBRID)) && echo "  - install the tools for switching between the two graphics chips"
+        fi
+    else
+        echo "Everything is already set up correctly."
+    fi
+}
+
+json_str() { local s=$1; s=${s//\\/\\\\}; s=${s//\"/\\\"}; printf '"%s"' "$s"; }
+json_arr() { local first=1 x; printf '['; for x in "$@"; do ((first)) || printf ','; first=0; json_str "$x"; done; printf ']'; }
+json() {
+    local g slot vendor device kind first=1
+    printf '{"version":%s,"gpus":[' "$(json_str "$VERSION")"
+    for g in "${GPUS[@]}"; do
+        read -r slot vendor device kind <<<"$g"
+        ((first)) || printf ','; first=0
+        printf '{"slot":%s,"vendor":%s,"device":%s,"kind":%s,"description":%s}' \
+            "$(json_str "$slot")" "$(json_str "$vendor")" "$(json_str "$device")" \
+            "$(json_str "$kind")" "$(json_str "$(describe_gpu "$g")")"
+    done
+    printf '],"driver":%s,"hybrid":%s,"packages":%s,"optional":%s,"missing":%s,"missing_optional":%s,"remove":%s,"change_needed":%s}\n' \
+        "$(json_str "$DRIVER")" "$( ((HYBRID)) && echo true || echo false)" \
+        "$(json_arr "${CHOSEN[@]}")" "$(json_arr "${OPTIONAL[@]}")" \
+        "$(json_arr "${MISSING[@]}")" "$(json_arr "${MISSING_OPT[@]}")" "$(json_arr "${UNWANTED[@]}")" \
+        "$(change_needed && echo true || echo false)"
+}
+
+# ---------------------------------------------------------------- install
+PACMAN=()
+LOG=/dev/null
+log() { printf '%s\n' "$*" | tee -a "$LOG"; }
+run_pacman() {
+    log "+ ${PACMAN[*]} $*"
+    "${PACMAN[@]}" "$@" 2>&1 | tee -a "$LOG"
+    return "${PIPESTATUS[0]}"
+}
+# Optional extras (vulkan-nouveau): best effort, never an error.
+install_optional() {
+    ((${#MISSING_OPT[@]})) || return 0
+    run_pacman -S --needed --noconfirm "${MISSING_OPT[@]}" \
+        || log "Optional extra not installed (${MISSING_OPT[*]}); the driver works without it."
+    return 0
+}
+# LACT's daemon (lactd.service) must be enabled for the LACT window to work
+# (LACT's documented setup; Arch ships no preset). Starts at the next boot.
+enable_tools() {
+    [[ " ${OPTIONAL[*]} " == *" lact "* ]] || return 0
+    [[ -e $ROOT/usr/lib/systemd/system/lactd.service ]] || return 0
+    local sc=(systemctl)
+    [[ -n $ROOT ]] && sc+=(--root "$ROOT")
+    log "+ ${sc[*]} enable lactd.service"
+    "${sc[@]}" enable lactd.service >>"$LOG" 2>&1 \
+        || log "Could not enable lactd.service (the LACT graphics settings app may not work)."
+    return 0
+}
+# switcheroo-control ships no preset and Arch presets default to "disable", so
+# "Run on discrete GPU" only works once its service is enabled. Enabling works
+# offline and in a chroot; it starts at the next boot (we never start services).
+enable_hybrid() {
+    ((HYBRID)) || return 0
+    [[ -e $ROOT/usr/lib/systemd/system/switcheroo-control.service ]] || return 0
+    local sc=(systemctl)
+    [[ -n $ROOT ]] && sc+=(--root "$ROOT")
+    log "+ ${sc[*]} enable switcheroo-control.service"
+    "${sc[@]}" enable switcheroo-control.service >>"$LOG" 2>&1 \
+        || log "Could not enable switcheroo-control.service (\"Run on discrete GPU\" may be missing)."
+    return 0
+}
+# ---------------------------------------------------------------- metered guard
+# Through pkexec (the Welcome window) a driver is never downloaded on a metered
+# connection, or one whose cost is unknown, unless the user chose "Use my data"
+# (--allow-metered). The window asks first; this check makes sure the answer
+# cannot be skipped (docs/PHASE7-DESIGN.md Q4). The installer (root, no pkexec)
+# installs from the ISO's offline repo and is not affected.
+#
+# download_bytes PKG...: what pacman would download (with dependencies), or
+# nothing if pacman cannot tell (then the download step reports the error).
+download_bytes() {
+    local out n total=0
+    out=$("${PACMAN[@]}" -Sp --print-format '%s' -- "$@" 2>/dev/null) || return 1
+    while read -r n; do
+        [[ $n =~ ^[0-9]+$ ]] && total=$((total + n))
+    done <<<"$out"
+    echo "$total"
+}
+# connection_cost: unmetered | metered | unknown, read with kiri-update's own
+# rule (NetworkManager's metered flag plus the user's saved answer).
+connection_cost() {
+    local c
+    c=$(/usr/bin/python3 -I -c '
+import sys
+sys.path.insert(0, "/usr/lib/kiri-update")
+try:
+    from kiri_update import net
+    print((net.snapshot() or {}).get("cost") or "unknown")
+except Exception:
+    print("unknown")
+' 2>/dev/null)
+    case $c in unmetered|metered) echo "$c" ;; *) echo unknown ;; esac
+}
+# metered_ok BYTES COST ALLOW: 0 if the download may go ahead.
+metered_ok() {
+    (($1 == 0)) && return 0
+    [[ $2 == unmetered ]] && return 0
+    (($3 == 1))
+}
+metered_guard() {
+    [[ -n ${PKEXEC_UID:-} ]] || return 0
+    ((${#MISSING[@]} + ${#MISSING_OPT[@]})) || return 0
+    local bytes cost
+    bytes=$(download_bytes "${MISSING[@]}" "${MISSING_OPT[@]}") || return 0
+    cost=$(connection_cost)
+    if ! metered_ok "$bytes" "$cost" "$ALLOW_METERED"; then
+        log "This connection may cost money ($cost), and the driver needs a download of $bytes bytes. Nothing was downloaded or changed."
+        return $E_METERED
+    fi
+    return 0
+}
+do_install() {
+    ((EUID == 0)) || die $E_NOTROOT "--install needs root rights (the GUI asks for the admin password)"
+    PACMAN=(pacman)
+    [[ -n $ROOT ]] && PACMAN+=(--sysroot "$ROOT")
+    [[ -n $CONFIG ]] && PACMAN+=(--config "$CONFIG")
+    if mkdir -p "$ROOT/var/log" 2>/dev/null && touch "$ROOT/var/log/kiri-hwdetect.log" 2>/dev/null; then
+        LOG=$ROOT/var/log/kiri-hwdetect.log
+    fi
+    log "=== kiri-hwdetect $VERSION --install, $(date '+%Y-%m-%d %H:%M:%S')"
+    local g; for g in "${GPUS[@]}"; do log "found: $g"; done
+    log "driver: $DRIVER; packages: ${CHOSEN[*]:-none}; optional: ${OPTIONAL[*]:-none}"
+
+    # While kiri-update is installing, or an update was interrupted, the
+    # package lists and the installed packages may not match: installing a
+    # driver then would be a partial upgrade (docs/PHASE6-DESIGN.md §2.4).
+    local busy=/usr/lib/kiri-update/kiri-update-busy why
+    if [[ ( -z $ROOT || $ROOT == / ) && -x $busy ]] && change_needed; then
+        if ! why=$("$busy" 2>/dev/null); then
+            case $why in
+                locked)        log "Updates are being installed right now. Try again when they have finished. Nothing was changed." ;;
+                reboot-needed) log "Restart the computer first, then try again. Nothing was changed." ;;
+                *)             log "The last update did not finish. Open Updates and finish or repair it first. Nothing was changed." ;;
+            esac
+            return $E_PACMAN
+        fi
+    fi
+    # Without --config the system's own package lists are used. A fresh
+    # offline install has none until the first update.
+    if [[ -z $CONFIG ]] && change_needed && ! compgen -G "$ROOT/var/lib/pacman/sync/*.db" >/dev/null; then
+        log "This computer has not downloaded the package lists yet. Connect to the internet and install updates first, then try again. Nothing was changed."
+        return $E_PACMAN
+    fi
+
+    metered_guard || return $?
+
+    # With --config (the ISO's offline repo, built together with the live system)
+    # the repo databases are refreshed first. Without it the system's own databases
+    # are used as they are: refreshing them here and installing only a few packages
+    # would be a partial upgrade.
+    if [[ -n $CONFIG ]] && ((${#MISSING[@]} + ${#MISSING_OPT[@]})); then
+        if ! run_pacman -Sy; then
+            if ((${#MISSING[@]})); then
+                log "Could not read the package repositories. Nothing was changed."
+                return $E_PACMAN
+            fi
+            log "Could not read the package repositories; skipping the optional extras."
+            MISSING_OPT=()
+        fi
+    fi
+
+    if ! change_needed; then
+        log "Nothing to change: the right driver is already installed."
+        install_optional
+        enable_hybrid
+        enable_tools
+        return $E_OK
+    fi
+
+    # 1. Download first, so a missing network or repo never leaves the PC
+    #    without a working driver. -Sw fetches the chosen packages and every
+    #    dependency that is not installed yet.
+    if ((${#MISSING[@]})); then
+        if ! run_pacman -Sw --needed --noconfirm "${MISSING[@]}"; then
+            log "Could not download the driver. Nothing was changed."
+            log "If this PC is online, install the latest updates first, then try again."
+            return $E_PACMAN
+        fi
+    fi
+
+    # 2. Remove the other driver set. -Rn, not -Rns: libraries both NVIDIA sets
+    #    need (egl-wayland, egl-gbm, ...) must stay, because step 1 did not
+    #    download them (they were installed) and step 3 must work offline.
+    #    If something else depends on the old set (for example nvidia-settings),
+    #    and a new NVIDIA set is about to provide the same thing, remove just
+    #    these packages without the dependency check.
+    if ((${#UNWANTED[@]})); then
+        if ! run_pacman -Rn --noconfirm "${UNWANTED[@]}"; then
+            if [[ $DRIVER == nvidia-open || $DRIVER == nvidia-580xx ]]; then
+                log "Retrying the removal without the dependency check (the new driver provides the same)."
+                run_pacman -Rdd --noconfirm "${UNWANTED[@]}" || { log "Could not remove the old driver. Nothing was changed."; return $E_PACMAN; }
+            else
+                log "Could not remove the NVIDIA driver because other programs need it. Nothing was changed."
+                return $E_PACMAN
+            fi
+        fi
+    fi
+
+    # 3. Install from the cache filled in step 1 (DKMS builds the 580 module here).
+    if ((${#MISSING[@]})); then
+        if ! run_pacman -S --needed --noconfirm "${MISSING[@]}"; then
+            log "Installing the driver failed. The previous driver may have been removed;"
+            log "the computer still starts, with a basic display driver. Try again once online."
+            return $E_PACMAN
+        fi
+    fi
+    install_optional
+    enable_hybrid
+    enable_tools
+    log "Done. Restart the computer to use the new driver."
+    return $E_OK
+}
+
+# ---------------------------------------------------------------- main
+# Tests load the functions above without running anything (never through pkexec).
+if [[ ${KIRI_HWDETECT_SOURCE_ONLY:-} == 1 && -z ${PKEXEC_UID:-} && ${BASH_SOURCE[0]} != "$0" ]]; then
+    return 0
+fi
+load_ids
+detect
+decide
+case $MODE in
+    packages) ((${#CHOSEN[@]} + ${#OPTIONAL[@]})) && printf '%s\n' "${CHOSEN[@]}" "${OPTIONAL[@]}"; exit $E_OK ;;
+    json)     state; json; exit $E_OK ;;
+    summary)  state; summary; exit $E_OK ;;
+    check)    state; change_needed && exit $E_CHANGE; exit $E_OK ;;
+    status)   state; summary; change_needed && exit $E_CHANGE; exit $E_OK ;;
+    install)  state; do_install; exit $? ;;
+esac

@@ -1,0 +1,37 @@
+# Maintainer: kiriOS project
+#
+# The whole kiriOS experience in one package: `pacman -S kiri-meta` on a stock
+# Arch Linux Plasma install. Everything below is an unmodified Arch package or one
+# of our own kiri-* packages.
+#
+
+pkgname=kiri-meta
+pkgver=2026.12.08
+pkgrel=9
+pkgdesc='kiriOS: everything for the Pacific desktop (meta package)'
+arch=('any')
+url='https://kirios.invalid/'   # TODO: project URL once hosting is decided
+license=('GPL-3.0-or-later')
+depends=(
+    # Trusts the key that signs kiriOS package files (ISO, USB bundles)
+    'kiri-keyring'
+    # The kiriOS sets
+    'kiri-office' 'kiri-printing' 'kiri-pacific-defaults' 'kiri-desktop-defaults'
+    'kiri-branding' 'kiri-hwdetect' 'kiri-update' 'kiri-update-policy'
+    # Phase 7: the "Welcome to kiriOS" window (opens once at the first sign-in)
+    'kiri-welcome'
+    # Office update cache: on every PC, switched off until an admin turns it on (Phase 6 §14 Q5)
+    'kiri-cache-server'
+    # Stable kernel (owner requirement); snapshots are the fallback, not a second kernel
+    'linux-lts'
+    # CPU microcode for Intel and AMD
+    'intel-ucode' 'amd-ucode'
+    # All firmware (Wi-Fi, Bluetooth, GPUs, sound), incl. the parts linux-firmware leaves out
+    'linux-firmware' 'linux-firmware-liquidio' 'linux-firmware-marvell' 'linux-firmware-mellanox'
+    'linux-firmware-nfp' 'linux-firmware-qcom' 'linux-firmware-qlogic'
+    'sof-firmware' 'alsa-firmware'
+    # Graphics for Intel and AMD (NVIDIA is chosen by kiri-hwdetect)
+    'mesa' 'vulkan-radeon' 'vulkan-intel' 'intel-media-driver' 'libva-intel-driver'
+    # Networking: Bluetooth, Wi-Fi, USB/4G modems
+    'bluez' 'bluez-utils' 'networkmanager' 'modemmanager' 'usb_modeswitch'
+)

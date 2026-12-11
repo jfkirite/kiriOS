@@ -1,0 +1,14 @@
+#!/usr/bin/python3 -I
+# kiriOS welcome app: size check and install of ONE app from
+# /usr/share/kiri-welcome/apps.json, as the user (JSON lines on stdout).
+# kiri-welcome-flatpak status ID... | plan ID | install ID
+import os
+import sys
+
+sys.path.insert(0, "/usr/lib/kiri-update")
+sys.path.insert(0, "/usr/lib/kiri-welcome")
+from kiri_welcome import flatpakworker, launch  # noqa: E402
+
+if os.geteuid() == 0:
+    sys.exit("kiri-welcome-flatpak: Don't run this as root.")
+sys.exit(flatpakworker.main(sys.argv[1:], launch.app_ids()))

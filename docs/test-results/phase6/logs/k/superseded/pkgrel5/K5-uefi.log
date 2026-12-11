@@ -1,0 +1,3 @@
+[03:27:42] ==== K5 on UEFI (VM aged-uefi-K5) ====
+    | >> aged-uefi-K5: started AGED-UEFI VM, pid 3742996, user-mode network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-K5/serial.log

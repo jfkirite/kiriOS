@@ -1,0 +1,10 @@
+#!/usr/bin/python3 -I
+# kiriOS: the "Updates" window and tray icon (docs/PHASE6-DESIGN.md §3).
+# kiri-update [--page=lan|usb|usb-export|mirrors|settings|undo|free-space]
+# kiri-update --tray-if-needed      (autostart and the notify user unit)
+import sys
+
+sys.path.insert(0, "/usr/lib/kiri-update")
+from kiri_update.uimain import main  # noqa: E402
+
+sys.exit(main())

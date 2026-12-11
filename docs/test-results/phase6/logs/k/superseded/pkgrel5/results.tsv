@@ -1,0 +1,16 @@
+time	test	fw	outcome	failed_checks	notes
+2026-12-09T02:42:59	K7-uefi	uefi	FAIL	1	
+2026-12-09T02:46:29	K1-uefi	uefi	FAIL	1	
+2026-12-09T02:52:01	K8-uefi	uefi	PASS	0	
+2026-12-09T02:52:04	K2a-uefi	uefi	PASS	0	
+2026-12-09T02:58:03	K2b-uefi	uefi	PASS	0	
+2026-12-09T03:02:00	K9-uefi	uefi	PASS	0	
+2026-12-09T03:03:53	K-g-uefi	uefi	PASS	0	
+2026-12-09T03:09:29	K3b-uefi	uefi	PASS	0	
+2026-12-09T03:15:36	K3-uefi	uefi	PASS	0	
+2026-12-09T03:17:04	K9b-uefi	uefi	FAIL	1	
+2026-12-09T03:21:31	K9c-uefi	uefi	PASS	0	
+2026-12-09T03:27:42	K4-uefi	uefi	FAIL	1	
+2026-12-09T03:35:11	K0-uefi	uefi	PASS	0	T (transaction started -> install unit end) = 193s
+2026-12-09T03:38:04	K6-uefi	uefi	PASS	0	
+2026-12-09T03:42:10	K1-uefi	uefi	PASS	0	plan download 2154301069 B; still to fetch after the cut 2153027563 B;second download fetched 2153027563 B (expected exactly the remaining 2153027563 B)

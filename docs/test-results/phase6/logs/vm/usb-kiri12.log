@@ -1,0 +1,221 @@
+[10:12:12] XT-START usb-kiri12
+[10:12:12] stick: 8 GB FAT32 image (the usual format of a USB stick), label KIRISTICK
+    | >> aged-uefi-XusbA: started AGED-UEFI VM, pid 360211, user-mode network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-XusbA/serial.log
+[10:12:31] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts
+>> aged-uefi-XusbA: booted after 19s of waiting
+    | (8/8) Performing snapper post snapshots for the following configurations...
+    | ==> root: 4
+    | kiri-update 2026.12.09-12
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+    | K: mirrors=Server = http://10.0.2.2:9131/repo/d1/$repo/os/$arch Server = http://10.0.2.2:8091/kiri 
+    | K: nm-metered=u 2
+    | K: check={"code": "ok", "result": {"blocked": false, "changed": true, "check_bytes": 9258947, "count": 389, "download_bytes": 2163257355, "held": false}, "verb": "check"
+    | K: download={"code": "ok", "result": {"apps": null, "system_bytes": 2163257355}, "verb": "download"}
+    | K: install={"code": "ok", "result": {"apps": null, "phase": "done", "restart_needed": true}, "verb": "finish"}
+    | K: journal=done
+    | total 24
+    | drwxr-xr-x 1 root root    46 Dec  9 10:12 .
+    | drwxr-xr-x 1 root root    58 Dec  9 10:16 ..
+    | -rw-r--r-- 1 root root 14975 Dec  9 10:12 arch-news.xml
+    | -rw-r--r-- 1 root root  5282 Dec  9 10:12 state.json
+    | [exit 0]
+[10:16:24] PASS: VM A updated (journal done)
+[10:16:24] guest: g-mount.sh 
+    | K: stick=/dev/sda part=/dev/sda rm/hotplug=1 0
+    | Mounted /dev/sda at /run/media/testu/KIRISTICK
+    | K: mountpoint=/run/media/testu/KIRISTICK fstype=vfat
+    | [exit 0]
+    | K: export-size {'bytes': 2173015475, 'free': 8573157376, 'packages': 390}
+    | K: export {'files': 784, 'bytes': 2173015475}
+    | /run/media/testu/KIRISTICK/kiriOS-updates:
+    | manifest.json
+    | news
+    | pkg
+    | sync
+    | 
+    | /run/media/testu/KIRISTICK/kiriOS-updates/sync:
+    | core.db
+    | extra.db
+    | kiri.db
+    | K: stick-pkg-files=780
+    | K: encoded-names=56
+    | Error looking up object with path block_devices/sda1
+    | [exit 0]
+[10:18:08] PASS: export to the FAT stick finished: K: export {'files': 784, 'bytes': 2173015475}
+[10:18:25] file used for the tampering: glibc-2.44+r78+gfcfb867c58ab-1-x86_64.pkg.tar.zst
+    | >> aged-uefi-XusbB: started AGED-UEFI VM, pid 363768, user-mode network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-XusbB/serial.log
+[10:18:40] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts
+>> aged-uefi-XusbB: booted after 15s of waiting
+    | (8/8) Performing snapper post snapshots for the following configurations...
+    | ==> root: 4
+    | kiri-update 2026.12.09-12
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+    | >> aged-uefi-XusbB: started AGED-UEFI VM, pid 364661, no network, kept overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-XusbB/serial.log
+[10:19:05] booted (offline): KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts
+>> aged-uefi-XusbB: booted after 16s of waiting
+[10:19:05] guest: g-mount.sh 
+    | K: stick=/dev/sda part=/dev/sda rm/hotplug=1 0
+    | Mounted /dev/sda at /run/media/testu/KIRISTICK
+    | K: mountpoint=/run/media/testu/KIRISTICK fstype=vfat
+    | [exit 0]
+    | K: nics=0
+    | {"verb": "usb-import", "code": "ok", "result": {"copied": 778, "count": 389, "held": false}}
+    | rc=0
+    | K: changed=yes
+    | K: plan 389 0 held False []
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+[10:19:49] PASS: offline import accepted: {"verb": "usb-import", "code": "ok", "result": {"copied": 778, "count": 389, "held": false}}
+    | K: install={"code": "ok", "result": {"apps": null, "phase": "done", "restart_needed": true}, "verb": "finish"}
+    | K: journal=done
+    | linux-lts 6.18.67-1
+    | glibc 2.44+r78+gfcfb867c58ab-1
+    | mesa 1:26.3.1-3
+    | K: staging-Qu-rc=1
+    | [exit 0]
+[10:22:51] PASS: offline install from the stick (no network card): done, linux-lts 6.18.67
+    | >> aged-uefi-XusbV: started AGED-UEFI VM, pid 369175, user-mode network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-XusbV/serial.log
+[10:23:19] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts
+>> aged-uefi-XusbV: booted after 16s of waiting
+    | (8/8) Performing snapper post snapshots for the following configurations...
+    | ==> root: 4
+    | kiri-update 2026.12.09-12
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+    | >> aged-uefi-XusbV: started AGED-UEFI VM, pid 369628, no network, kept overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-XusbV/serial.log
+[10:23:42] booted (offline): KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts
+>> aged-uefi-XusbV: booted after 14s of waiting
+[10:23:42] guest: g-mount.sh 
+    | K: stick=/dev/sda part=/dev/sda rm/hotplug=1 0
+    | Mounted /dev/sda at /run/media/testu/KIRISTICK
+    | K: mountpoint=/run/media/testu/KIRISTICK fstype=vfat
+    | [exit 0]
+    | admin usb-import: usb-bad {'reason': 'checksum', 'files': ['pkg/glibc-2.44+r78+gfcfb867c58ab-1-x86_64.pkg.tar.zst']}
+    | {"verb": "usb-import", "code": "usb-bad", "detail": {"reason": "checksum", "files": ["pkg/glibc-2.44+r78+gfcfb867c58ab-1-x86_64.pkg.tar.zst"]}}
+    | rc=38
+    | K: changed=no
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 1]
+[10:23:58] PASS: one package file deleted from the stick: refused (usb-bad checksum, file listed), nothing changed
+    | >> aged-uefi-XusbV: started AGED-UEFI VM, pid 370261, user-mode network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-XusbV/serial.log
+[10:24:25] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts
+>> aged-uefi-XusbV: booted after 15s of waiting
+    | (8/8) Performing snapper post snapshots for the following configurations...
+    | ==> root: 4
+    | kiri-update 2026.12.09-12
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+    | >> aged-uefi-XusbV: started AGED-UEFI VM, pid 370704, no network, kept overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-XusbV/serial.log
+[10:24:47] booted (offline): KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts
+>> aged-uefi-XusbV: booted after 15s of waiting
+[10:24:47] guest: g-mount.sh 
+    | K: stick=/dev/sda part=/dev/sda rm/hotplug=1 0
+    | Error creating textual authentication agent: Error opening current controlling terminal for the process (`/dev/tty'): No such device or address (polkit-error-quark, 0)
+    | Error mounting /dev/sda: GDBus.Error:org.freedesktop.UDisks2.Error.NotAuthorizedCanObtain: Not authorized to perform operation
+    | Mounted /dev/sda at /run/media/testu/KIRISTICK
+    | K: mountpoint=/run/media/testu/KIRISTICK fstype=vfat
+    | [exit 0]
+    | admin usb-import: usb-missing-files {'missing': ['glibc'], 'count': 1}
+    | {"verb": "usb-import", "code": "usb-missing-files", "detail": {"missing": ["glibc"], "count": 1}}
+    | rc=36
+    | K: changed=no
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 1]
+[10:25:26] PASS: one package file missing (not in the manifest either): refused with the list ("missing": ["glibc"]), nothing changed
+    | >> aged-uefi-XusbV: started AGED-UEFI VM, pid 372458, user-mode network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-XusbV/serial.log
+[10:25:48] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts
+>> aged-uefi-XusbV: booted after 16s of waiting
+    | (8/8) Performing snapper post snapshots for the following configurations...
+    | ==> root: 4
+    | kiri-update 2026.12.09-12
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+    | >> aged-uefi-XusbV: started AGED-UEFI VM, pid 375168, no network, kept overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-XusbV/serial.log
+[10:27:21] booted (offline): KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts
+>> aged-uefi-XusbV: booted after 14s of waiting
+[10:27:21] guest: g-mount.sh 
+    | K: stick=/dev/sda part=/dev/sda rm/hotplug=1 0
+    | Mounted /dev/sda at /run/media/testu/KIRISTICK
+    | K: mountpoint=/run/media/testu/KIRISTICK fstype=vfat
+    | [exit 0]
+    | {"verb": "usb-import", "code": "ok", "result": {"copied": 778, "count": 389, "held": false}}
+    | rc=0
+    | K: changed=yes
+    | K: plan 389 0 held False []
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+[10:27:58] PASS: stick news file edited to drop an item: same decision as the untouched stick (held False [])
+    | >> aged-uefi-XusbV: started AGED-UEFI VM, pid 375821, user-mode network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-XusbV/serial.log
+[10:28:23] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts
+>> aged-uefi-XusbV: booted after 14s of waiting
+    | (8/8) Performing snapper post snapshots for the following configurations...
+    | ==> root: 4
+    | kiri-update 2026.12.09-12
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+    | >> aged-uefi-XusbV: started AGED-UEFI VM, pid 376273, no network, kept overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-XusbV/serial.log
+[10:28:48] booted (offline): KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts
+>> aged-uefi-XusbV: booted after 17s of waiting
+[10:28:48] guest: g-mount.sh 
+    | K: stick=/dev/sda part=/dev/sda rm/hotplug=1 0
+    | Mounted /dev/sda at /run/media/testu/KIRISTICK
+    | K: mountpoint=/run/media/testu/KIRISTICK fstype=vfat
+    | [exit 0]
+    | {"verb": "usb-import", "code": "ok", "result": {"copied": 778, "count": 389, "held": true}}
+    | rc=0
+    | K: changed=yes
+    | K: plan 389 0 held True ['news-unreviewed']
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+[10:29:29] PASS: stick news file with an extra item after the review: stick news can add a hold (news-unreviewed)
+[10:29:40] XT-RESULT usb-kiri12: PASS

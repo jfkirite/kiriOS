@@ -1,0 +1,22 @@
+kiriOS artwork notice (LicenseRef-kiriOS-artwork)
+=================================================
+
+Covers: the kiriOS name, the vaka logo (all kirios*.svg files and the PNG
+images rendered from them), the kiriOS wallpapers (the default kiriOS
+wallpaper and kiriOS Lagoon, Sunset Vaka, Tiare, Wayfinding Night and
+Maunga), the kiriOS global theme
+preview and the kiriOS Plymouth boot splash images in this package.
+
+The kiriOS name and the vaka logo are marks of the kiriOS project.
+
+This artwork may be redistributed, unmodified, as part of kiriOS.
+
+Any other use, and the final licence for this artwork, is still to be
+confirmed by the kiriOS project owner. Until then, ask the kiriOS project
+before reusing it elsewhere.
+
+kiriOS is based on Arch Linux. It is not affiliated with or endorsed by
+Arch Linux. "Arch Linux" and the Arch logo are not part of this artwork.
+
+The scripts and configuration files in this package are licensed
+GPL-3.0-or-later.

@@ -1,0 +1,78 @@
+[09:02:39] XT-START pkexec-fuzz
+    | >> aged-uefi-Xfuzz: started AGED-UEFI VM, pid 291163, user-mode network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-Xfuzz/serial.log
+[09:02:56] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts
+>> aged-uefi-Xfuzz: booted after 17s of waiting
+[09:02:56] guest: g-fuzz.sh 
+    | K: test snapshots pre=3 post=4
+    | K: fingerprint-before=c49b17a111adb4e9
+    | PASS: refused: usb-import /tmp/xtstick/kiriOS-updates -> rc=34 code=invalid {"verb": "usb-import", "code": "invalid", "detail": {"reason": "not-under-run-media"}}
+    | PASS: refused: usb-import /run/media/student/STICK/kiriOS-updates -> rc=34 code=invalid {"verb": "usb-import", "code": "invalid", "detail": {"reason": "not-under-run-media"}}
+    | PASS: refused: usb-import /run/media/testu/LINK/kiriOS-updates -> rc=34 code=invalid {"verb": "usb-import", "code": "invalid", "detail": {"reason": "symlink"}}
+    | PASS: refused: usb-import /run/media/testu/REAL/kiriOS-updates -> rc=34 code=invalid {"verb": "usb-import", "code": "invalid", "detail": {"reason": "symlink"}}
+    | PASS: refused: usb-import /run/media/testu/STICK/../STICK/kiriOS-updates -> rc=34 code=invalid {"verb": "usb-import", "code": "invalid", "detail": {"reason": "dot-component"}}
+    | PASS: refused: usb-import /run/media/testu/./STICK/kiriOS-updates -> rc=34 code=invalid {"verb": "usb-import", "code": "invalid", "detail": {"reason": "dot-component"}}
+    | PASS: refused: usb-import /run/media/testu -> rc=34 code=invalid {"verb": "usb-import", "code": "invalid", "detail": {"reason": "not-under-run-media"}}
+    | PASS: refused: usb-import run/media/testu/STICK/kiriOS-updates -> rc=34 code=invalid {"verb": "usb-import", "code": "invalid", "detail": {"reason": "path"}}
+    | PASS: refused: usb-import /run/media/testu/STICK/kiriOS-updates -> rc=34 code=invalid {"verb": "usb-import", "code": "invalid", "detail": {"reason": "not-removable"}}
+    | PASS: refused: usb-import -> rc=2 code=usage {"verb": "usb-import", "code": "usage", "detail": {"verb": "usb-import"}}
+    | PASS: refused: usb-import /run/media/testu/STICK/kiriOS-updates extra -> rc=2 code=usage {"verb": "usb-import", "code": "usage", "detail": {"verb": "usb-import"}}
+    | PASS: refused: undo abc -> rc=34 code=invalid {"verb": "undo", "code": "invalid", "detail": {"n": "abc"}}
+    | PASS: refused: undo -1 -> rc=34 code=invalid {"verb": "undo", "code": "invalid", "detail": {"n": "-1"}}
+    | PASS: refused: undo 0 -> rc=34 code=invalid {"verb": "undo", "code": "invalid", "detail": {"n": "0"}}
+    | PASS: refused: undo 1e3 -> rc=34 code=invalid {"verb": "undo", "code": "invalid", "detail": {"n": "1e3"}}
+    | PASS: refused: undo \ 2 -> rc=34 code=invalid {"verb": "undo", "code": "invalid", "detail": {"n": " 2"}}
+    | PASS: refused: undo $'2\n' -> rc=34 code=invalid {"verb": "undo", "code": "invalid", "detail": {"n": "2\n"}}
+    | PASS: refused: undo 1234567 -> rc=34 code=invalid {"verb": "undo", "code": "invalid", "detail": {"n": "1234567"}}
+    | PASS: refused: undo 99999 -> rc=27 code=restore-refused {"verb": "undo", "code": "restore-refused", "detail": {"reason": "no-such-snapshot", "n": 99999}}
+    | PASS: refused: undo 4 -> rc=27 code=restore-refused {"verb": "undo", "code": "restore-refused", "detail": {"reason": "not-pre-or-single", "n": 4}}
+    | PASS: refused: undo -> rc=2 code=usage {"verb": "undo", "code": "usage", "detail": {"verb": "undo"}}
+    | PASS: refused: undo 2 3 -> rc=2 code=usage {"verb": "undo", "code": "usage", "detail": {"verb": "undo"}}
+    | PASS: refused: set foo bar -> rc=34 code=invalid {"verb": "set", "code": "invalid", "detail": {"key": "foo"}}
+    | PASS: refused: set news.feed https://evil.example/feed -> rc=34 code=invalid {"verb": "set", "code": "invalid", "detail": {"key": "news.feed"}}
+    | PASS: refused: set install.nonadmin_can_install true -> rc=34 code=invalid {"verb": "set", "code": "invalid", "detail": {"key": "install.nonadmin_can_install"}}
+    | PASS: refused: set download.parallel 99 -> rc=34 code=invalid {"verb": "set", "code": "invalid", "detail": {"key": "download.parallel"}}
+    | PASS: refused: set download.parallel 0 -> rc=34 code=invalid {"verb": "set", "code": "invalid", "detail": {"key": "download.parallel"}}
+    | PASS: refused: set download.parallel $'3\nXferCommand = /bin/sh' -> rc=34 code=invalid {"verb": "set", "code": "invalid", "detail": {"key": "download.parallel"}}
+    | PASS: refused: set install.battery_min_percent 10 -> rc=34 code=invalid {"verb": "set", "code": "invalid", "detail": {"key": "install.battery_min_percent"}}
+    | PASS: refused: set lan.mode sometimes -> rc=34 code=invalid {"verb": "set", "code": "invalid", "detail": {"key": "lan.mode"}}
+    | PASS: refused: set lan.address $'host\nXferCommand=/bin/sh -c id' -> rc=34 code=invalid {"verb": "set", "code": "invalid", "detail": {"key": "lan.address"}}
+    | PASS: refused: set lan.address h:0 -> rc=34 code=invalid {"verb": "set", "code": "invalid", "detail": {"key": "lan.address"}}
+    | PASS: refused: set lan.address 1.2.3.4:99999 -> rc=34 code=invalid {"verb": "set", "code": "invalid", "detail": {"key": "lan.address"}}
+    | PASS: refused: set lan.pinned x\;rm -> rc=34 code=invalid {"verb": "set", "code": "invalid", "detail": {"key": "lan.pinned"}}
+    | PASS: refused: set check.schedule hourly -> rc=34 code=invalid {"verb": "set", "code": "invalid", "detail": {"key": "check.schedule"}}
+    | PASS: refused: set-protected news.feed http://archlinux.org/feeds/news/ -> rc=34 code=invalid {"verb": "set-protected", "code": "invalid", "detail": {"key": "news.feed"}}
+    | PASS: refused: set-protected news.feed $'https://a.b/x\ny' -> rc=34 code=invalid {"verb": "set-protected", "code": "invalid", "detail": {"key": "news.feed"}}
+    | PASS: refused: set-protected download.parallel 2 -> rc=34 code=invalid {"verb": "set-protected", "code": "invalid", "detail": {"key": "download.parallel"}}
+    | PASS: refused: set-protected install.nonadmin_can_install maybe -> rc=34 code=invalid {"verb": "set-protected", "code": "invalid", "detail": {"key": "install.nonadmin_can_install"}}
+    | PASS: refused: lan-cache sometimes -> rc=34 code=invalid {"verb": "lan-cache", "code": "invalid", "detail": {"lan-cache": "sometimes"}}
+    | PASS: refused: lan-cache address $'host\n' -> rc=34 code=invalid {"verb": "lan-cache", "code": "invalid", "detail": {"address": "format"}}
+    | PASS: refused: lan-cache address h:0 -> rc=34 code=invalid {"verb": "lan-cache", "code": "invalid", "detail": {"address": "port"}}
+    | PASS: refused: lan-cache address 1.2.3.4:99999 -> rc=34 code=invalid {"verb": "lan-cache", "code": "invalid", "detail": {"address": "port"}}
+    | PASS: refused: lan-cache address -oProxy -> rc=34 code=invalid {"verb": "lan-cache", "code": "invalid", "detail": {"address": "host"}}
+    | PASS: refused: lan-cache address a..b -> rc=34 code=invalid {"verb": "lan-cache", "code": "invalid", "detail": {"address": "host"}}
+    | PASS: refused: lan-cache address -> rc=2 code=usage {"verb": "lan-cache", "code": "usage", "detail": {"verb": "lan-cache"}}
+    | PASS: refused: cache-server on not-a-uuid -> rc=34 code=invalid {"verb": "cache-server", "code": "invalid", "detail": {"verb": "cache-server"}}
+    | PASS: refused: cache-server maybe c0da61bc-4a05-34bb-bc1c-1dfac07d9eda -> rc=34 code=invalid {"verb": "cache-server", "code": "invalid", "detail": {"verb": "cache-server"}}
+    | PASS: refused: cache-server on c0da61bc-4a05-34bb-bc1c-1dfac07d9eda free -> rc=34 code=invalid {"verb": "cache-server", "code": "invalid", "detail": {"verb": "cache-server"}}
+    | PASS: refused: cache-server on $'c0da61bc-4a05-34bb-bc1c-1dfac07d9eda\n' -> rc=34 code=invalid {"verb": "cache-server", "code": "invalid", "detail": {"verb": "cache-server"}}
+    | PASS: refused: free-space everything -> rc=34 code=invalid {"verb": "free-space", "code": "invalid", "detail": {"level": "everything"}}
+    | PASS: refused: free-space -> rc=2 code=usage {"verb": "free-space", "code": "usage", "detail": {"verb": "free-space"}}
+    | PASS: refused: start-paid foo -> rc=34 code=invalid {"verb": "start-paid", "code": "invalid", "detail": {"verb": "start-paid"}}
+    | PASS: refused: start-install everything -> rc=34 code=invalid {"verb": "start-install", "code": "invalid", "detail": {"verb": "start-install"}}
+    | PASS: refused: start-unprotected now -> rc=2 code=usage {"verb": "start-unprotected", "code": "usage", "detail": {"verb": "start-unprotected"}}
+    | PASS: refused: set-connection-cost 11111111-2222-3333-4444-555555555555 unlimited -> rc=34 code=invalid {"verb": "set-connection-cost", "code": "invalid", "detail": {"reason": "not-the-active-connection"}}
+    | PASS: refused: set-connection-cost c0da61bc-4a05-34bb-bc1c-1dfac07d9eda free -> rc=34 code=invalid {"verb": "set-connection-cost", "code": "invalid", "detail": {"verb": "set-connection-cost"}}
+    | PASS: refused: rank-mirrors now -> rc=2 code=usage {"verb": "rank-mirrors", "code": "usage", "detail": {"verb": "rank-mirrors"}}
+    | PASS: refused by polkit (no kiriOS action for this argv[1], pkexec's own action needs the admin password): bogus-verb -> rc=127
+    | PASS: refused by polkit (no kiriOS action for this argv[1], pkexec's own action needs the admin password): '' -> rc=127
+    | K: fingerprint-after=c49b17a111adb4e9
+    | PASS: nothing changed (config, connections, rules, snapshots, units, zone, cache)
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+[09:03:56] XT-RESULT pkexec-fuzz: PASS

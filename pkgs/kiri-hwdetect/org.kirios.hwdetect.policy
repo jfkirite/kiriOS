@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- kiriOS: lets "Check my graphics driver" install the right graphics driver
+     after asking for the administrator password (docs/PLAN.md §8). -->
+<policyconfig gettext-domain="kiri-welcome">
+  <!-- Description and message are translated in the kiri-welcome catalogue
+       (pkgs/kiri-welcome/po), like the updater's. -->
+  <vendor>kiriOS</vendor>
+  <vendor_url>https://kirios.invalid/</vendor_url>
+  <icon_name>video-display</icon_name>
+  <action id="org.kirios.hwdetect.install">
+    <description>Install the graphics driver</description>
+    <message>Installing a graphics driver changes the system. Please enter the administrator password.</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/kiri-hwdetect</annotate>
+  </action>
+</policyconfig>

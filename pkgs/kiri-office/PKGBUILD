@@ -1,0 +1,41 @@
+# Maintainer: kiriOS project
+#
+# Office and everyday apps. Every dependency is an unmodified Arch package.
+# Our only file is Firefox's policies.json (no other package owns that path).
+
+pkgname=kiri-office
+pkgver=2026.12.08
+pkgrel=2
+pkgdesc='kiriOS: office, PDF, email, web, media and fonts (meta package)'
+arch=('any')
+url='https://kirios.invalid/'   # TODO: project URL once hosting is decided
+license=('GPL-3.0-or-later')
+depends=(
+    # Office. LibreOffice is the default; OnlyOffice (for hard Microsoft Office
+    # files) comes from Flathub, offered in the installer and welcome app (PLAN §5).
+    'libreoffice-fresh' 'libreoffice-fresh-en-gb'
+    'hunspell-en_gb' 'hunspell-en_us' 'hyphen-en'
+    # Mail and web
+    'firefox' 'firefox-ublock-origin' 'thunderbird'
+    # PDF, images, screenshots, archives (opening zips from email)
+    'okular' 'pdfarranger' 'gwenview' 'spectacle' 'ark'
+    'unzip' '7zip' 'unrar'
+    # Small tools
+    'kcalc' 'kate'
+    # Video and audio (PLAN §10 decision 4: VLC chosen as the default, familiar to Windows users)
+    'vlc' 'vlc-plugins-all' 'ffmpeg'
+    'gst-plugins-base' 'gst-plugins-good' 'gst-plugins-bad' 'gst-plugins-ugly' 'gst-libav'
+    # Fonts: full Unicode incl. macrons, plus metric-compatible Office fonts
+    # (Carlito = Calibri, Caladea = Cambria, Liberation = Arial/Times/Courier)
+    'noto-fonts' 'noto-fonts-extra' 'noto-fonts-emoji' 'noto-fonts-cjk'
+    'ttf-liberation' 'ttf-carlito' 'ttf-caladea'
+)
+optdepends=(
+    'gimp: photo editing'
+)
+source=('policies.json')
+sha256sums=('SKIP')
+
+package() {
+    install -Dm644 policies.json "${pkgdir}/usr/lib/firefox/distribution/policies.json"
+}

@@ -1,0 +1,18 @@
+// kiriOS (kiri-desktop-defaults, PLAN section 6, decision D9): internal drives
+// (a second disk, the Windows partition) mount without a password prompt for
+// the person sitting at the computer, like on Windows.
+//
+// udisks2 asks for the admin password for "filesystem-mount-system" (any
+// non-removable disk) by default. This rule allows it, and the ordinary
+// "filesystem-mount", for every user with an active local session (D9: all
+// logged-in users; a school edition may later add subject.isInGroup("wheel")).
+// Unlocking encrypted disks, editing fstab, other seats and powering off
+// drives keep udisks2's defaults. Mounts are nosuid,nodev (udisks2 default).
+polkit.addRule(function (action, subject) {
+    if ((action.id == "org.freedesktop.udisks2.filesystem-mount-system" ||
+         action.id == "org.freedesktop.udisks2.filesystem-mount") &&
+        subject.local && subject.active) {
+        return polkit.Result.YES;
+    }
+    return polkit.Result.NOT_HANDLED;
+});

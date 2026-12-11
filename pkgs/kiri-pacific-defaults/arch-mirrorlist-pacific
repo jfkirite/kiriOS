@@ -1,0 +1,41 @@
+##
+## kiriOS: Pacific-biased Arch Linux mirrorlist
+## Generated on 2026-12-09 (UTC) from:
+##   https://archlinux.org/mirrorlist/?country=NZ&country=AU&country=SG&protocol=https&ip_version=4&use_mirror_status=on
+## Order: New Zealand, Australia, Singapore (by archlinux.org mirror score),
+## then global fallbacks.
+##
+## Shipped by kiri-pacific-defaults at /usr/share/kiri/arch-mirrorlist-pacific.
+## The kiriOS installer copies it to /etc/pacman.d/mirrorlist (Phase 4); the
+## "Find faster mirror" button (reflector, Phase 7) can re-rank it later.
+## This package never edits /etc/pacman.d/mirrorlist itself.
+##
+
+## New Zealand
+Server = https://mirror.fsmg.org.nz/archlinux/$repo/os/$arch
+Server = https://nz.arch.niranjan.co/$repo/os/$arch
+Server = https://archlinux.ourhome.kiwi/$repo/os/$arch
+Server = https://mirror.2degrees.nz/archlinux/$repo/os/$arch
+
+## Australia
+Server = https://mirror.aarnet.edu.au/pub/archlinux/$repo/os/$arch
+Server = https://syd.mirror.rackspace.com/archlinux/$repo/os/$arch
+Server = https://gsl-syd.mm.fcix.net/archlinux/$repo/os/$arch
+Server = https://au.mirrors.cicku.me/archlinux/$repo/os/$arch
+Server = https://au.arch.niranjan.co/$repo/os/$arch
+
+## Singapore
+Server = https://mirror.sg.cdn-perfprod.com/archlinux/$repo/os/$arch
+Server = https://sg.mirrors.cicku.me/archlinux/$repo/os/$arch
+Server = https://singapore.mirror.pkgbuild.com/$repo/os/$arch
+Server = https://mirror.sg.gs/archlinux/$repo/os/$arch
+Server = https://sg.arch.niranjan.co/$repo/os/$arch
+Server = https://mirror.freedif.org/archlinux/$repo/os/$arch
+Server = https://mirror.guillaumea.fr/archlinux/$repo/os/$arch
+Server = https://mirror.jingk.ai/archlinux/$repo/os/$arch
+
+## Global fallbacks (Arch GeoDNS, US west coast, CDN)
+Server = https://geo.mirror.pkgbuild.com/$repo/os/$arch
+Server = https://losangeles.mirror.pkgbuild.com/$repo/os/$arch
+Server = https://mirrors.ocf.berkeley.edu/archlinux/$repo/os/$arch
+Server = https://fastly.mirror.pkgbuild.com/$repo/os/$arch

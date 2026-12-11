@@ -1,0 +1,17 @@
+{
+  "comment": "kiri-welcome 'Get more apps' list (docs/PHASE7-DESIGN.md §6.1, owner answer Q12). name, note and category are English msgids (po/update-pot.sh extracts them). Checked on Flathub 2026-12-09.",
+  "apps": [
+    {"id": "org.onlyoffice.desktopeditors", "name": "OnlyOffice",
+     "note": "Best for Microsoft Word, Excel and PowerPoint files.",
+     "category": "Office", "unofficial": false, "needs_unverified": false},
+    {"id": "com.github.IsmaelMartinez.teams_for_linux", "name": "Portal for Teams",
+     "note": "Unofficial app for Microsoft Teams. Teams also works in Firefox.",
+     "category": "Internet", "unofficial": true, "needs_unverified": false},
+    {"id": "com.rtosta.zapzap", "name": "ZapZap (WhatsApp)",
+     "note": "Uses WhatsApp Web. You link it to your phone.",
+     "category": "Internet", "unofficial": true, "needs_unverified": false},
+    {"id": "us.zoom.Zoom", "name": "Zoom",
+     "note": "Downloads the program from zoom.us.",
+     "category": "Internet", "unofficial": false, "needs_unverified": true}
+  ]
+}

@@ -1,0 +1,33 @@
+# kiri-branding: write /etc/os-release on install; restore Arch's symlink on
+# removal. Never fails the transaction.
+#
+# Upgrades are handled by zz-kiri-branding.hook alone (it runs the script
+# with --hook after the transaction). post_upgrade deliberately does not write
+# the file: the hook must still see the old text to know that the initramfs
+# needs one rebuild (mkinitcpio copies /etc/os-release into it).
+#
+# The theme files (Plymouth, wallpaper, global theme) are only installed here;
+# selecting the Plymouth theme is done by the installer (Phase 4).
+
+_kiri_os_release() {
+    if [ -x /usr/share/libalpm/scripts/kiri-branding ]; then
+        /usr/share/libalpm/scripts/kiri-branding || true
+    fi
+}
+
+post_install() {
+    _kiri_os_release
+}
+
+post_remove() {
+    # Put back the stock Arch layout: /etc/os-release -> ../usr/lib/os-release,
+    # but only if the file there is ours (or missing).
+    if [ -L /etc/os-release ]; then
+        return 0
+    fi
+    if [ -f /etc/os-release ]; then
+        grep -q '^ID=kirios$' /etc/os-release 2>/dev/null || return 0
+        rm -f /etc/os-release || true
+    fi
+    ln -s ../usr/lib/os-release /etc/os-release 2>/dev/null || true
+}

@@ -1,0 +1,187 @@
+[09:07:52] XT-START security
+    | >> aged-uefi-Xsec: started AGED-UEFI VM, pid 295488, user-mode network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-Xsec/serial.log
+[09:08:12] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts
+>> aged-uefi-Xsec: booted after 19s of waiting
+    | K: mirrors=Server = http://10.0.2.2:9131/repo/d1/$repo/os/$arch Server = http://10.0.2.2:8091/kiri 
+    | session 1: Name=plasmalogin VTNr=0 Seat= Remote=no Class=manager-early Active=yes 
+    | session c1: Name=plasmalogin VTNr=1 Seat=seat0 Remote=no Class=greeter Active=yes 
+    | [exit 0]
+    | K: nm-metered=u 2
+    | K: first-check={"code": "ok", "result": {"blocked": false, "changed": true, "check_bytes": 9258947, "count": 389, "download_bytes": 2163257355, "held": false}, "verb": "check"}
+    | [exit 0]
+    | K: nm-metered=u 1
+    | K: fingerprint=d1259bc9ff6644f4
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+    | == testu StartUnit kiri-update-download.service (metered connection)
+    | o "/org/freedesktop/systemd1/job/2518"
+    | rc=0
+    | K: testu-kiri-update-download.service-result={"code": "metered", "detail": {"cost": "metered", "name": "Wired connection 1", "uuid": "c0da61bc-4a05-34bb-bc1c-1dfac07d9eda"}, "verb": "download"}
+    | == testu StartUnit kiri-update-check.service (metered connection)
+    | o "/org/freedesktop/systemd1/job/2909"
+    | rc=0
+    | K: testu-kiri-update-check.service-result={"code": "metered", "detail": {"cost": "metered", "name": "Wired connection 1", "uuid": "c0da61bc-4a05-34bb-bc1c-1dfac07d9eda"}, "verb": "check"}
+    | == student StartUnit kiri-update-download.service (metered connection)
+    | o "/org/freedesktop/systemd1/job/3551"
+    | rc=0
+    | K: student-kiri-update-download.service-result={"code": "metered", "detail": {"cost": "metered", "name": "Wired connection 1", "uuid": "c0da61bc-4a05-34bb-bc1c-1dfac07d9eda"}, "verb": "download"}
+    | == student StartUnit kiri-update-check.service (metered connection)
+    | o "/org/freedesktop/systemd1/job/3942"
+    | rc=0
+    | K: student-kiri-update-check.service-result={"code": "metered", "detail": {"cost": "metered", "name": "Wired connection 1", "uuid": "c0da61bc-4a05-34bb-bc1c-1dfac07d9eda"}, "verb": "check"}
+    | [exit 0]
+[09:08:38] PASS: 4 StartUnit calls (testu, student x check, download) accepted by polkit and refused by the helper: code metered
+    | == student StartUnit kiri-update-download@metered.service (busctl default)
+    | Call failed: Access denied as the requested operation requires interactive authentication. However, interactive authentication has not been enabled by the calling program.
+    | rc=1
+    | == student, --allow-interactive-authorization=yes, no agent
+    | Call failed: Access denied as the requested operation requires interactive authentication. However, interactive authentication has not been enabled by the calling program.
+    | rc=1
+    | == student StartUnit kiri-update-check@metered.service
+    | Call failed: Access denied as the requested operation requires interactive authentication. However, interactive authentication has not been enabled by the calling program.
+    | rc=1
+    | K: kiri-update-download@metered.service ran=0
+    | K: kiri-update-check@metered.service ran=0
+    | K: polkit student download@metered start=auth
+    | [exit 0]
+[09:08:44] PASS: student starting @metered units: refused (interactive authentication required, no agent), polkit says auth; units never ran
+[09:08:44] PASS: metered bypass: 0 requests in pacoloco/darkhttpd logs
+    | == student StartUnit kiri-update-install.service
+    | Call failed: Access denied as the requested operation requires interactive authentication. However, interactive authentication has not been enabled by the calling program.
+    | rc=1
+    | == student StartUnit kiri-update-apps.service
+    | Call failed: Access denied as the requested operation requires interactive authentication. However, interactive authentication has not been enabled by the calling program.
+    | rc=1
+    | == student StartUnit kiri-update-install@unprotected.service
+    | Call failed: Access denied as the requested operation requires interactive authentication. However, interactive authentication has not been enabled by the calling program.
+    | rc=1
+    | == student StartUnit kiri-update-apps@metered.service
+    | Call failed: Access denied as the requested operation requires interactive authentication. However, interactive authentication has not been enabled by the calling program.
+    | rc=1
+    | K: kiri-update-install.service ran=0
+    | K: kiri-update-apps.service ran=0
+    | K: kiri-update-install@unprotected.service ran=0
+    | K: kiri-update-apps@metered.service ran=0
+    | == student pkexec kiri-update-admin undo 2
+    | Error creating textual authentication agent: Error opening current controlling terminal for the process (`/dev/tty'): No such device or address
+    | pkexec-rc=127
+    | == student pkexec kiri-update-admin set download.parallel 1
+    | Error creating textual authentication agent: Error opening current controlling terminal for the process (`/dev/tty'): No such device or address
+    | pkexec-rc=127
+    | == student pkexec kiri-update-admin set-protected install.nonadmin_can_install true
+    | Error creating textual authentication agent: Error opening current controlling terminal for the process (`/dev/tty'): No such device or address
+    | pkexec-rc=127
+    | == student pkexec kiri-update-admin lan-cache off
+    | Error creating textual authentication agent: Error opening current controlling terminal for the process (`/dev/tty'): No such device or address
+    | pkexec-rc=127
+    | == student pkexec kiri-update-admin lan-cache address 10.0.2.2:9130
+    | Error creating textual authentication agent: Error opening current controlling terminal for the process (`/dev/tty'): No such device or address
+    | pkexec-rc=127
+    | == student pkexec kiri-update-admin cache-server on c0da61bc-4a05-34bb-bc1c-1dfac07d9eda unlimited
+    | Error creating textual authentication agent: Error opening current controlling terminal for the process (`/dev/tty'): No such device or address
+    | pkexec-rc=127
+    | == student pkexec kiri-update-admin rank-mirrors
+    | Error creating textual authentication agent: Error opening current controlling terminal for the process (`/dev/tty'): No such device or address
+    | pkexec-rc=127
+    | == student pkexec kiri-update-admin usb-import /run/media/student/STICK/kiriOS-updates
+    | Error creating textual authentication agent: Error opening current controlling terminal for the process (`/dev/tty'): No such device or address
+    | pkexec-rc=127
+    | == student pkexec kiri-update-admin free-space aggressive
+    | Error creating textual authentication agent: Error opening current controlling terminal for the process (`/dev/tty'): No such device or address
+    | pkexec-rc=127
+    | == student pkexec kiri-update-admin start-install system
+    | Error creating textual authentication agent: Error opening current controlling terminal for the process (`/dev/tty'): No such device or address
+    | pkexec-rc=127
+    | == student pkexec kiri-update-admin start-install apps
+    | Error creating textual authentication agent: Error opening current controlling terminal for the process (`/dev/tty'): No such device or address
+    | pkexec-rc=127
+    | == student pkexec kiri-update-admin start-unprotected
+    | Error creating textual authentication agent: Error opening current controlling terminal for the process (`/dev/tty'): No such device or address
+    | pkexec-rc=127
+    | == student pkexec kiri-update-admin start-paid download
+    | Error creating textual authentication agent: Error opening current controlling terminal for the process (`/dev/tty'): No such device or address
+    | pkexec-rc=127
+    | == student pkexec set-connection-cost (allowed by design: active connection only)
+    | {"verb": "set-connection-cost", "code": "ok", "result": {"saved": "metered"}}
+    | pkexec-rc=0
+    | {
+    |   "c0da61bc-4a05-34bb-bc1c-1dfac07d9eda": {
+    |     "cost": "metered",
+    | admin set-connection-cost: invalid {'reason': 'not-the-active-connection'}
+    | {"verb": "set-connection-cost", "code": "invalid", "detail": {"reason": "not-the-active-connection"}}
+    | pkexec-rc=34
+    | K: fingerprint=bfb48829afb6a0e6
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+[09:08:59] PASS: student: install, apps, install@unprotected, apps@metered refused by polkit, never ran
+[09:08:59] PASS: student: all 13 pkexec admin verbs refused (pkexec exit 127: not authorised, no agent)
+    | K: polkit undo student=auth testu=auth
+    | K: polkit set student=auth testu=auth
+    | K: polkit set-protected student=auth testu=auth
+    | K: polkit lan-cache student=auth testu=auth
+    | K: polkit cache-server student=auth testu=auth
+    | K: polkit rank-mirrors student=auth testu=auth
+    | K: polkit usb-import student=auth testu=auth
+    | K: polkit free-space student=auth testu=auth
+    | K: polkit start-install student=auth testu=auth
+    | K: polkit start-unprotected student=auth testu=auth
+    | K: polkit start-paid student=auth testu=auth
+    | K: polkit set-connection-cost student=yes testu=yes
+    | K: polkit start kiri-update-check.service student=yes testu=yes
+    | K: polkit start kiri-update-download.service student=yes testu=yes
+    | K: polkit start kiri-update-check@metered.service student=auth testu=yes
+    | K: polkit start kiri-update-download@metered.service student=auth testu=yes
+    | K: polkit start kiri-update-install.service student=auth testu=yes
+    | K: polkit start kiri-update-apps.service student=auth testu=yes
+    | K: polkit start kiri-update-install@unprotected.service student=auth testu=auth
+    | K: polkit start kiri-update-restore.service student=yes testu=yes
+    | == testu (wheel) pkexec undo 2, no agent
+    | Error creating textual authentication agent: Error opening current controlling terminal for the process (`/dev/tty'): No such device or address
+    | pkexec-rc=127
+    | == testu (wheel) pkexec cache-server off 11111111-2222-3333-4444-555555555555, no agent
+    | Error creating textual authentication agent: Error opening current controlling terminal for the process (`/dev/tty'): No such device or address
+    | pkexec-rc=127
+    | == testu (wheel) pkexec lan-cache off, no agent
+    | Error creating textual authentication agent: Error opening current controlling terminal for the process (`/dev/tty'): No such device or address
+    | pkexec-rc=127
+    | == testu (wheel) pkexec set download.parallel 1, no agent
+    | Error creating textual authentication agent: Error opening current controlling terminal for the process (`/dev/tty'): No such device or address
+    | pkexec-rc=127
+    | == testu (wheel) pkexec free-space downloads, no agent
+    | Error creating textual authentication agent: Error opening current controlling terminal for the process (`/dev/tty'): No such device or address
+    | pkexec-rc=127
+    | [exit 0]
+[09:09:24] PASS: wheel testu: undo needs the admin password (auth), no silent yes
+[09:09:24] PASS: wheel testu: cache-server needs the admin password (auth), no silent yes
+[09:09:24] PASS: wheel testu: lan-cache needs the admin password (auth), no silent yes
+[09:09:24] PASS: wheel testu: set needs the admin password (auth), no silent yes
+[09:09:24] PASS: wheel testu: free-space needs the admin password (auth), no silent yes
+[09:09:24] PASS: wheel testu pkexec undo/cache-server/lan-cache/set/free-space without an agent: refused
+    | K: nm-metered=u 2
+    | K: check={"code": "ok", "result": {"blocked": false, "changed": false, "check_bytes": 0, "count": 389, "download_bytes": 2163257355, "held": false}, "verb": "check"}
+    | K: dl={"code": "ok", "result": {"apps": null, "system_bytes": 2163257355}, "verb": "download"}
+    | K: install={"code": "ok", "result": {"apps": null, "phase": "done", "restart_needed": true}, "verb": "finish"}
+    | K: journal=done
+    | [exit 0]
+[09:13:38] PASS: update finished (journal done)
+    | K: fingerprint=d190c6b28c101c60
+    | == student StartUnit kiri-update-restore.service after a finished update
+    | o "/org/freedesktop/systemd1/job/17239"
+    | rc=0
+    | K: restore-result={"code": "restore-refused", "detail": {"reason": "update-finished"}, "verb": "restore"}
+    | == testu too
+    | o "/org/freedesktop/systemd1/job/17630"
+    | rc=0
+    | K: restore-result2={"code": "restore-refused", "detail": {"reason": "update-finished"}, "verb": "restore"}
+    | K: fingerprint=d190c6b28c101c60
+    | K: journal=done
+    | ls: cannot access '/boot/grub/kiri-recovery.cfg': No such file or directory
+    | linux-lts 6.18.67-1
+    | [exit 0]
+[09:13:43] PASS: restore after a finished update: refused for student and testu, fingerprint unchanged
+[09:13:48] XT-RESULT security: PASS

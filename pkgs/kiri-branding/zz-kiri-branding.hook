@@ -1,0 +1,19 @@
+# kiriOS: keep /etc/os-release saying kiriOS (package kiri-branding).
+# PostTransaction hooks run in file-name order. "zz-" puts this one after
+# 21-systemd-tmpfiles and after 90-mkinitcpio-install (also 90-dracut/booster),
+# so kernel images are in place if the script has to run "mkinitcpio -P"
+# (only when an upgrade changed the os-release text). On a first install,
+# post_install has already written the file before any of these hooks, so an
+# initramfs built in the same transaction already says kiriOS.
+# It sorts before zz-snap-pac-post, so the post-snapshot includes the change.
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Target = filesystem
+Target = kiri-branding
+
+[Action]
+Description = Setting kiriOS system name (os-release)...
+When = PostTransaction
+Exec = /usr/share/libalpm/scripts/kiri-branding --hook

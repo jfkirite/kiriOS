@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Check my graphics driver
+GenericName=Graphics driver
+Comment=Find the graphics card and install the right driver for it
+Exec=/usr/lib/kiri-hwdetect/kiri-hwdetect-gui
+Icon=video-display
+Terminal=false
+Categories=System;Settings;
+Keywords=graphics;driver;nvidia;video;display;gpu;

@@ -1,0 +1,9 @@
+#!/usr/bin/python3 -I
+# kiriOS: root side of the updater (docs/PHASE6-DESIGN.md §2.1). Started only by
+# the kiri-update-*.service units; see kiri_update/helper.py for the verbs.
+import sys
+
+sys.path.insert(0, "/usr/lib/kiri-update")
+from kiri_update.helper import main  # noqa: E402
+
+sys.exit(main())

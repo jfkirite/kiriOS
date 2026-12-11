@@ -1,0 +1,64 @@
+# Maintainer: kiriOS project
+# Vendored for kiriOS [kiri] from the AUR recipe https://aur.archlinux.org/packages/epson-inkjet-printer-escpr
+# (https://aur.archlinux.org/cgit/aur.git/tree/?h=epson-inkjet-printer-escpr) on 2026-12-08;
+# reviewed: source is Epson's official GPL source RPM over https, sha512 checked;
+# the DLAGENTS line is kept exactly (Epson's CDN only serves the real file to the
+# user agent "Firefox"); url= switched from http to https; added the COPYING
+# licence install. Mirror the source RPM with each [kiri] release (GPL source
+# offer, and a fallback if Epson's CDN changes).
+#
+# Free Epson ESC/P-R inkjet driver (filter + PPDs for hundreds of models).
+# kiri-printing depends on it. Implements docs/PLAN.md §4 and CLAUDE.md rule 10.
+# Upstream licence: GPL-2.0-or-later. (The newer escpr2 driver is NOT vendored:
+# its licence does not allow us to redistribute it.)
+#
+# Original recipe credits:
+# Maintainer: Hyacinthe Cartiaux <hyacinthe.cartiaux@free.fr>
+# Contributor: Bjoern Franke <bjo+aur@schafweide.org>
+# Contributor: Nícolas Bordignon dos Santos <nicolas.bordignon16@gmail.com>
+# Contributor: Bjoern Franke <bjo+aur@schafweide.org>
+# Contributor: Filipe Laíns (FFY00) <lains@archlinux.org>
+# Contributor: James An <james@jamesan.ca>
+# Contributor: Stefano Bergamini <bergs at live dot it>
+# Contributor: Heiko Baums <heiko@baums-on-web.de>
+# Contributor: Quentin Foussette <quentinf7@gmail.com>
+# Contributor: MetaNova
+
+pkgname=epson-inkjet-printer-escpr
+pkgver=1.8.10
+pkgrel=1
+pkgdesc='Epson Inkjet Printer Driver (ESC/P-R) for Linux'
+arch=('x86_64' 'aarch64')
+url='https://support.epson.net/linux/Printer/LSB_distribution_pages/en/escpr.php'
+license=('GPL-2.0-or-later')
+depends=('cups' 'ghostscript')
+source=('https://download-center.epson.com/f/module/d3003be6-1230-4495-a683-b627604d565c/epson-inkjet-printer-escpr-1.8.10-1.src.rpm')
+sha512sums=('2c9b78abe8c404c184744c883dcf11b97ab659f7b5ca7154c0766142d20cbb8933f51c7634dc08cca90299f4706918fc82880d96d6a1262f7276bec4df9ba356')
+DLAGENTS=('https::/usr/bin/curl --user-agent Firefox -qgb "" -fLC - --retry 3 --retry-delay 3 -o %o %u')
+
+
+prepare() {
+  tar xzf "${pkgname}-${pkgver}-1.tar.gz"
+  cd "${pkgname}-${pkgver}"
+  autoreconf -vif
+}
+
+build() {
+  cd "${pkgname}-${pkgver}"
+
+  CFLAGS="${CFLAGS} -Wno-implicit-function-declaration"
+
+  ./configure \
+  	--prefix=/usr \
+  	--with-cupsfilterdir=/usr/lib/cups/filter \
+  	--with-cupsppddir=/usr/share/ppd
+
+  make
+}
+
+package() {
+  cd "${pkgname}-${pkgver}"
+
+  make DESTDIR="${pkgdir}" install
+  install -Dm644 COPYING -t "${pkgdir}/usr/share/licenses/${pkgname}/"
+}

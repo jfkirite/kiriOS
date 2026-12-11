@@ -1,0 +1,49 @@
+[16:18:55] XT-START t-sec4-flatpak
+[16:18:55] guest: g-fpsec.sh 
+    | K: policy configure-remote: auth_admin_keep
+    | K: policy modify-repo: yes
+    | K: policy appstream-update: yes
+    | K: policy app-install: auth_admin_keep
+    | K: policy metadata-update: yes
+    | K: policy update-remote: yes
+    | K: pkcheck configure-remote: testu=auth student=auth
+    | K: pkcheck modify-repo: testu=yes student=yes
+    | K: pkcheck appstream-update: testu=yes student=yes
+    | K: pkcheck app-install: testu=yes student=auth
+    | K: before: flathub:verified  cfg: [remote "flathub"] xa.subset=verified xa.subset-is-set=true 
+    | K: testu remote-modify --subset= : error: Flatpak system operation ConfigureRemote not allowed for user rc=1 
+    | K: student remote-modify --subset= : error: Flatpak system operation ConfigureRemote not allowed for user rc=1 
+    | K: rx during refused remote-modify: 0 bytes
+    | K: after refused: flathub:verified  cfg: [remote "flathub"] xa.subset=verified xa.subset-is-set=true 
+    | K: journal: Starting flatpak system helper...
+    | K: journal: Started flatpak system helper.
+    | K: root remote-modify --subset= rc=0 rx=0
+    | K: after off: flathub:-  cfg: [remote "flathub"] xa.subset= xa.subset-is-set=true 
+    | K: root remote-modify --subset=verified rc=0
+    | K: after on: flathub:verified  cfg: [remote "flathub"] xa.subset=verified xa.subset-is-set=true 
+    | K: appstream dir: ls: cannot access '/var/lib/flatpak/appstream': No such file or directory
+    | K: plan onlyoffice (testu, fresh): {"app": "org.onlyoffice.desktopeditors", "ops": [{"ref": "runtime/org.freedesktop.Platform.GL.default/x86_64/25.08", "dl": 147800616, "inst": 462006272}, {"ref": "runtime/org.freedesktop.Platform.GL.default/x86_64/25.08-extra", "dl": 147825836, "inst": 462061056}, {"ref": "runtime/org.freedesktop.Platform.Locale/x86_64/25.08", "dl": 379963714, "inst": 1571918336}, {"ref": "runtime/org.freedesktop.Platform.codecs-extra/x86_64/25.08-extra", "dl": 14632477, "inst": 43421696}, {"ref": "runtime/org.freedesktop.Platform/x86_64/25.08", "dl": 260121675, "inst": 670866944}, {"ref": "app/org.onlyoffice.desktopeditors/x86_64/stable", "dl": 415982957, "inst": 1108310528}], "result": "aborted", "dl": 1366327275, "inst": 4318584832}
+    | K: rx for first size plan: 1011704 bytes in 2 s
+    | K: plan zapzap (testu, second): {"app": "com.rtosta.zapzap", "ops": [{"ref": "runtime/com.rtosta.zapzap.Locale/x86_64/stable", "dl": 98623269, "inst": 323627008}, {"ref": "runtime/org.freedesktop.Platform.GL.default/x86_64/25.08", "dl": 147800616, "inst": 462006272}, {"ref": "runtime/org.freedesktop.Platform.GL.default/x86_64/25.0
+    | K: rx for second size plan: 19839 bytes
+    | K: repo size after plans: 3325	/var/lib/flatpak/repo
+    | K: testu cache: system-cache
+    | K: appstream refresh as testu: rc=0 
+    | K: rx for appstream refresh: 36362435 bytes in 42 s
+    | K: appstream refresh again: rc=0  rx=39866
+    | K: appstream dir size: 82M	/var/lib/flatpak/appstream
+    | K: appstream refresh as student: rc=0  rx=1031926
+    | LANG=en_NZ.UTF-8
+    | LC_ADDRESS=en_NZ.UTF-8
+    | LC_IDENTIFICATION=en_NZ.UTF-8
+    | LC_MEASUREMENT=en_NZ.UTF-8
+    | LC_MONETARY=en_NZ.UTF-8
+    | LC_NAME=en_NZ.UTF-8
+    | LC_NUMERIC=en_NZ.UTF-8
+    | LC_PAPER=en_NZ.UTF-8
+    | LC_TELEPHONE=en_NZ.UTF-8
+    | LC_TIME=en_NZ.UTF-8
+    | K: flatpak config: languages: *unset* (default: en)
+    | K: flatpak config: extra-languages: *unset*
+    | K: flatpak config: report-os-info: *unset* (default: true)
+    | [exit 0]

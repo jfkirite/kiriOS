@@ -1,0 +1,12 @@
+# Build output: never in git (ISOs go to GitHub releases)
+/out/
+/repo/
+*.iso
+*.pkg.tar.*
+*.qcow2
+# Never commit secrets or keys
+*.key
+*.gpg
+secring*
+private-keys-v1.d/
+.env

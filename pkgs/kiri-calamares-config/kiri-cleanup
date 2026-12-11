@@ -1,0 +1,233 @@
+#!/bin/bash
+# kiri-cleanup TARGET-ROOT: turn the copied live system into an installed one.
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# unpackfs copies the whole live system (archiso "releng" based) to the disk.
+# That copy still contains live-only pieces: the archiso boot hooks, live
+# services, an empty-password root, a keyring that only lived in RAM, and an
+# empty /boot. This step removes or fixes them (docs/PHASE4-DESIGN.md,
+# "kiri_cleanup"). It runs after removeuser and BEFORE any pacman transaction
+# in the target (packages@kiri_removelive, kiri-hwdetect), because pacman needs
+# the keyring and the mkinitcpio hooks need a clean configuration.
+#
+# Rules: every removal is "if present" (the kiriOS profile may already have
+# dropped a releng file, and the step must be safe to run twice). Only two
+# things stop the install, because the computer would not work without them:
+# no kernel image for /boot, and no working pacman keyring (kiri-hwdetect
+# installs drivers with pacman right after this). Everything else is logged
+# and skipped.
+#
+# Files owned by kiri-live-overrides (live sudoers, polkit rule, installer
+# icon) are NOT touched here: packages@kiri_removelive removes that package
+# with pacman, so pacman's file list stays correct.
+
+set -u
+KIRI_STEP=kiri-cleanup
+# shellcheck source=kiri-common.sh
+. "$(dirname "$(readlink -f "$0")")/kiri-common.sh"
+kiri_root "${1:-}"
+
+# --- 1. Live-only services ------------------------------------------------
+# Disable first (while the unit files still exist, so systemctl can follow
+# their [Install] sections and Alias= links), then delete what is left.
+# releng enables these; kiriOS uses NetworkManager (not systemd-networkd/iwd),
+# no SSH server, no VM guest tools and no cloud-init on installed desktops.
+live_units=(
+    pacman-init.service choose-mirror.service
+    livecd-talk.service livecd-alsa-unmuter.service
+    sshd.service iwd.service
+    systemd-networkd.service systemd-networkd.socket
+    systemd-networkd-wait-online.service systemd-resolved.service
+    systemd-time-wait-sync.service pcscd.socket
+    hv_fcopy_daemon.service hv_kvp_daemon.service hv_vss_daemon.service
+    vboxservice.service vmtoolsd.service vmware-vmblock-fuse.service
+    cloud-init-main.service cloud-init-local.service cloud-init-network.service
+    cloud-config.service cloud-final.service
+)
+for u in "${live_units[@]}"; do
+    if in_target systemctl disable --no-reload "$u" >/dev/null 2>&1; then
+        log "disabled $u (if it was enabled)"
+    fi
+done
+
+# releng's own files and links (archiso 92-1 configs/releng/airootfs).
+# Links are listed explicitly too: "systemctl disable" cannot follow a unit
+# whose file is already gone, and the profile may have changed the set.
+remove \
+    /etc/mkinitcpio.conf.d/archiso.conf \
+    /etc/systemd/system/pacman-init.service \
+    /etc/systemd/system/multi-user.target.wants/pacman-init.service \
+    /etc/systemd/system/etc-pacman.d-gnupg.mount \
+    /etc/systemd/system/choose-mirror.service \
+    /etc/systemd/system/multi-user.target.wants/choose-mirror.service \
+    /etc/systemd/system/livecd-talk.service \
+    /etc/systemd/system/multi-user.target.wants/livecd-talk.service \
+    /etc/systemd/system/livecd-alsa-unmuter.service \
+    /etc/systemd/system/sound.target.wants/livecd-alsa-unmuter.service \
+    /etc/systemd/system/getty@tty1.service.d \
+    /etc/systemd/system/systemd-networkd-wait-online.service.d \
+    /etc/systemd/system/network-online.target.wants/systemd-networkd-wait-online.service \
+    /etc/systemd/system/sockets.target.wants/systemd-networkd.socket \
+    /etc/systemd/system/multi-user.target.wants/systemd-networkd.service \
+    /etc/systemd/system/multi-user.target.wants/systemd-resolved.service \
+    /etc/systemd/system/sysinit.target.wants/systemd-time-wait-sync.service \
+    /etc/systemd/system/multi-user.target.wants/sshd.service \
+    /etc/systemd/system/multi-user.target.wants/iwd.service \
+    /etc/systemd/system/multi-user.target.wants/hv_fcopy_daemon.service \
+    /etc/systemd/system/multi-user.target.wants/hv_kvp_daemon.service \
+    /etc/systemd/system/multi-user.target.wants/hv_vss_daemon.service \
+    /etc/systemd/system/multi-user.target.wants/vboxservice.service \
+    /etc/systemd/system/multi-user.target.wants/vmtoolsd.service \
+    /etc/systemd/system/multi-user.target.wants/vmware-vmblock-fuse.service \
+    /etc/systemd/system/sockets.target.wants/pcscd.socket \
+    /etc/systemd/system/dbus-org.freedesktop.network1.service \
+    /etc/systemd/system/dbus-org.freedesktop.resolve1.service \
+    /etc/systemd/system/cloud-init.target.wants \
+    /etc/systemd/system-generators/systemd-gpt-auto-generator \
+    /etc/systemd/journald.conf.d/volatile-storage.conf \
+    /etc/systemd/logind.conf.d/do-not-suspend.conf \
+    /etc/systemd/resolved.conf.d/archiso.conf \
+    /etc/systemd/network/20-ethernet.network \
+    /etc/systemd/network/20-wlan.network \
+    /etc/systemd/network/20-wwan.network \
+    /etc/systemd/networkd.conf.d/ipv6-privacy-extensions.conf \
+    /etc/ssh/sshd_config.d/10-archiso.conf \
+    /etc/pacman.d/hooks/uncomment-mirrors.hook \
+    /etc/pacman.d/hooks/zzzz99-remove-custom-hooks-from-airootfs.hook \
+    /etc/motd \
+    /usr/local/bin/choose-mirror \
+    /usr/local/bin/Installation_guide \
+    /usr/local/bin/livecd-sound \
+    /usr/local/share/livecd-sound \
+    /root/.automated_script.sh \
+    /root/.zlogin \
+    /root/.gnupg
+# The plasmalogin live auto-login drop-in. kiri-live-overrides owns it, but
+# displaymanager (next steps) writes /etc/plasmalogin.conf and KConfig would
+# still read User=live from this drop-in, so it goes now (design list).
+remove /etc/plasmalogin.conf.d/50-kiri-live.conf
+# Empty directories left behind are harmless; tidy the ones we emptied.
+for d in /etc/systemd/journald.conf.d /etc/systemd/logind.conf.d \
+         /etc/systemd/resolved.conf.d /etc/systemd/networkd.conf.d \
+         /etc/systemd/network /etc/ssh/sshd_config.d /etc/plasmalogin.conf.d \
+         /usr/local/share /etc/mkinitcpio.conf.d; do
+    [ -d "$ROOT$d" ] && rmdir --ignore-fail-on-non-empty "$ROOT$d" 2>/dev/null
+done
+
+# --- 2. Kernel image -----------------------------------------------------
+# mkarchiso empties /boot of the live image; the kernel package keeps its
+# image at /usr/lib/modules/<version>/vmlinuz next to a "pkgbase" file
+# (linux-lts -> /boot/vmlinuz-linux-lts). mkinitcpio and GRUB need it in /boot.
+mkdir -p "$ROOT/boot"
+found=0
+for pb in "$ROOT"/usr/lib/modules/*/pkgbase; do
+    [ -r "$pb" ] || continue
+    read -r base <"$pb"
+    [ -n "$base" ] || continue
+    kdir=${pb%/pkgbase}
+    if [ ! -f "$kdir/vmlinuz" ]; then
+        warn "$kdir has a pkgbase file but no vmlinuz"
+        continue
+    fi
+    # Write every byte (no holes, no reflink). The copied live system can
+    # hold vmlinuz as a sparse file (its zero tail is a hole), and GRUB's
+    # btrfs reader then stops with "premature end of file" and the installed
+    # system does not boot (found in the Phase 4 VM test).
+    rm -f "$ROOT/boot/vmlinuz-$base"
+    cp --reflink=never --sparse=never "$kdir/vmlinuz" "$ROOT/boot/vmlinuz-$base" \
+        && chmod 644 "$ROOT/boot/vmlinuz-$base" \
+        || die "could not copy the kernel to /boot/vmlinuz-$base"
+    sync -f "$ROOT/boot/vmlinuz-$base" 2>/dev/null
+    read -r kblocks kbsize ksize < <(stat -c '%b %B %s' "$ROOT/boot/vmlinuz-$base")
+    [ $((kblocks * kbsize)) -ge "$ksize" ] \
+        || warn "/boot/vmlinuz-$base looks sparse; GRUB may not load it"
+    log "installed /boot/vmlinuz-$base (from ${kdir#"$ROOT"})"
+    found=1
+    # The mkinitcpio preset normally comes from the kernel's pacman hook.
+    # Re-create it from mkinitcpio's template if it is missing or was made
+    # for the live ISO (archiso presets mention "archiso").
+    preset=/etc/mkinitcpio.d/$base.preset
+    if [ ! -f "$ROOT$preset" ] || grep -q archiso "$ROOT$preset"; then
+        if [ -f "$ROOT/usr/share/mkinitcpio/hook.preset" ]; then
+            mkdir -p "$ROOT/etc/mkinitcpio.d"
+            sed "s|%PKGBASE%|$base|g" "$ROOT/usr/share/mkinitcpio/hook.preset" >"$ROOT$preset" \
+                && log "wrote $preset from mkinitcpio's template"
+        else
+            warn "no mkinitcpio preset template; $preset not written"
+        fi
+    fi
+done
+[ "$found" = 1 ] || die "no kernel found under /usr/lib/modules; the system could not boot"
+
+# --- 3. pacman keyring ---------------------------------------------------
+# The live keyring was a RAM disk filled at boot (pacman-init.service), so
+# the copy has none, or a stale one. Make a fresh one with this machine's own
+# local key, then trust the Arch and kiriOS keys (kiri-keyring installs
+# /usr/share/pacman/keyrings/kiri.gpg). Works offline.
+remove /etc/pacman.d/gnupg
+in_target pacman-key --init 2>&1 || die "pacman-key --init failed"
+log "created a new pacman keyring"
+in_target pacman-key --populate archlinux kiri 2>&1 \
+    || die "could not add the Arch Linux and kiriOS keys to the pacman keyring"
+log "trusted the Arch Linux and kiriOS signing keys"
+# Stop the gpg-agent that pacman-key started, so the target can be unmounted.
+in_target gpgconf --homedir /etc/pacman.d/gnupg --kill all >/dev/null 2>&1 || true
+
+# --- 4. Online pacman mirrors -------------------------------------------
+# The live system already uses the Pacific mirror list; copy it again so the
+# installed system has it even if the profile changed (kiri-pacific-defaults
+# ships it; pacman-mirrorlist owns /etc/pacman.d/mirrorlist and keeps a .pacnew
+# on upgrades, so this never conflicts).
+if [ -f "$ROOT/usr/share/kiri/arch-mirrorlist-pacific" ]; then
+    install -m644 "$ROOT/usr/share/kiri/arch-mirrorlist-pacific" "$ROOT/etc/pacman.d/mirrorlist" \
+        && log "installed the Pacific mirror list"
+else
+    warn "no /usr/share/kiri/arch-mirrorlist-pacific; mirror list left as copied"
+fi
+if grep -Eq '^[[:space:]]*Server[[:space:]]*=[[:space:]]*file://' "$ROOT/etc/pacman.conf" 2>/dev/null; then
+    warn "/etc/pacman.conf contains a file:// server (ISO build setting?); updates may fail"
+fi
+
+# --- 5. DNS for NetworkManager ------------------------------------------
+# releng links /etc/resolv.conf to systemd-resolved's stub, but resolved was
+# disabled above. A plain file lets NetworkManager write the DNS servers.
+if [ -L "$ROOT/etc/resolv.conf" ]; then
+    rm -f "$ROOT/etc/resolv.conf"
+    printf '# Managed by NetworkManager.\n' >"$ROOT/etc/resolv.conf"
+    chmod 644 "$ROOT/etc/resolv.conf"
+    log "replaced the /etc/resolv.conf link with a file for NetworkManager"
+fi
+
+# --- 6. root account -----------------------------------------------------
+# releng gives root an EMPTY password (and zsh) for the live console. On an
+# installed kiriOS root never logs in: the first user gets sudo through the
+# wheel group (users module), setRootPassword is false. Lock root's password
+# and give it bash (zsh may not even be installed on the target).
+if in_target usermod --lock root >/dev/null 2>&1; then
+    log "locked the root password"
+else
+    warn "could not lock the root password"
+fi
+if [ -x "$ROOT/usr/bin/bash" ]; then
+    if in_target usermod --shell /usr/bin/bash root >/dev/null 2>&1; then
+        log "root's shell is /usr/bin/bash"
+    else
+        warn "could not change root's shell"
+    fi
+fi
+
+# --- 7. kiriOS name in /etc/os-release ----------------------------------
+# kiri-branding writes it from a pacman hook; no pacman transaction installs
+# it on an offline (copied) install, so run its script once (handover).
+# The copy normally has it already; the script leaves a correct file alone.
+if [ -x "$ROOT/usr/share/libalpm/scripts/kiri-branding" ]; then
+    if in_target /usr/share/libalpm/scripts/kiri-branding >/dev/null 2>&1; then
+        log "checked /etc/os-release (kiriOS)"
+    else
+        warn "kiri-branding could not update /etc/os-release"
+    fi
+fi
+
+log "done"
+exit 0

@@ -1,0 +1,18 @@
+# kiriOS: check for updates, started by the user (the GUI has shown the size).
+# The helper REFUSES on a metered or unknown connection (exit "metered", 0 bytes);
+# kiri-update-check@metered.service is the explicit "Check now anyway".
+# docs/PHASE6-DESIGN.md §2.1, §5, §9.
+[Unit]
+Description=kiriOS: check for updates
+ConditionPathExists=!/run/archiso
+After=network-online.target NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/kiri-update/kiri-update-helper check
+Environment=LC_ALL=C
+SyslogIdentifier=kiri-update
+KillMode=control-group
+KillSignal=SIGINT
+TimeoutStartSec=1h
+TimeoutStopSec=60

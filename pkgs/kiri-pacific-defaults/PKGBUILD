@@ -1,0 +1,45 @@
+# Maintainer: kiriOS project
+#
+# Regional defaults for the Cook Islands and the wider Pacific (CLAUDE.md §5,
+# PLAN §9): A4 paper, en_NZ / mi_NZ / en_US locales, network time, a smaller
+# package cache (keep 2 versions) and a Pacific-biased Arch mirrorlist.
+# Every default can be changed by the user; the installer sets LANG, timezone
+# and keyboard (Phase 4), not this package.
+#
+# Our files (no Arch package owns these paths):
+#   /usr/share/kiri/arch-mirrorlist-pacific      (installer copies it to /etc/pacman.d/mirrorlist)
+#   /usr/lib/systemd/system/paccache.service.d/50-kiri.conf
+#   /usr/lib/systemd/system-preset/50-kiri-pacific-defaults.preset
+# /etc/papersize and /etc/locale.gen are edited once from the .install script.
+# Regenerate the mirrorlist with ./update-mirrorlist.sh (maintainers only).
+
+pkgname=kiri-pacific-defaults
+pkgver=2026.12.08
+pkgrel=2
+pkgdesc='kiriOS: Pacific regional defaults (A4 paper, NZ locales, time sync, mirrors)'
+arch=('any')
+url='https://kirios.invalid/'   # TODO: project URL once hosting is decided
+license=('GPL-3.0-or-later')
+depends=(
+    'glibc'           # owns /etc/locale.gen and locale-gen
+    'libpaper'        # owns /etc/papersize
+    'systemd'         # systemd-timesyncd.service
+    'pacman-contrib'  # paccache.service / paccache.timer
+    'reflector'       # "Find faster mirror" button (Phase 7) must work after an offline install
+)
+install="${pkgname}.install"
+source=('arch-mirrorlist-pacific'
+        'paccache-50-kiri.conf'
+        '50-kiri-pacific-defaults.preset')
+sha256sums=('b6ea2b72bd67729511f8a03d4ecb6e2ea665ec1edaccb0af3ff8c50ad544c376'
+            '2abd5f21aa5ecb8ee922e2ee2e883c9d546a22db206fbd5c1f799a985ae3ca80'
+            'a7e2234ad1b166ee339eea85db363f0db69fedcd3ca96bd7fe0713569a45b97a')
+
+package() {
+    install -Dm644 arch-mirrorlist-pacific \
+        "${pkgdir}/usr/share/kiri/arch-mirrorlist-pacific"
+    install -Dm644 paccache-50-kiri.conf \
+        "${pkgdir}/usr/lib/systemd/system/paccache.service.d/50-kiri.conf"
+    install -Dm644 50-kiri-pacific-defaults.preset \
+        "${pkgdir}/usr/lib/systemd/system-preset/50-kiri-pacific-defaults.preset"
+}

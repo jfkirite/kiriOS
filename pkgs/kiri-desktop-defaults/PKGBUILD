@@ -1,0 +1,117 @@
+# Maintainer: kiriOS project
+#
+# Desktop defaults so nobody needs the terminal (PLAN §5 app store, §6 drives,
+# §7 GUI tools; decisions D4, D9, D10). Every dependency is an unmodified Arch
+# package. Our own files, all at paths no Arch package owns:
+#   - Plasma automounter on for USB sticks, phones and internal drives
+#     (/etc/xdg/kded_device_automounterrc)
+#   - internal drives mount without a password for the logged-in user (polkit)
+#   - Flatpak apps can see mounted drives (tmpfiles rule writing the system-wide
+#     Flatpak override; "f" never overwrites later changes)
+#   - Discover never updates on its own (/etc/xdg/PlasmaDiscoverUpdates)
+#   - Phase 6: System Settings' "Software Update" page (Discover's kcm_updates)
+#     is hidden by a KDE kiosk restriction, so "Updates" (kiri-update) is the
+#     one place for updates (/etc/xdg/{systemsettingsrc,plasmashellrc,krunnerrc})
+#   - firewall on by default with a "kiri" zone (no ssh, no incoming shares,
+#     RDP or KDE Connect; printer, scanner and share discovery allowed)
+#   - network, mobile data, Bluetooth and firewall enabled at boot (preset)
+#   - Phase 4: Plasma Login Manager as the login screen (D11; preset), and no
+#     "What's new" pop-up after Plasma updates (/etc/xdg/plasma-welcomerc)
+#   - Phase 7: no KDE tour at the first sign-in either (LastSeenVersion; the
+#     kiri-welcome window greets new users), and Windows drives mount with
+#     ntfs-3g first, which keeps hibernated ones read-only
+#     (/etc/udisks2/mount_options.conf; udisks2 ships only the .example)
+# The install script makes Flathub verified-only once (D4) and switches
+# firewalld's default zone to "kiri" once.
+#
+# Deliberately NOT here: packagekit, packagekit-qt6 and fwupd (Discover must be
+# Flatpak-only; verified that plasma-meta does not pull them in). Discover's
+# PackageKit/KNS plugins and stock update notifier are switched off with
+# NoExtract in the kiriOS pacman.conf (Phase 4), not by files in this package.
+
+pkgname=kiri-desktop-defaults
+pkgver=2026.12.08
+pkgrel=4
+pkgdesc='kiriOS: Plasma desktop with drives that just work, a Flatpak-only app store and a GUI for every task'
+arch=('any')
+url='https://kirios.invalid/'   # TODO: project URL once hosting is decided
+license=('GPL-3.0-or-later')
+depends=(
+    # Desktop, file manager, terminal (for IT staff only)
+    'plasma-meta' 'dolphin' 'konsole'
+    # Login screen (D11; sddm is never installed). plasma-meta 6.8 does not
+    # pull it in, so name it here; our preset enables plasmalogin.service.
+    'plasma-login-manager'
+    # The installer's initcpiocfg looks for Plymouth with "which plymouth", and
+    # grub-btrfsd (snapshot boot entries) needs inotifywait; Arch's base and
+    # grub-btrfs do not pull these in (docs/research/phase4-research.txt).
+    'which' 'inotify-tools'
+    # App store: Discover with Flathub only; per-app permissions page; file
+    # dialogs for Flatpak apps
+    'discover' 'flatpak' 'flatpak-kcm' 'xdg-desktop-portal-kde'
+    # Drives: mounting, btrfs, NTFS (Windows), exFAT and FAT (USB sticks, SD cards)
+    'udisks2' 'udisks2-btrfs' 'ntfs-3g' 'ntfsprogs' 'exfatprogs' 'dosfstools'
+    # Phones (Android MTP, iPhone) and remote places in Dolphin; FUSE so
+    # Flatpak and other non-KDE apps can open files from them
+    'kio-extras' 'kio-fuse' 'usbmuxd' 'android-udev'
+    # Network, mobile data, Bluetooth, sound, screens
+    'networkmanager' 'modemmanager' 'plasma-nm'
+    'bluez' 'bluez-utils' 'bluedevil' 'plasma-pa' 'kscreen'
+    # Firewall (on by default) and its settings page
+    'firewalld' 'plasma-firewall'
+    # Disks, disk health, disk usage, backups to USB
+    'partitionmanager' 'plasma-disks' 'filelight' 'kup'
+    # Windows file sharing: right-click "Share", network discovery
+    'kdenetwork-filesharing' 'samba' 'wsdd'
+    # Remote help from IT staff, phone integration
+    'krdp' 'krdc' 'kdeconnect'
+    # Dialogs for our own GUI scripts; the policy framework our rule plugs into
+    'kdialog' 'polkit'
+)
+backup=(
+    'etc/xdg/kded_device_automounterrc'
+    'etc/xdg/PlasmaDiscoverUpdates'
+    'etc/xdg/plasma-welcomerc'
+    'etc/xdg/systemsettingsrc'
+    'etc/xdg/plasmashellrc'
+    'etc/xdg/krunnerrc'
+    'etc/udisks2/mount_options.conf'
+)
+install="${pkgname}.install"
+source=(
+    'kded_device_automounterrc'
+    '50-kiri-udisks.rules'
+    'kiri-flatpak.conf'
+    'PlasmaDiscoverUpdates'
+    'kiri.xml'
+    '50-kiri-desktop-defaults.preset'
+    'plasma-welcomerc'
+    'kcm-restrictions'
+    'udisks2-mount_options.conf'
+)
+sha256sums=('1efcd0ff2eed60e0d0487cbcb65736f42e9732744c16ce248a27aa5cd1da6317'
+            'b29f5e37f00a9542d9cc199ea1ee890afe888fb26e417949078c3846119254a6'
+            '60cd45882d56ea75510341253ec86caece9df9c8ce15459aee0fca56c341c7c4'
+            '206719884f7064b9076766a476c5254a6332ff215b5db66b30c5cb9144bbaf72'
+            '8435ca1d160e3e8f054ee6087d7d4472851f105e1812902591f4aece4bd2baee'
+            'b3240e66a7c3bca82c09368ecc3731f0a7444893c5f5e63c3aee361a21bbdfa6'
+            '471ab959bf57b21ef29da7dcfbe5ae2e67e676319974be36736bbdef1720a464'
+            'e2e63188006e8128084e98b649829aa537446ada0cb44a05746f43416f61a3d9'
+            'da3c15a94e41876ca4ee66c227fdb65d024be9b19e06e80b87d1ef42b9460482')
+
+package() {
+    install -Dm644 kded_device_automounterrc "${pkgdir}/etc/xdg/kded_device_automounterrc"
+    install -Dm644 PlasmaDiscoverUpdates     "${pkgdir}/etc/xdg/PlasmaDiscoverUpdates"
+    install -Dm644 plasma-welcomerc          "${pkgdir}/etc/xdg/plasma-welcomerc"
+    install -Dm644 udisks2-mount_options.conf "${pkgdir}/etc/udisks2/mount_options.conf"
+    local rc
+    for rc in systemsettingsrc plasmashellrc krunnerrc; do
+        install -Dm644 kcm-restrictions "${pkgdir}/etc/xdg/${rc}"
+    done
+    # Directory mode 755 matches extra/polkit 128 (and flatpak's rule).
+    install -Dm644 50-kiri-udisks.rules      "${pkgdir}/usr/share/polkit-1/rules.d/50-kiri-udisks.rules"
+    install -Dm644 kiri-flatpak.conf         "${pkgdir}/usr/lib/tmpfiles.d/kiri-flatpak.conf"
+    install -Dm644 kiri.xml                  "${pkgdir}/usr/lib/firewalld/zones/kiri.xml"
+    install -Dm644 50-kiri-desktop-defaults.preset \
+        "${pkgdir}/usr/lib/systemd/system-preset/50-kiri-desktop-defaults.preset"
+}

@@ -1,0 +1,66 @@
+# Symbolic links in the kiriOS archiso profile (iso/kiri-desktop).
+#
+# WHY THIS FILE EXISTS: the project lives on a Windows drive. WSL can create
+# real symlinks there (they show up as reparse points) and `cp -a` from WSL
+# keeps them, but Windows tools (Explorer copies, zip, editors, Git for
+# Windows without symlink support) can silently turn them into empty files or
+# junctions. scripts/build-iso.sh therefore re-creates every link listed here
+# in its Linux staging copy before mkarchiso runs (rm -f, then ln -s), so the
+# ISO is right even if a link in this folder was damaged.
+#
+# Format: <path relative to the profile root> <link target>, one per line.
+# Keep this list in step with the links in airootfs/ (docs/UPSTREAM-DIFF.md).
+# Releng's own links that we keep are marked (releng).
+
+# Clock: Cook Islands time in the live session (releng: UTC)
+airootfs/etc/localtime /usr/share/zoneinfo/Pacific/Rarotonga
+
+# Do not auto-mount the hard disk's partitions in the live system (releng)
+airootfs/etc/systemd/system-generators/systemd-gpt-auto-generator /dev/null
+
+# Graphical login: Plasma Login Manager (= systemctl enable plasmalogin.service)
+airootfs/etc/systemd/system/display-manager.service /usr/lib/systemd/system/plasmalogin.service
+
+# Live keyring at boot (releng; pacman-init.service is ours, edited)
+airootfs/etc/systemd/system/multi-user.target.wants/pacman-init.service ../pacman-init.service
+
+# Speech boot entry (releng; only active with accessibility=on)
+airootfs/etc/systemd/system/multi-user.target.wants/livecd-talk.service /etc/systemd/system/livecd-talk.service
+airootfs/etc/systemd/system/sound.target.wants/livecd-alsa-unmuter.service ../livecd-alsa-unmuter.service
+
+# Network time (releng)
+airootfs/etc/systemd/system/sysinit.target.wants/systemd-timesyncd.service /usr/lib/systemd/system/systemd-timesyncd.service
+airootfs/etc/systemd/system/sysinit.target.wants/systemd-time-wait-sync.service /usr/lib/systemd/system/systemd-time-wait-sync.service
+airootfs/etc/systemd/system/dbus-org.freedesktop.timesync1.service /usr/lib/systemd/system/systemd-timesyncd.service
+
+# Mobile data (USB/4G modems) (releng)
+airootfs/etc/systemd/system/multi-user.target.wants/ModemManager.service /usr/lib/systemd/system/ModemManager.service
+airootfs/etc/systemd/system/dbus-org.freedesktop.ModemManager1.service /usr/lib/systemd/system/ModemManager.service
+
+# Network: NetworkManager instead of releng's systemd-networkd/resolved/iwd
+airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service /usr/lib/systemd/system/NetworkManager.service
+airootfs/etc/systemd/system/dbus-org.freedesktop.nm-dispatcher.service /usr/lib/systemd/system/NetworkManager-dispatcher.service
+# NetworkManager.service's [Install] has Also=NetworkManager-wait-online.service
+airootfs/etc/systemd/system/network-online.target.wants/NetworkManager-wait-online.service /usr/lib/systemd/system/NetworkManager-wait-online.service
+
+# Bluetooth
+airootfs/etc/systemd/system/bluetooth.target.wants/bluetooth.service /usr/lib/systemd/system/bluetooth.service
+airootfs/etc/systemd/system/dbus-org.bluez.service /usr/lib/systemd/system/bluetooth.service
+
+# Printing and printer/scanner discovery work in the live session too
+airootfs/etc/systemd/system/multi-user.target.wants/cups.service /usr/lib/systemd/system/cups.service
+airootfs/etc/systemd/system/printer.target.wants/cups.service /usr/lib/systemd/system/cups.service
+airootfs/etc/systemd/system/sockets.target.wants/cups.socket /usr/lib/systemd/system/cups.socket
+airootfs/etc/systemd/system/multi-user.target.wants/cups.path /usr/lib/systemd/system/cups.path
+airootfs/etc/systemd/system/multi-user.target.wants/avahi-daemon.service /usr/lib/systemd/system/avahi-daemon.service
+airootfs/etc/systemd/system/sockets.target.wants/avahi-daemon.socket /usr/lib/systemd/system/avahi-daemon.socket
+airootfs/etc/systemd/system/dbus-org.freedesktop.Avahi.service /usr/lib/systemd/system/avahi-daemon.service
+
+# Firewall (kiri zone from kiri-desktop-defaults)
+airootfs/etc/systemd/system/multi-user.target.wants/firewalld.service /usr/lib/systemd/system/firewalld.service
+airootfs/etc/systemd/system/dbus-org.fedoraproject.FirewallD1.service /usr/lib/systemd/system/firewalld.service
+
+# "Install kiriOS" on the live desktop. A link into /usr/share/applications
+# (owned by kiri-live-overrides) is trusted by Plasma without a prompt:
+# KDesktopFile resolves the link and finds it in an applications directory.
+airootfs/home/live/Desktop/kiri-install.desktop /usr/share/applications/kiri-install.desktop

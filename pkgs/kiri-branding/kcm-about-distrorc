@@ -1,0 +1,8 @@
+# kiriOS: System Settings > About this System (kinfocenter kcm_about-distro).
+# Keys read by kinfocenter 6.8 kcms/about-distro/src/main.cpp, group [General].
+# Website= is left out until the project has public hosting (it would fall
+# back to HOME_URL from os-release, which is also left out for now).
+[General]
+Name=kiriOS
+LogoPath=/usr/share/icons/hicolor/scalable/apps/kirios.svg
+Variant=Based on Arch Linux

@@ -1,0 +1,14 @@
+# kiriOS TEST IMAGE ONLY (scripts/test-update-vm.sh prepare)
+# Mirrors kiri-update and pacman journal entries to the serial port, so the
+# harness can kill the VM at an exact point (PHASE6-DESIGN.md section 12).
+[Unit]
+Description=kiriOS test image: mirror kiri-update/pacman journal to the serial port
+After=systemd-journald.service
+
+[Service]
+ExecStart=/bin/sh -c 'exec journalctl -f -n0 -o short-monotonic -t kiri-update -t pacman >/dev/ttyS0'
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

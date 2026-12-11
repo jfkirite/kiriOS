@@ -1,0 +1,62 @@
+# kiri-printing install script (PLAN §4, §7).
+# Runs inside the target root (pacman chroots into it), so it also works from
+# pacstrap, archiso and Calamares. It never restarts services and never fails
+# the transaction.
+
+_nss=/etc/nsswitch.conf
+# Marker: we only remove the mDNS entry on uninstall if we added it ourselves.
+_marker=/var/lib/kiri-printing/nsswitch-mdns-added
+
+# Add "mdns_minimal [NOTFOUND=return]" to the hosts: line, right after the
+# optional "mymachines" entry, so *.local printer names resolve via Avahi.
+# Skipped if the line already has any mdns/mdns4/mdns6(_minimal) entry.
+_kiri_nss_add() {
+    [ -f "$_nss" ] || return 0
+    grep -q '^hosts:' "$_nss" || return 0
+    if grep -Eq '^hosts:.*[[:space:]]mdns(4|6)?(_minimal)?([[:space:]]|$)' "$_nss"; then
+        return 0
+    fi
+    sed -i -E '/^hosts:/{/[[:space:]]mdns(4|6)?(_minimal)?([[:space:]]|$)/!s/^(hosts:[[:space:]]*(mymachines[[:space:]]+)?)/\1mdns_minimal [NOTFOUND=return] /}' "$_nss" || return 0
+    if grep -Eq '^hosts:.*[[:space:]]mdns_minimal \[NOTFOUND=return\]' "$_nss"; then
+        mkdir -p "${_marker%/*}" && : > "$_marker"
+    fi
+    return 0
+}
+
+# Remove exactly the entry we added, and only if we added it.
+_kiri_nss_remove() {
+    [ -f "$_marker" ] || return 0
+    if [ -f "$_nss" ]; then
+        sed -i -E '/^hosts:/s/mdns_minimal \[NOTFOUND=return\]([[:space:]]+|$)//' "$_nss" || true
+    fi
+    rm -f "$_marker"
+    rmdir "${_marker%/*}" 2>/dev/null || true
+    return 0
+}
+
+post_install() {
+    _kiri_nss_add
+    # Enable cups.service and avahi-daemon.service once, following
+    # /usr/lib/systemd/system-preset/50-kiri-printing.preset. Done only at
+    # install time so a later "disable" by the user is respected.
+    if [ -x /usr/bin/systemctl ]; then
+        systemctl preset cups.service avahi-daemon.service >/dev/null 2>&1 || true
+    fi
+    return 0
+}
+
+post_upgrade() {
+    # If our marker exists but the entry is gone, an admin removed it on
+    # purpose: respect that. Otherwise (re)add it; does nothing if any mDNS
+    # entry is already there.
+    if [ -f "$_marker" ] && ! grep -Eq '^hosts:.*[[:space:]]mdns_minimal \[NOTFOUND=return\]' "$_nss" 2>/dev/null; then
+        return 0
+    fi
+    _kiri_nss_add
+    return 0
+}
+
+pre_remove() {
+    _kiri_nss_remove
+    return 0
+}

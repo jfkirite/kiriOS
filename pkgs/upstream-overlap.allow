@@ -1,0 +1,14 @@
+# Packages in pkgs/ that may provide or conflict with an Arch package, one
+# "<our package>:<arch package>" per line (checked by build-packages.sh).
+# Each line needs a reason in docs/PLAN.md §4. Empty for now; NVIDIA 580xx
+# (Phase 3) will need lines such as nvidia-580xx-utils:nvidia-utils.
+
+# NVIDIA 580xx legacy driver (decision D3, PLAN §4/§8): it replaces Arch's nvidia-utils /
+# opencl-nvidia on GTX 9xx/10xx machines (same files, so conflicts=; versioned provides=580.x
+# so nvidia-prime/nvidia-settings resolve, while nvidia-open(-lts) needing 620.x cannot).
+nvidia-580xx-utils:nvidia-utils
+opencl-nvidia-580xx:opencl-nvidia
+
+# 32-bit part of the 580xx driver (native Steam, 2026-12-10): same files as Arch's
+# lib32-nvidia-utils, so conflicts=; versioned provides=580.x.
+lib32-nvidia-580xx-utils:lib32-nvidia-utils

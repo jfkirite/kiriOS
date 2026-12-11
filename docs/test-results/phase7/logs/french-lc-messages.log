@@ -1,0 +1,29 @@
+    | >> uefi-p7fr: started UEFI VM, pid 830468, no network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/uefi-p7fr/serial.log
+[17:25:06] booted: KIRI-BOOT-OK subvol=@ - 6.18.67-1-lts
+>> uefi-p7fr: booted after 12s of waiting
+[17:25:26] guest: g-fr1.sh 
+    | K: locale.conf before: LANG=en_NZ.UTF-8 LC_ADDRESS=en_NZ.UTF-8 LC_IDENTIFICATION=en_NZ.UTF-8 LC_MEASUREMENT=en_NZ.UTF-8 LC_MONETARY=en_NZ.UTF-8 LC_NAME=en_NZ.UTF-8 LC_NUMERIC=en_NZ.UTF-8 LC_PAPER=en_NZ.UTF-8 LC_TELEPHONE=en_NZ.UTF-8 LC_TIME=en_NZ.UTF-8 
+    | K: autologin frx
+    | [exit 0]
+[17:26:42] guest: g-fr2.sh 
+    | K: [first] plasmashell env: LANG=en_NZ.UTF-8 LC_ADDRESS=en_NZ.UTF-8 LC_IDENTIFICATION=en_NZ.UTF-8 LC_MEASUREMENT=en_NZ.UTF-8 LC_MONETARY=en_NZ.UTF-8 LC_NAME=en_NZ.UTF-8 LC_NUMERIC=en_NZ.UTF-8 LC_PAPER=en_NZ.UTF-8 LC_TELEPHONE=en_NZ.UTF-8 LC_TIME=en_NZ.UTF-8 
+    | K: [first] plasma-localerc: [Formats] LANG=en_NZ.UTF-8 
+    | K: fr_FR generated: 1
+    | K: SetLocale rc=0
+    | K: locale.conf after: LANG=en_NZ.UTF-8 LC_NUMERIC=fr_FR.UTF-8 LC_TIME=fr_FR.UTF-8 LC_MONETARY=fr_FR.UTF-8 LC_MESSAGES=fr_FR.UTF-8 LC_PAPER=fr_FR.UTF-8 LC_NAME=fr_FR.UTF-8 LC_ADDRESS=fr_FR.UTF-8 LC_TELEPHONE=fr_FR.UTF-8 LC_MEASUREMENT=fr_FR.UTF-8 LC_IDENTIFICATION=fr_FR.UTF-8 
+    | K: signed out and in again
+    | [exit 0]
+[17:28:10] guest: g-fr3.sh 
+    | K: [again] plasmashell env: LANG=en_NZ.UTF-8 LC_ADDRESS=fr_FR.UTF-8 LC_IDENTIFICATION=fr_FR.UTF-8 LC_MEASUREMENT=fr_FR.UTF-8 LC_MESSAGES=fr_FR.UTF-8 LC_MONETARY=fr_FR.UTF-8 LC_NAME=fr_FR.UTF-8 LC_NUMERIC=fr_FR.UTF-8 LC_PAPER=fr_FR.UTF-8 LC_TELEPHONE=fr_FR.UTF-8 LC_TIME=fr_FR.UTF-8
+    | K: [again] plasma-localerc: [Formats] LANG=en_NZ.UTF-8 
+    | K: dolphin --help: Utilisation : dolphin [options] +[Url] Gestionnaire de fichiers  
+    | K: kcmshell6 --help: Utilisation : kcmshell6 [options] module A tool to start single system settings modules  
+    | K: gettext (flatpak --help): Utilisation :   flatpak [OPTION…] COMMAND 
+    | K: date: mer. 09 déc. 2026 17:28:09 -10
+    | K: dolphin started in the session: rc=0
+    | K: dolphin env: LANG=en_NZ.UTF-8 LC_MESSAGES=fr_FR.UTF-8 LC_TIME=fr_FR.UTF-8 
+    | [exit 0]
+[17:28:20] screenshot french-lc-messages.png
+[17:28:30] no qemu running
+[17:28:30] DONE

@@ -1,0 +1,35 @@
+[16:20:12] XT-START q16-onlyoffice
+[16:20:12] guest: g-fpinst-start.sh 
+    | K: started: active
+    | [exit 0]
+[16:20:21] poll: K: rx=152891411 state=active
+[16:20:27] poll: K: rx=182689425 state=active
+[16:20:32] poll: K: rx=244017996 state=active
+[16:20:37] poll: K: rx=307672520 state=active
+[16:20:37] power cut at rx=307672520
+>> uefi-p7a: QEMU pid 798839 killed (-9)
+    | >> uefi-p7a: started UEFI VM, pid 799680, user-mode network, kept overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/uefi-p7a/serial.log
+[16:20:51] booted: KIRI-BOOT-OK subvol=@ - 6.18.67-1-lts
+>> uefi-p7a: booted after 12s of waiting
+[16:21:11] guest: g-fpinst-after.sh 
+    | K: installed after cut: org.freedesktop.Platform.GL.default	25.08 org.freedesktop.Platform.GL.default	25.08-extra org.freedesktop.Platform.Locale	25.08 
+    | K: system-cache: 4596565 bytes; var/tmp caches:  0	total
+    | K: /var/lib/flatpak/repo: 664514083
+    | K: retry: Installing runtime/org.freedesktop.Platform.codecs-extra/x86_64/25.08-extra
+    | K: retry: F: Cannot create repo on revokefs mountpoint /var/tmp/flatpak-cache-Q281Z3/org.freedesktop.Platform.codecs-extra-MW81Z3: Creating temp file: Permission denied
+    | K: retry: Installing runtime/org.freedesktop.Platform/x86_64/25.08
+    | K: retry: Installing app/org.onlyoffice.desktopeditors/x86_64/stable
+    | K: retry: rc=0
+    | K: retry rx=631345817 bytes in 90 s
+    | K: installed: org.freedesktop.Platform	25.08	670.9 MB org.freedesktop.Platform.GL.default	25.08	462.0 MB org.freedesktop.Platform.GL.default	25.08-extra	462.1 MB org.freedesktop.Platform.codecs-extra	25.08-extra	43.4 MB org.onlyoffice.desktopeditors	stable	1.1 GB 
+    | K: /var/lib/flatpak: 2379975948 bytes; df: 7710150656
+    | K: ref: org.freedesktop.Platform/x86_64/25.08	670.9 MB
+    | K: ref: org.freedesktop.Platform.GL.default/x86_64/25.08	462.0 MB
+    | K: ref: org.freedesktop.Platform.GL.default/x86_64/25.08-extra	462.1 MB
+    | K: ref: org.freedesktop.Platform.Locale/x86_64/25.08	512 bytes
+    | K: ref: org.freedesktop.Platform.codecs-extra/x86_64/25.08-extra	43.4 MB
+    | K: ref: org.onlyoffice.desktopeditors/x86_64/stable	1.1 GB
+    | K: system-cache after: 4596565
+    | [exit 0]
+[16:22:39] XT-RESULT q16-onlyoffice: PASS

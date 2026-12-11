@@ -1,0 +1,104 @@
+>> 1. Empty work dir: seeds from the published repo and rebuilds nothing
+   PASS: fresh work dir seeds from repo/test, all 18 skipped
+   PASS: no published version was rebuilt (18/18 skipped)
+>> 2. --only on a brand-new repo is refused (would publish a DB missing packages)
+   PASS: --only with no existing repo (!! --only needs an existing repo; build everything once first.)
+>> 3. Server list changed without a version bump
+   PASS: changed servers, same kiri-mirrorlist version (!! kiri-mirrorlist: generated content (keys or servers) changed but kiri-mirrorlist-2026.12.08-1-any)
+>> 4. A different test key than the one the repo was signed with
+   PASS: repo signed by another key (!! The test repo was signed with an older test key (DD22D44534E70F48039B7FCC35355E5291CCA0FB). Throw)
+>> 5. Release build with the localhost test server
+   PASS: release build pointing at 127.0.0.1 (!! Release server must use https: http://127.0.0.1:8080)
+>> 6. Release build without a pinned signing subkey
+   PASS: release without KIRI_SIGNING_SUBKEY (!! Set KIRI_SIGNING_SUBKEY (40 hex) in kiri-repo.conf.)
+>> 7. --force is refused for release
+   PASS: --force without --test-key (!! --force is only allowed with --test-key. For release, bump pkgrel.)
+>> 8. A package name that shadows upstream
+   PASS: pkgname not starting with kiri- (!! pacman: package name 'pacman' must start with kiri-.)
+   PASS: pkgs/aur package with an Arch package's name (!! aur/pacman: 'pacman' already exists in an upstream repo; [kiri] must never shadow upstream.)
+   PASS: pkgname different from its folder (!! kiri-shadow: pkgbase/pkgname must equal its folder name.)
+>> 8b. A version lower than the published one
+   PASS: lower pkgrel than published (!! kiri-meta: kiri-meta 2026.12.08-3 is older than the published 2026.12.08-4. Versions in [kiri] ma)
+>> 9. A normal version bump publishes the new version and retires the old one
+   PASS: pkgrel bump builds and publishes
+   PASS: new kiri-meta (+ .sig) published and indexed; old version removed from folder and DB
+>> 10. Arch-only check (scripts/lib/arch-only.sh) on sample pacman.conf files
+   PASS: builder's /etc/pacman.conf accepted
+   PASS: archiso releng pacman.conf accepted
+   PASS: an added [cachyos] repo is refused (/home/builder/kirios-guardtest/conf/extra.conf: non-Arch repository [cachyos]; only core e)
+   PASS: a repo hidden in an Include file is refused (/home/builder/kirios-guardtest/conf/inc.conf: non-Arch repository [other]; only core extra)
+   PASS: global SigLevel = Never is refused (/home/builder/kirios-guardtest/conf/never.conf: global SigLevel must require signatures (g)
+   PASS: [core] with SigLevel TrustAll is refused (/home/builder/kirios-guardtest/conf/trustall.conf: [core] weakens signature checks (SigLev)
+>> 10b. ISO build-time check (check_iso_build_conf): Arch repos plus one final, signed, local [kiri]
+   PASS: releng pacman.conf + final file:// [kiri] accepted
+   PASS: check_arch_only still refuses [kiri] (builder/chroot) (/home/builder/kirios-guardtest/conf/iso-good.conf: non-Arch repository [kiri]; only core e)
+   PASS: [kiri] not the last repo is refused (/home/builder/kirios-guardtest/conf/iso-notlast.conf: [kiri] must be the last repository ()
+   PASS: [kiri] with SigLevel Optional is refused (/home/builder/kirios-guardtest/conf/iso-opt.conf: [kiri] must require package and database)
+   PASS: [kiri] with an http server is refused (/home/builder/kirios-guardtest/conf/iso-http.conf: [kiri] server must be a local file:// p)
+   PASS: a third repo besides Arch and [kiri] is refused (/home/builder/kirios-guardtest/conf/iso-third.conf: non-Arch repository [cachyos]; only co)
+   PASS: a conf without [kiri] is refused (/usr/share/archiso/configs/releng/pacman.conf: no [kiri] repository (build-iso.sh needs it)
+   PASS: iso/kiri-desktop/pacman.conf (placeholder filled in) accepted
+>> 11. Build chroot made with a different pacman.conf
+   PASS: chroot with another pacman.conf is not reused (!! Build chroot /home/builder/kirios-guardtest/work/chroot/root was made with a different pacman.con)
+>> 12. Package metadata that could override Arch packages
+   PASS: replaces= is refused (!! kiri-repl: replaces= is not allowed in [kiri].)
+   PASS: provides= of an Arch package is refused (!! kiri-prov: kiri-prov provides/conflicts 'nano', an Arch package. Allowed only if listed as 'kiri-)
+   PASS: conflicts= on an allowlisted Arch package is accepted
+>> 13. Sources of programs we build must be pinned and secure
+   PASS: plain http source is refused (!! aur/kiri-src1: insecure source 'http://example.org/a.tar.gz' (use https).)
+   PASS: remote source with checksum SKIP is refused (!! aur/kiri-src2: source 'https://example.org/a.tar.gz' has checksum SKIP; pin it.)
+   PASS: git source without #commit= is refused (!! aur/kiri-src3: VCS source 'git+https://example.org/a.git#tag=v1' must be pinned with #commit=<has)
+   PASS: a source without a checksum is refused (!! aur/kiri-src4: every source needs a b2/sha512/sha256 checksum.)
+>> 14. Leftover package files from a run that died before repo-add
+   PASS: an older leftover is deleted, not indexed
+   PASS: after it, the DB still lists kiri-meta-2026.12.08-4 and its file is kept
+   PASS: a newer leftover with a wrong signature is refused (!! Leftover kiri-meta-2026.12.08-99-any.pkg.tar.zst has no valid signature. Remove it from /home/bui)
+>> 15. Release channel safety
+   PASS: release with no repo and no --first-release (!! No release repo here (/home/builder/kirios-guardtest/project/repo/release is empty). If [kiri] wa)
+   PASS: release server given as an IPv6 address (!! Release server must be a DNS name, not an IP address: https://[::1]:8443/x86_64)
+   PASS: release server on a .local name (!! Release server points at a test/local host: https://nas.local/kiri)
+
+==== build-packages.sh guard tests ====
+PASS  fresh work dir seeds from repo/test, all 18 skipped
+PASS  no published version was rebuilt (18/18 skipped)
+PASS  --only with no existing repo (!! --only needs an existing repo; build everything once first.)
+PASS  changed servers, same kiri-mirrorlist version (!! kiri-mirrorlist: generated content (keys or servers) changed but kiri-mirrorlist-2026.12.08-1-any)
+PASS  repo signed by another key (!! The test repo was signed with an older test key (DD22D44534E70F48039B7FCC35355E5291CCA0FB). Throw)
+PASS  release build pointing at 127.0.0.1 (!! Release server must use https: http://127.0.0.1:8080)
+PASS  release without KIRI_SIGNING_SUBKEY (!! Set KIRI_SIGNING_SUBKEY (40 hex) in kiri-repo.conf.)
+PASS  --force without --test-key (!! --force is only allowed with --test-key. For release, bump pkgrel.)
+PASS  pkgname not starting with kiri- (!! pacman: package name 'pacman' must start with kiri-.)
+PASS  pkgs/aur package with an Arch package's name (!! aur/pacman: 'pacman' already exists in an upstream repo; [kiri] must never shadow upstream.)
+PASS  pkgname different from its folder (!! kiri-shadow: pkgbase/pkgname must equal its folder name.)
+PASS  lower pkgrel than published (!! kiri-meta: kiri-meta 2026.12.08-3 is older than the published 2026.12.08-4. Versions in [kiri] ma)
+PASS  pkgrel bump builds and publishes
+PASS  new kiri-meta (+ .sig) published and indexed; old version removed from folder and DB
+PASS  builder's /etc/pacman.conf accepted
+PASS  archiso releng pacman.conf accepted
+PASS  an added [cachyos] repo is refused (/home/builder/kirios-guardtest/conf/extra.conf: non-Arch repository [cachyos]; only core e)
+PASS  a repo hidden in an Include file is refused (/home/builder/kirios-guardtest/conf/inc.conf: non-Arch repository [other]; only core extra)
+PASS  global SigLevel = Never is refused (/home/builder/kirios-guardtest/conf/never.conf: global SigLevel must require signatures (g)
+PASS  [core] with SigLevel TrustAll is refused (/home/builder/kirios-guardtest/conf/trustall.conf: [core] weakens signature checks (SigLev)
+PASS  releng pacman.conf + final file:// [kiri] accepted
+PASS  check_arch_only still refuses [kiri] (builder/chroot) (/home/builder/kirios-guardtest/conf/iso-good.conf: non-Arch repository [kiri]; only core e)
+PASS  [kiri] not the last repo is refused (/home/builder/kirios-guardtest/conf/iso-notlast.conf: [kiri] must be the last repository ()
+PASS  [kiri] with SigLevel Optional is refused (/home/builder/kirios-guardtest/conf/iso-opt.conf: [kiri] must require package and database)
+PASS  [kiri] with an http server is refused (/home/builder/kirios-guardtest/conf/iso-http.conf: [kiri] server must be a local file:// p)
+PASS  a third repo besides Arch and [kiri] is refused (/home/builder/kirios-guardtest/conf/iso-third.conf: non-Arch repository [cachyos]; only co)
+PASS  a conf without [kiri] is refused (/usr/share/archiso/configs/releng/pacman.conf: no [kiri] repository (build-iso.sh needs it)
+PASS  iso/kiri-desktop/pacman.conf (placeholder filled in) accepted
+PASS  chroot with another pacman.conf is not reused (!! Build chroot /home/builder/kirios-guardtest/work/chroot/root was made with a different pacman.con)
+PASS  replaces= is refused (!! kiri-repl: replaces= is not allowed in [kiri].)
+PASS  provides= of an Arch package is refused (!! kiri-prov: kiri-prov provides/conflicts 'nano', an Arch package. Allowed only if listed as 'kiri-)
+PASS  conflicts= on an allowlisted Arch package is accepted
+PASS  plain http source is refused (!! aur/kiri-src1: insecure source 'http://example.org/a.tar.gz' (use https).)
+PASS  remote source with checksum SKIP is refused (!! aur/kiri-src2: source 'https://example.org/a.tar.gz' has checksum SKIP; pin it.)
+PASS  git source without #commit= is refused (!! aur/kiri-src3: VCS source 'git+https://example.org/a.git#tag=v1' must be pinned with #commit=<has)
+PASS  a source without a checksum is refused (!! aur/kiri-src4: every source needs a b2/sha512/sha256 checksum.)
+PASS  an older leftover is deleted, not indexed
+PASS  after it, the DB still lists kiri-meta-2026.12.08-4 and its file is kept
+PASS  a newer leftover with a wrong signature is refused (!! Leftover kiri-meta-2026.12.08-99-any.pkg.tar.zst has no valid signature. Remove it from /home/bui)
+PASS  release with no repo and no --first-release (!! No release repo here (/home/builder/kirios-guardtest/project/repo/release is empty). If [kiri] wa)
+PASS  release server given as an IPv6 address (!! Release server must be a DNS name, not an IP address: https://[::1]:8443/x86_64)
+PASS  release server on a .local name (!! Release server points at a test/local host: https://nas.local/kiri)
+42/42 passed.

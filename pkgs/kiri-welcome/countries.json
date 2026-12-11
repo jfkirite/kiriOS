@@ -1,0 +1,49 @@
+{
+  "comment": "kiri-welcome country picker (docs/PHASE7-DESIGN.md §7.1, owner answer Q3). name is an English msgid. kind: en = LANG and every LC_* set to the default; fr = French formats with an English desktop by default, 'Use French for everything' as an option (Q5). second = a native-language locale offered for formats only. Locale names are exactly as in glibc's SUPPORTED file; zones exist in tzdata.",
+  "countries": [
+    {"code": "CK", "name": "Cook Islands", "group": "pacific", "zones": ["Pacific/Rarotonga"], "default": "en_NZ.UTF-8", "kind": "en"},
+    {"code": "NU", "name": "Niue", "group": "pacific", "zones": ["Pacific/Niue"], "default": "en_NZ.UTF-8", "kind": "en", "second": "niu_NU"},
+    {"code": "TK", "name": "Tokelau", "group": "pacific", "zones": ["Pacific/Fakaofo"], "default": "en_NZ.UTF-8", "kind": "en"},
+    {"code": "WS", "name": "Samoa", "group": "pacific", "zones": ["Pacific/Apia"], "default": "en_NZ.UTF-8", "kind": "en", "second": "sm_WS"},
+    {"code": "TO", "name": "Tonga", "group": "pacific", "zones": ["Pacific/Tongatapu"], "default": "en_NZ.UTF-8", "kind": "en", "second": "to_TO"},
+    {"code": "FJ", "name": "Fiji", "group": "pacific", "zones": ["Pacific/Fiji"], "default": "en_AU.UTF-8", "kind": "en"},
+    {"code": "VU", "name": "Vanuatu", "group": "pacific", "zones": ["Pacific/Efate"], "default": "en_AU.UTF-8", "kind": "en", "second": "bi_VU"},
+    {"code": "PG", "name": "Papua New Guinea", "group": "pacific", "zones": ["Pacific/Port_Moresby", "Pacific/Bougainville"], "default": "en_AU.UTF-8", "kind": "en", "second": "tpi_PG"},
+    {"code": "SB", "name": "Solomon Islands", "group": "pacific", "zones": ["Pacific/Guadalcanal"], "default": "en_AU.UTF-8", "kind": "en"},
+    {"code": "KI", "name": "Kiribati", "group": "pacific", "zones": ["Pacific/Tarawa", "Pacific/Kanton", "Pacific/Kiritimati"], "default": "en_AU.UTF-8", "kind": "en"},
+    {"code": "TV", "name": "Tuvalu", "group": "pacific", "zones": ["Pacific/Funafuti"], "default": "en_AU.UTF-8", "kind": "en"},
+    {"code": "NR", "name": "Nauru", "group": "pacific", "zones": ["Pacific/Nauru"], "default": "en_AU.UTF-8", "kind": "en"},
+    {"code": "NC", "name": "New Caledonia", "group": "pacific", "zones": ["Pacific/Noumea"], "default": "fr_FR.UTF-8", "kind": "fr"},
+    {"code": "PF", "name": "French Polynesia", "group": "pacific", "zones": ["Pacific/Tahiti", "Pacific/Marquesas", "Pacific/Gambier"], "default": "fr_FR.UTF-8", "kind": "fr"},
+    {"code": "WF", "name": "Wallis and Futuna", "group": "pacific", "zones": ["Pacific/Wallis"], "default": "fr_FR.UTF-8", "kind": "fr"},
+    {"code": "AS", "name": "American Samoa", "group": "pacific", "zones": ["Pacific/Pago_Pago"], "default": "en_US.UTF-8", "kind": "en"},
+    {"code": "GU", "name": "Guam", "group": "pacific", "zones": ["Pacific/Guam"], "default": "en_US.UTF-8", "kind": "en"},
+    {"code": "MH", "name": "Marshall Islands", "group": "pacific", "zones": ["Pacific/Majuro"], "default": "en_US.UTF-8", "kind": "en"},
+    {"code": "FM", "name": "Micronesia", "group": "pacific", "zones": ["Pacific/Pohnpei", "Pacific/Chuuk", "Pacific/Kosrae"], "default": "en_US.UTF-8", "kind": "en"},
+    {"code": "PW", "name": "Palau", "group": "pacific", "zones": ["Pacific/Palau"], "default": "en_US.UTF-8", "kind": "en"},
+    {"code": "NZ", "name": "New Zealand", "group": "nz", "zones": ["Pacific/Auckland"], "default": "en_NZ.UTF-8", "kind": "en"},
+    {"code": "AU", "name": "Australia", "group": "au", "zones": ["Australia/Sydney", "Australia/Melbourne", "Australia/Brisbane", "Australia/Adelaide", "Australia/Darwin", "Australia/Perth", "Australia/Hobart"], "default": "en_AU.UTF-8", "kind": "en"}
+  ],
+  "zone_names": {
+    "Pacific/Rarotonga": "Rarotonga", "Pacific/Niue": "Niue", "Pacific/Fakaofo": "Fakaofo",
+    "Pacific/Apia": "Apia", "Pacific/Tongatapu": "Tongatapu", "Pacific/Fiji": "Suva",
+    "Pacific/Efate": "Port Vila", "Pacific/Port_Moresby": "Port Moresby",
+    "Pacific/Bougainville": "Bougainville", "Pacific/Guadalcanal": "Honiara",
+    "Pacific/Tarawa": "Tarawa (Gilbert Islands)", "Pacific/Kanton": "Kanton (Phoenix Islands)",
+    "Pacific/Kiritimati": "Kiritimati (Line Islands)", "Pacific/Funafuti": "Funafuti",
+    "Pacific/Nauru": "Nauru", "Pacific/Noumea": "Nouméa", "Pacific/Tahiti": "Tahiti",
+    "Pacific/Marquesas": "Marquesas Islands", "Pacific/Gambier": "Gambier Islands",
+    "Pacific/Wallis": "Wallis", "Pacific/Pago_Pago": "Pago Pago", "Pacific/Guam": "Guam",
+    "Pacific/Majuro": "Majuro", "Pacific/Pohnpei": "Pohnpei", "Pacific/Chuuk": "Chuuk",
+    "Pacific/Kosrae": "Kosrae", "Pacific/Palau": "Palau", "Pacific/Auckland": "Auckland",
+    "Australia/Sydney": "Sydney, Canberra", "Australia/Melbourne": "Melbourne",
+    "Australia/Brisbane": "Brisbane", "Australia/Adelaide": "Adelaide",
+    "Australia/Darwin": "Darwin", "Australia/Perth": "Perth", "Australia/Hobart": "Hobart"
+  },
+  "locale_names": {
+    "en_NZ.UTF-8": "English (New Zealand)", "en_AU.UTF-8": "English (Australia)",
+    "en_US.UTF-8": "English (United States)", "en_GB.UTF-8": "English (United Kingdom)",
+    "fr_FR.UTF-8": "French", "niu_NU": "Niuean", "sm_WS": "Samoan", "to_TO": "Tongan",
+    "bi_VU": "Bislama", "tpi_PG": "Tok Pisin"
+  }
+}

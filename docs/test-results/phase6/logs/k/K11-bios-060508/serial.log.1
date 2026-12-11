@@ -1,0 +1,11 @@
+KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts
+[    5.532232] test-standardpc kiri-update[452]: {"code": "ok", "result": {"mode": "normal", "phase": null, "snapshot": null, "updated": "2026-12-09T16:05:20+00:00"}, "verb": "boot"}
+[   17.982477] test-standardpc kiri-update[779]: {"code": "ok", "result": {"blocked": false, "changed": true, "check_bytes": 9258660, "count": 385, "download_bytes": 2154301069, "held": false}, "verb": "check"}
+[   18.008495] test-standardpc kiri-update[930]: The kiriOS updater window arrives later in Phase 6
+[   41.573063] test-standardpc kiri-update[966]: {"code": "ok", "result": {"apps": null, "system_bytes": 2154301069}, "verb": "download"}
+[   44.592430] test-standardpc kiri-update[3667]: journal: None -> snapshotting
+[   44.638468] test-standardpc kiri-update[3667]: journal: snapshotting -> armed
+[   44.881948] test-standardpc kiri-update[3667]: recovery entry written for snapshot 3
+[   44.912359] test-standardpc kiri-update[3667]: journal: armed -> installing
+[   47.023145] test-standardpc kiri-update[3667]: pacman -S --needed --noconfirm -> 0
+KIRI-TRIG canary=e5f903494319faf5 delay:24.5 24.5s after transaction started; progress {"action": "upgrading", "n": 13, "of": 384, "package": "fo KIRI-END

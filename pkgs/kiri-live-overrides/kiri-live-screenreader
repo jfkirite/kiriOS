@@ -1,0 +1,22 @@
+#!/bin/bash
+# kiri-live-screenreader: turn on the Orca screen reader in the kiriOS live
+# desktop when the PC was started with the boot menu entry
+# "kiriOS with speech (accessibility)" (kernel parameter accessibility=on).
+# LIVE ISO only (package kiri-live-overrides, removed by the installer).
+#
+# Why: that boot entry's speakup voice (espeakup) reads only the TEXT console.
+# Once the graphical login starts, a blind user would hear nothing more. Orca
+# reads the Plasma desktop and (through kiri-install-launcher) the installer.
+# Started from /etc/xdg/autostart, so it runs as the live user in the session.
+set -u
+
+# Normal boots: do nothing.
+grep -qw 'accessibility=on' /proc/cmdline || exit 0
+
+# Record the choice in Plasma's own setting too, so System Settings >
+# Accessibility shows "Screen reader enabled" and Plasma keeps it on.
+kwriteconfig6 --file kaccessrc --group ScreenReader --key Enabled true || true
+
+# --replace: if Plasma (kaccess) already started Orca, take its place instead
+# of speaking everything twice.
+exec /usr/bin/orca --replace

@@ -1,0 +1,74 @@
+[10:09:56] XT-START download-stop-kiri12
+    | >> aged-uefi-Xstop: started AGED-UEFI VM, pid 359202, user-mode network, fresh overlay
+    |    serial log: /home/builder/kirios-vm/p6/run/aged-uefi-Xstop/serial.log
+[10:10:11] booted: KIRI-BOOT-OK subvol=@ - 6.18.63-2-lts
+>> aged-uefi-Xstop: booted after 15s of waiting
+    | (8/8) Performing snapper post snapshots for the following configurations...
+    | ==> root: 4
+    | kiri-update 2026.12.09-12
+    | warning: database file for 'core' does not exist (use '-Sy' to download)
+    | warning: database file for 'extra' does not exist (use '-Sy' to download)
+    | warning: database file for 'kiri' does not exist (use '-Sy' to download)
+    | [exit 0]
+    | K: mirrors=Server = http://10.0.2.2:9131/repo/d1/$repo/os/$arch Server = http://10.0.2.2:8091/kiri 
+    | K: nm-metered=u 2
+    | K: check={"code": "ok", "result": {"blocked": false, "changed": true, "check_bytes": 9258947, "count": 389, "download_bytes": 2163257355, "held": false}, "verb": "check"}
+    | K: KillSignal=control-group 2 
+    | [exit 0]
+    | K: remaining-before=2163257355
+    | P:     455       1 root     journalctl -f -n0 -o short-monotonic -t kiri-update -t pacman
+    | P:    1290     458 root     /bin/sh -c # kiriOS TEST ONLY: shared guest helpers for the Phase 6 "other VM tests". set -u export LC_ALL=C S=/var/cache/kiri-update/db J=/var/log/kiri-update/journal.json pass() { echo "PASS: $*"; } fail() { echo "FAIL: $*"; } kv() { echo "K: $1=$2"; } nic() { nmcli -t -f DEVICE,TYPE device 2>/dev/null | awk -F: '$2=="ethernet"{print $1; exit}'; } conn() { nmcli -t -f UUID,DEVICE connection show --active | awk -F: -v d="$(nic)" '$2==d{print $1; exit}'; } prep_mirrors() {   # prep_mirrors KIRI_REPO_DIR     echo 'Server = http://10.0.2.2:9131/repo/d1/$repo/os/$arch' > /etc/pacman.d/mirrorlist     echo "Server = http://10.0.2.2:8091/${1:-kiri}" > /etc/pacman.d/kiri-mirrorlist     kv mirrors "$(cat /etc/pacman.d/mirrorlist /etc/pacman.d/kiri-mirrorlist | tr '\n' ' ')" } set_metered() {    # yes|no|unknown     local u d; u="$(conn)"; d="$(nic)"     nmcli connection modify "$u" connection.metered "$1" && nmcli device reapply "$d" >/dev/null     sleep 3     kv nm-metered "$(busctl get-property org.freedesktop.NetworkManager /org/freedesktop/NetworkManager org.freedesktop.NetworkManager Metered)" } unit_result() { journalctl -b -u "$1" -o cat --no-pager 2>/dev/null | grep '^{"' | tail -1; } rxbytes() { cat /sys/class/net/"$(nic)"/statistics/rx_bytes; } # A local, ACTIVE logind session on seat0 (its VT in front), class user, no # polkit agent and no pkttyagent (no TTY): what polkit sees for a desktop user # whose authentication agent is not running. vt_for() { case "$1" in student) echo $(( $2 + 0 ));; *) echo $(( $2 + 1 ));; esac; } as_user() {        # as_user USER CMD   (own session on VT 7/8, brought to the front first)     local u="$1"; shift     local vt; vt=$(vt_for "$u" 7)     chvt "$vt" 2>/dev/null; sleep 0.5     mkdir -p /run/xt; chmod 755 /run/xt; local f; f="$(mktemp /run/xt/cmd.XXXXXX)"     printf '%s\n' "$*" > "$f"; chmod 644 "$f"     systemd-run -q --uid="$u" -p PAMName=login -E XDG_SEAT=seat0 -E XDG_VTNR="$vt" -E XDG_SESSION_CLASS=user \         -E XDG_SESSION_TYPE=tty -E LC_ALL=C --pipe --wait /bin/bash "$f" 2>&1     rm -f "$f" } hold_session() {   # hold_session USER -> PID of a sleeping process in that user's own session (VT 5/6)     local vt; vt=$(vt_for "$1" 5)     chvt "$vt" 2>/dev/null; sleep 0.5     systemctl stop "xt-hold-$1.service" 2>/dev/null     systemd-run -q --uid="$1" -p PAMName=login -E XDG_SEAT=seat0 -E XDG_VTNR="$vt" -E XDG_SESSION_CLASS=user \         -E XDG_SESSION_TYPE=tty --unit="xt-hold-$1" /usr/bin/sleep 3600     sleep 1; systemctl show -p MainPID --value "xt-hold-$1.service" } pk() {             # pk USER PID ACTION [unit verb] -> yes | auth | no  (root asks polkit about that process; its VT in front)     local u="$1" pid="$2" r; shift 2     chvt "$(vt_for "$u" 5)" 2>/dev/null; sleep 0.3     if [[ $# -ge 3 ]]; then pkcheck --action-id "$1" --process "$pid" --detail unit "$2" --detail verb "$3" >/dev/null 2>&1; r=$?     else pkcheck --action-id "$1" --process "$pid" >/dev/null 2>&1; r=$?; fi     case $r in 0) echo yes;; 2) echo auth;; 1) echo no;; *) echo "err$r";; esac } sess_info() { loginctl list-sessions --no-legend | awk '{print $1}' | while read -r s; do echo "session $s: $(loginctl show-session "$s" -p Name -p Seat -p VTNr -p Class -p Active -p Remote | tr '\n' ' ')"; done; } thr() { local dev; dev=$(nic); tc qdisc del dev $dev ingress 2>/dev/null; [[ $1 == off ]] && return; tc qdisc add dev $dev handle ffff: ingress; tc filter add dev $dev parent ffff: protocol ip u32 match u32 0 0 police rate ${1}mbit burst 8m drop flowid :1; } rem() { pacman --config /etc/pacman.conf --dbpath $S -Sup --print-format "%s" 2>/dev/null | awk "{s+=\$1} END{print s+0}"; } parts() { find /var/cache/pacman/pkg -name "*.part" -printf "%s %p\n"; } thr 40; echo "K: remaining-before=$(rem)" systemctl start --no-block kiri-update-download.service; sleep 40 ps -eo pid,ppid,user,cmd | grep -E '[p]acman' | sed 's/^/P: /' t0=$(date +%s.%N); systemctl stop kiri-update-download.service; t1=$(date +%s.%N) echo "K: stop-secs=$(python3 -c "print(round($t1-$t0,1))")" sleep 1; echo "K: pacman-left=$(pgrep -c pacman)" echo "K: result=$(unit_result kiri-update-download.service | cut -c1-300)" journalctl -b -u kiri-update-download.service -o cat --no-pager | grep -iE 'interrupt|signal|stopp' | tail -5 | sed 's/^/J: /' ls -la $S/db.lck /var/lib/pacman/db.lck 2>&1 | sed 's/^/L: /' echo "K: download-dirs=$(find /var/cache/pacman/pkg -maxdepth 1 -name 'download-*' | wc -l)" parts | sed 's/^/PART: /' echo "K: part-bytes=$(parts | awk '{s+=$1} END{print s+0}')" echo "K: part-files-root=$(find /var/cache/pacman/pkg -maxdepth 1 -name '*.part' | wc -l)" echo "K: remaining-after-stop0=$(rem)" # direct evidence of the resume: pacman -Sw --debug for the package of the largest .part f=$(parts | sort -n | tail -1 | awk '{print $2}'); f=${f##*/}; f=${f%.part} rn=$(pacman --config /run/kiri-update/pacman.conf --dbpath $S -Sup --print-format '%r/%n %f' 2>/dev/null | awk -v f="$f" '$2==f{print $1}') echo "K: resume-probe=$f $rn" [[ -n $rn ]] && pacman --config /run/kiri-update/pacman.conf --dbpath $S --gpgdir $S/gnupg --logfile /dev/null -Sw --noconfirm --nodeps --nodeps --debug $rn 2>&1 | grep -iE 'continu|resum|range|response code' | head -5 | sed 's/^/R: /' echo "K: part-bytes2=$(parts | awk '{s+=$1} END{print s+0}')" echo "K: remaining-after-stop=$(rem)"
+    | P:    2113    1327 root     pacman --noprogressbar --color never --config /run/kiri-update/pacman.conf --dbpath /var/cache/kiri-update/db --gpgdir /var/cache/kiri-update/db/gnupg --logfile /dev/null --noconfirm -Sw --nodeps --nodeps extra/breeze extra/breeze-gtk extra/pdfio extra/libcupsfilters extra/cups extra/kitemmodels extra/libpipewire extra/pipewire extra/qt6-multimedia-ffmpeg extra/qt6-multimedia extra/sonnet extra/kirigami-addons extra/kstatusnotifieritem extra/kuserfeedback extra/qt6-positioning extra/qt6-webchannel
+    | P:    2129    2113 alpm     pacman --noprogressbar --color never --config /run/kiri-update/pacman.conf --dbpath /var/cache/kiri-update/db --gpgdir /var/cache/kiri-update/db/gnupg --logfile /dev/null --noconfirm -Sw --nodeps --nodeps extra/breeze extra/breeze-gtk extra/pdfio extra/libcupsfilters extra/cups extra/kitemmodels extra/libpipewire extra/pipewire extra/qt6-multimedia-ffmpeg extra/qt6-multimedia extra/sonnet extra/kirigami-addons extra/kstatusnotifieritem extra/kuserfeedback extra/qt6-positioning extra/qt6-webchannel
+    | K: stop-secs=0.9
+    | K: pacman-left=0
+    | K: result={"code": "stopped", "detail": null, "verb": "download"}
+    | J: download: stopped
+    | J: {"code": "stopped", "detail": null, "verb": "download"}
+    | J: Stopped kiriOS: download updates.
+    | L: ls: cannot access '/var/cache/kiri-update/db/db.lck': No such file or directory
+    | L: ls: cannot access '/var/lib/pacman/db.lck': No such file or directory
+    | K: download-dirs=0
+    | PART: 2822144 /var/cache/pacman/pkg/breeze-6.8.4-1-x86_64.pkg.tar.zst.part
+    | PART: 2793472 /var/cache/pacman/pkg/cups-2:2.4.20-2-x86_64.pkg.tar.zst.part
+    | PART: 2502656 /var/cache/pacman/pkg/kirigami-addons-1.16.2-1-x86_64.pkg.tar.zst.part
+    | K: part-bytes=8118272
+    | K: part-files-root=3
+    | K: remaining-after-stop0=1984643023
+    | K: resume-probe=breeze-6.8.4-1-x86_64.pkg.tar.zst extra/breeze
+    | R: debug: breeze-6.8.4-1-x86_64.pkg.tar.zst: tempfile found, attempting continuation from 2822144 bytes
+    | R: debug: breeze-6.8.4-1-x86_64.pkg.tar.zst: response code 206
+    | R: debug: breeze-6.8.4-1-x86_64.pkg.tar.zst.sig: response code 200
+    | K: part-bytes2=5296128
+    | K: remaining-after-stop=1947911932
+    | [exit 0]
+[10:11:17] PASS: pacman resumes a kept .part with an HTTP Range request:    1290     458 root     /bin/sh -c # kiriOS TEST ONLY: shared guest helpers for the Phase 6 "other VM tests". set -u
+[10:11:17] PASS: no db.lck left (staging and real)
+[10:11:17] PASS: pacman (parent and alpm download child) gone after Stop
+[10:11:17] PASS: helper result 'stopped'
+[10:11:17] PASS: 3 .part file(s) (5296128 B) in the cachedir root, no download-* dir
+    | K: dl2={"code": "ok", "result": {"apps": null, "system_bytes": 1947911932}, "verb": "download"}
+    | K: rx-delta=2023830381
+    | K: remaining-end=0
+    | K: parts-end=1
+    | [exit 0]
+[10:11:43] after Stop: still to fetch by -Sup (counts whole files) 1947911932 B, of which 5296128 B already in .part files; resumed download received 2023830381 B on the NIC (incl. TCP/HTTP overhead)
+[10:11:43] PASS: resume fetched only the missing bytes (Range): 2023830381 B on the NIC = (1947911932 - 5296128) + 41‰ (Ethernet/IP/TCP/HTTP framing)
+[10:11:43] PASS: download complete after resume
+    | K: remaining=865551189
+    | K: stopped-after=5.5
+    | K: result={"code": "paused-connection-changed", "detail": null, "verb": "download"}
+    | J: Finished kiriOS: download updates.
+    | J: kiri-update-download.service: Consumed 22.526s CPU time over 25.507s wall clock time, 1.7G memory peak.
+    | J: Starting kiriOS: download updates...
+    | J: connection is now Wired connection 1 (metered): pausing the download
+    | J: download: paused-connection-changed
+    | J: {"code": "paused-connection-changed", "detail": null, "verb": "download"}
+    | J: kiri-update-download.service: Main process exited, code=exited, status=30/n/a
+    | J: kiri-update-download.service: Failed with result 'exit-code'.
+    | J: Failed to start kiriOS: download updates.
+    | J: kiri-update-download.service: Consumed 4.211s CPU time over 20.442s wall clock time, 157M memory peak.
+    | L: ls: cannot access '/var/cache/kiri-update/db/db.lck': No such file or directory
+    | [exit 0]
+[10:12:05] PASS: connection turned metered: download stopped after 5.5s, no $S/db.lck
+[10:12:08] XT-RESULT download-stop-kiri12: PASS

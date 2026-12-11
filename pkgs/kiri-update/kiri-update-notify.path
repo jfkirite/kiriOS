@@ -1,0 +1,11 @@
+# kiriOS (user unit): show the updates tray icon when the root side has news
+# (enabled for every user with `systemctl --global enable` in the .install).
+[Unit]
+Description=kiriOS: watch for update news
+ConditionPathExists=!/run/archiso
+
+[Path]
+PathChanged=/var/lib/kiri-update/notify
+
+[Install]
+WantedBy=default.target

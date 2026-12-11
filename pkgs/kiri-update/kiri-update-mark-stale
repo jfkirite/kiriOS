@@ -1,0 +1,13 @@
+#!/bin/sh
+# kiriOS: run by zz-kiri-update-record.hook after every pacman transaction
+# (docs/PHASE6-DESIGN.md §2.1). Takes no lock and needs no INVOCATION_ID, so it
+# works from a terminal pacman and inside kiri-update's own install. It only
+# creates /var/lib/kiri-update/plan.stale atomically, so the next check
+# recomputes the plan. It never fails the transaction.
+d=/var/lib/kiri-update
+[ -d "$d" ] || exit 0
+t=$(mktemp "$d/.plan.stale.XXXXXX" 2>/dev/null) || exit 0
+date -u +%Y-%m-%dT%H:%M:%SZ > "$t" 2>/dev/null
+chmod 0644 "$t" 2>/dev/null
+mv -f "$t" "$d/plan.stale" 2>/dev/null || rm -f "$t"
+exit 0

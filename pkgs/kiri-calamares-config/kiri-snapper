@@ -1,0 +1,117 @@
+#!/bin/bash
+# kiri-snapper TARGET-ROOT: switch on btrfs snapshots for the installed system.
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Why: power cuts are common in the Pacific. With snapper + snap-pac every
+# update is wrapped in a "before" and "after" snapshot, and grub-btrfs lists
+# snapshots in the boot menu, so a broken update can be undone by booting an
+# older snapshot (Phase 6 builds the user-facing rollback on top of this).
+#
+# Runs at the end, after the bootloader (shellprocess@kiri_snapper). Only when
+# the root file system is btrfs and snapper is installed. It NEVER fails the
+# install: a computer without snapshots still works, so every problem is
+# logged as a warning and the step exits 0.
+#
+# The partition/mount configuration creates the subvolume @snapshots and
+# mounts it at /.snapshots. "snapper create-config" refuses to run when
+# /.snapshots already exists, so the config is written from snapper's own
+# template instead (snapper 0.13.2: /usr/share/snapper/config-templates/default),
+# which is what create-config would copy.
+
+set -u
+KIRI_STEP=kiri-snapper
+# shellcheck source=kiri-common.sh
+. "$(dirname "$(readlink -f "$0")")/kiri-common.sh"
+kiri_root "${1:-}"
+
+fstype=$(findmnt -n -o FSTYPE --target "$ROOT" 2>/dev/null || true)
+if [ "$fstype" != btrfs ]; then
+    log "root file system is '${fstype:-unknown}', not btrfs: no snapshots"
+    exit 0
+fi
+if [ ! -x "$ROOT/usr/bin/snapper" ]; then
+    log "snapper is not installed: no snapshots"
+    exit 0
+fi
+template=$ROOT/usr/share/snapper/config-templates/default
+if [ ! -f "$template" ]; then
+    warn "snapper template missing; snapshots not set up"
+    exit 0
+fi
+if ! findmnt -n "$ROOT/.snapshots" >/dev/null 2>&1; then
+    warn "/.snapshots is not a separate subvolume; snapshots would be inside the root and are not set up"
+    exit 0
+fi
+
+# Our settings on top of the template:
+#   ALLOW_GROUPS=wheel, SYNC_ACL=yes  the main user (wheel) may list snapshots
+#                                     (later from the GUI) without root
+#   TIMELINE_CREATE=no                no hourly snapshots: they fill small
+#                                     disks; update snapshots come from snap-pac
+#   NUMBER_LIMIT=10, _IMPORTANT=5     keep the last few update snapshots only
+cfg=$ROOT/etc/snapper/configs/root
+mkdir -p "${cfg%/*}"
+if ! sed -e 's/^ALLOW_GROUPS=.*/ALLOW_GROUPS="wheel"/' \
+         -e 's/^SYNC_ACL=.*/SYNC_ACL="yes"/' \
+         -e 's/^TIMELINE_CREATE=.*/TIMELINE_CREATE="no"/' \
+         -e 's/^NUMBER_LIMIT=.*/NUMBER_LIMIT="10"/' \
+         -e 's/^NUMBER_LIMIT_IMPORTANT=.*/NUMBER_LIMIT_IMPORTANT="5"/' \
+         "$template" >"$cfg"; then
+    warn "could not write /etc/snapper/configs/root"
+    exit 0
+fi
+chmod 640 "$cfg"
+log "wrote /etc/snapper/configs/root"
+
+# Register the config (snapper's own list in /etc/conf.d/snapper).
+sysconf=$ROOT/etc/conf.d/snapper
+if [ -f "$sysconf" ] && grep -q '^SNAPPER_CONFIGS=' "$sysconf"; then
+    sed -i 's/^SNAPPER_CONFIGS=.*/SNAPPER_CONFIGS="root"/' "$sysconf"
+else
+    mkdir -p "${sysconf%/*}"
+    printf 'SNAPPER_CONFIGS="root"\n' >>"$sysconf"
+fi
+log "registered the root config in /etc/conf.d/snapper"
+
+# /.snapshots: only root and the snapper group setting may look inside.
+chmod 750 "$ROOT/.snapshots" 2>/dev/null || warn "could not set /.snapshots permissions"
+
+# Old snapshots are deleted by the cleanup timer (number and empty-pre-post rules).
+if in_target systemctl enable snapper-cleanup.timer >/dev/null 2>&1; then
+    log "enabled snapper-cleanup.timer"
+else
+    warn "could not enable snapper-cleanup.timer"
+fi
+# grub-btrfsd refreshes the boot menu when a snapshot appears; it needs
+# inotifywait (inotify-tools), which grub-btrfs does not depend on.
+if [ -f "$ROOT/usr/lib/systemd/system/grub-btrfsd.service" ]; then
+    if [ -x "$ROOT/usr/bin/inotifywait" ]; then
+        if in_target systemctl enable grub-btrfsd.service >/dev/null 2>&1; then
+            log "enabled grub-btrfsd.service"
+        else
+            warn "could not enable grub-btrfsd.service"
+        fi
+    else
+        warn "inotify-tools missing: grub-btrfsd not enabled (boot menu will not list new snapshots by itself)"
+    fi
+fi
+
+# A first snapshot of the freshly installed system, marked important so the
+# number cleanup keeps it longer.
+if in_target snapper --no-dbus -c root create -t single -c number \
+        -d "kiriOS installed" --userdata important=yes 2>&1; then
+    log "created the first snapshot: 'kiriOS installed'"
+    # The bootloader step ran grub-mkconfig before this snapshot existed;
+    # run it again so grub-btrfs adds the snapshot menu now.
+    if [ -f "$ROOT/boot/grub/grub.cfg" ]; then
+        if in_target grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1; then
+            log "updated the boot menu"
+        else
+            warn "grub-mkconfig failed; the boot menu is the one from the bootloader step"
+        fi
+    fi
+else
+    warn "could not create the first snapshot"
+fi
+exit 0

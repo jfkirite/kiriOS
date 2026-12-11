@@ -1,0 +1,186 @@
+
+>> Creating a fresh Arch root at /home/builder/kirios-work/testroot
+gpg: /home/builder/kirios-work/testroot//etc/pacman.d/gnupg/trustdb.gpg: trustdb created
+gpg: no ultimately trusted keys found
+gpg: starting migration from earlier GnuPG versions
+gpg: porting secret keys from '/home/builder/kirios-work/testroot//etc/pacman.d/gnupg/secring.gpg' to gpg-agent
+gpg: migration succeeded
+gpg: Generating pacman keyring master key...
+gpg: directory '/home/builder/kirios-work/testroot//etc/pacman.d/gnupg/openpgp-revocs.d' created
+gpg: revocation certificate stored as '/home/builder/kirios-work/testroot//etc/pacman.d/gnupg/openpgp-revocs.d/093CA223CE84FAFA180895010277788414BFF137.rev'
+gpg: Done
+gpg: marginals needed: 3  completes needed: 1  trust model: pgp
+gpg: depth: 0  valid:   1  signed:   0  trust: 0-, 0q, 0n, 0m, 0f, 1u
+error: command failed to execute correctly
+
+>> Setup: a wrong fingerprint is refused before anything changes
+   PASS: wrong fingerprint refused (key mismatch), pacman.conf untouched
+
+>> Setup: a failure half-way rolls pacman.conf back
+   PASS: failed setup restored pacman.conf; pacman -Sy still works
+
+>> Setup: the real thing
+>> Downloading the kiriOS public key
+>> Checking the repository database is signed by that key
+gpg: next trustdb check due at 2027-02-02
+gpg: Note: third-party key signatures using the SHA1 algorithm are rejected
+gpg: (use option "--allow-weak-key-signatures" to override)
+gpg: marginals needed: 3  completes needed: 1  trust model: pgp
+gpg: depth: 0  valid:   1  signed:   6  trust: 0-, 0q, 0n, 0m, 0f, 1u
+gpg: depth: 1  valid:   6  signed:  88  trust: 1-, 0q, 0n, 5m, 0f, 0u
+gpg: depth: 2  valid:  78  signed:  18  trust: 78-, 0q, 0n, 0m, 0f, 0u
+gpg: next trustdb check due at 2027-02-02
+>> Adding [kiri] as the last repository in /etc/pacman.conf (backup: /etc/pacman.conf.kiri-backup)
+>> Installing kiri-keyring and kiri-mirrorlist
+:: Synchronizing package databases...
+ core downloading...
+ extra downloading...
+ kiri downloading...
+resolving dependencies...
+looking for conflicting packages...
+
+Packages (2) kiri-keyring-2026.12.08-1  kiri-mirrorlist-2026.12.08-1
+
+Total Download Size:   0.00 MiB
+Total Installed Size:  0.00 MiB
+
+:: Proceed with installation? [Y/n] 
+:: Retrieving packages...
+ kiri-keyring-2026.12.08-1-any downloading...
+checking keyring...
+checking package integrity...
+loading package files...
+checking for file conflicts...
+checking available disk space...
+:: Processing package changes...
+installing kiri-keyring...
+==> Appending keys from kiri.gpg...
+==> Updating trust database...
+gpg: next trustdb check due at 2027-02-02
+installing kiri-mirrorlist...
+:: Running post-transaction hooks...
+(1/1) Arming ConditionNeedsUpdate...
+>> Done. [kiri] is enabled. Install kiriOS with: pacman -Syu kiri-meta
+   PASS: add-kiri-repo.sh: repo verified, key trusted, [kiri] added, keyring + mirrorlist installed
+   PASS: running add-kiri-repo.sh again is a harmless no-op
+   PASS: [kiri] is the last repo in pacman.conf (found [kiri])
+   PASS: [kiri] uses /etc/pacman.d/kiri-mirrorlist
+   PASS: installed kiri-mirrorlist lists exactly KIRI_REPO_SERVERS
+
+>> Install
+resolving dependencies...
+looking for conflicting packages...
+
+Packages (6) boost-libs-1.92.0-2  btrfs-progs-7.3-1  lzo-2.10-5  pacman-contrib-1.13.1-1  snapper-0.13.2-2  kiri-update-2026.12.08-1
+
+Total Download Size:    8.58 MiB
+Total Installed Size:  62.09 MiB
+
+:: Proceed with installation? [Y/n] 
+:: Retrieving packages...
+ boost-libs-1.92.0-2-x86_64 downloading...
+ btrfs-progs-7.3-1-x86_64 downloading...
+ snapper-0.13.2-2-x86_64 downloading...
+ lzo-2.10-5-x86_64 downloading...
+ pacman-contrib-1.13.1-1-x86_64 downloading...
+ kiri-update-2026.12.08-1-any downloading...
+checking keyring...
+checking package integrity...
+loading package files...
+checking for file conflicts...
+checking available disk space...
+:: Processing package changes...
+installing pacman-contrib...
+Optional dependencies for pacman-contrib
+    diffutils: for pacdiff
+    fakeroot: for checkupdates
+    findutils: for pacdiff --find [installed]
+    mlocate: for pacdiff --locate
+    plocate: faster mlocate alternative
+    perl: for pacsearch
+    sudo: privilege elevation for several scripts
+    vim: default diff program for pacdiff
+    neovim: default diff program for pacdiff if EDITOR=nvim
+installing lzo...
+installing btrfs-progs...
+Optional dependencies for btrfs-progs
+    python: libbtrfsutil python bindings
+    e2fsprogs: btrfs-convert [installed]
+installing boost-libs...
+Optional dependencies for boost-libs
+    openmpi: for mpi support
+installing snapper...
+Optional dependencies for snapper
+    pam: pam_snapper [installed]
+installing kiri-update...
+:: Running post-transaction hooks...
+(1/4) Reloading system manager configuration...
+  Skipped: Running in chroot.
+(2/4) Reloading device manager configuration...
+  Skipped: Running in chroot.
+(3/4) Arming ConditionNeedsUpdate...
+(4/4) Reloading system bus configuration...
+  Skipped: Running in chroot.
+   PASS: pacman -S kiri-update installs with signature checks on
+kiri-update 2026.12.08-1
+kiri-keyring 2026.12.08-1
+kiri-mirrorlist 2026.12.08-1
+   PASS: kiri-update, kiri-keyring and kiri-mirrorlist are installed
+:: Synchronizing package databases...
+ core downloading...
+ extra downloading...
+ kiri downloading...
+:: Starting full system upgrade...
+ there is nothing to do
+   PASS: pacman -Syu works with [kiri] enabled
+
+>> Keyring: trust must come from the kiri-keyring package (pacman-key --populate kiri)
+   PASS: with the key removed, the [kiri] database is refused (key unknown)
+   PASS: installing kiri-keyring alone makes the key fully trusted (validity 'f')
+:: Synchronizing package databases...
+ core downloading...
+ extra downloading...
+ kiri downloading...
+   PASS: after that, pacman -Syy accepts the [kiri] database again
+
+>> Tamper: package served with the signature of another package
+   PASS: wrong package signature: refused (error: kiri-update: signature from "kiriOS TEST key - not for release <test@kirios.invalid>" is invalid)
+
+>> Tamper: package content modified (same size, one byte changed)
+   PASS: modified package: refused (:: File /var/cache/pacman/pkg/kiri-update-2026.12.08-1-any.pkg.tar.zst is corrupted (invalid or corrupted pack)
+
+>> Tamper: database without signature
+   PASS: unsigned database: refused (error: failed retrieving file 'kiri.db.sig' from 127.0.0.1:8081 : The requested URL returned error: 404)
+
+>> Tamper: database signed by an unknown key
+gpg: checking the trustdb
+gpg: marginals needed: 3  completes needed: 1  trust model: pgp
+gpg: depth: 0  valid:   1  signed:   0  trust: 0-, 0q, 0n, 0m, 0f, 1u
+gpg: next trustdb check due at 2026-12-10
+   PASS: database signed by unknown key: refused (error: kiri: key "CE0F55224E3A8B033952DCECCC8AB8AFE70766E0" is unknown)
+
+>> Revoke: a key listed in kiri-revoked is disabled
+   PASS: revoked key is disabled in the pacman keyring
+   PASS: database signed by a revoked key: refused (error: kiri: key "kiriOS TEST key - not for release <test@kirios.invalid>" is disabled)
+
+==== [kiri] repo test (test, key DD22D44534E70F48039B7FCC35355E5291CCA0FB) ====
+PASS  wrong fingerprint refused (key mismatch), pacman.conf untouched
+PASS  failed setup restored pacman.conf; pacman -Sy still works
+PASS  add-kiri-repo.sh: repo verified, key trusted, [kiri] added, keyring + mirrorlist installed
+PASS  running add-kiri-repo.sh again is a harmless no-op
+PASS  [kiri] is the last repo in pacman.conf (found [kiri])
+PASS  [kiri] uses /etc/pacman.d/kiri-mirrorlist
+PASS  installed kiri-mirrorlist lists exactly KIRI_REPO_SERVERS
+PASS  pacman -S kiri-update installs with signature checks on
+PASS  kiri-update, kiri-keyring and kiri-mirrorlist are installed
+PASS  pacman -Syu works with [kiri] enabled
+PASS  with the key removed, the [kiri] database is refused (key unknown)
+PASS  installing kiri-keyring alone makes the key fully trusted (validity 'f')
+PASS  after that, pacman -Syy accepts the [kiri] database again
+PASS  wrong package signature: refused (error: kiri-update: signature from "kiriOS TEST key - not for release <test@kirios.invalid>" is invalid)
+PASS  modified package: refused (:: File /var/cache/pacman/pkg/kiri-update-2026.12.08-1-any.pkg.tar.zst is corrupted (invalid or corrupted pack)
+PASS  unsigned database: refused (error: failed retrieving file 'kiri.db.sig' from 127.0.0.1:8081 : The requested URL returned error: 404)
+PASS  database signed by unknown key: refused (error: kiri: key "CE0F55224E3A8B033952DCECCC8AB8AFE70766E0" is unknown)
+PASS  revoked key is disabled in the pacman keyring
+PASS  database signed by a revoked key: refused (error: kiri: key "kiriOS TEST key - not for release <test@kirios.invalid>" is disabled)
+19/19 passed.

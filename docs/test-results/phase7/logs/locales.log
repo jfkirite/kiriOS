@@ -1,0 +1,31 @@
+[16:25:46] XT-START locales
+[16:25:46] guest: g-loc.sh 
+    | K: SUPPORTED: bi_VU UTF-8,en_AU.UTF-8 UTF-8,en_AU ISO-8859-1,en_GB.UTF-8 UTF-8,en_GB ISO-8859-1,fr_FR.UTF-8 UTF-8,fr_FR ISO-8859-1,fr_FR@euro ISO-8859-15,niu_NU UTF-8,sm_WS UTF-8,to_TO UTF-8,tpi_PG UTF-8,
+    | K: locale.gen now: en_NZ.UTF-8 UTF-8,en_US.UTF-8 UTF-8,mi_NZ.UTF-8 UTF-8,
+    | K: locale-gen rc=0 in 9 s
+    | K: locale-archive 5661872 -> 5698096 bytes (+35 KiB)
+    | K: locale -a: C C.utf8 POSIX bi_VU bi_VU.utf8 en_AU.utf8 en_GB.utf8 en_NZ.utf8 en_US.utf8 fr_FR.utf8 mi_NZ.utf8 niu_NU niu_NU.utf8 sm_WS sm_WS.utf8 to_TO to_TO.utf8 tpi_PG tpi_PG.utf8 
+    | K: /etc/papersize: a4
+    | K: LibreOffice LC_PAPER=en_NZ.UTF-8 -> MediaBox[0 0 595.303937007874 841.889763779528]
+    | K: LibreOffice LC_PAPER=en_US.UTF-8 -> MediaBox[0 0 595.303937007874 841.889763779528]
+    | [exit 0]
+[16:25:58] guest: g-lang.sh U=lsv2
+    | K: locale.conf: LANG=en_AU.UTF-8 LC_ADDRESS=en_NZ.UTF-8 LC_IDENTIFICATION=en_NZ.UTF-8 LC_MEASUREMENT=en_NZ.UTF-8 LC_MONETARY=en_US.UTF-8 LC_NAME=en_NZ.UTF-8 LC_NUMERIC=en_NZ.UTF-8 LC_PAPER=en_NZ.UTF-8 LC_TELEPHONE=en_NZ.UTF-8 LC_TIME=en_AU.UTF-8 
+    | [exit 0]
+[16:26:50] guest: g-lsv-check.sh U=lsv2
+    | K: [lsv2] sessions: 12 1003 lsv2 seat0 2899 user    tty1 no - 13 1003 lsv2 -     2906 manager -    no - 
+    | K: [lsv2] plasma-welcome running: no
+    | K: [lsv2] user plasma-welcomerc: [General] LastSeenVersion=6.8.4 
+    | K: [lsv2] plasmashell env: LANG=en_NZ.UTF-8 LC_ADDRESS=en_NZ.UTF-8 LC_IDENTIFICATION=en_NZ.UTF-8 LC_MEASUREMENT=en_NZ.UTF-8 LC_MONETARY=en_US.UTF-8 LC_NAME=en_NZ.UTF-8 LC_NUMERIC=en_NZ.UTF-8 LC_PAPER=en_NZ.UTF-8 LC_TELEPHONE=en_NZ.UTF-8 LC_TIME=en_AU.UTF-8 
+    | K: [lsv2] plasma-localerc: [Formats] LANG=en_NZ.UTF-8 
+    | [exit 0]
+[16:26:50] guest: g-lang.sh U=lsv4
+    | K: locale.conf: LANG=en_AU.UTF-8 LC_ADDRESS=en_NZ.UTF-8 LC_IDENTIFICATION=en_NZ.UTF-8 LC_MEASUREMENT=en_NZ.UTF-8 LC_MONETARY=en_US.UTF-8 LC_NAME=en_NZ.UTF-8 LC_NUMERIC=en_NZ.UTF-8 LC_PAPER=en_NZ.UTF-8 LC_TELEPHONE=en_NZ.UTF-8 LC_TIME=en_AU.UTF-8 
+    | [exit 0]
+[16:27:43] guest: g-lsv-check.sh U=lsv4
+    | K: [lsv4] sessions: 14 1005 lsv4 seat0 3426 user    tty1 no - 15 1005 lsv4 -     3431 manager -    no - 
+    | K: [lsv4] plasma-welcome running: no
+    | K: [lsv4] user plasma-welcomerc: [General] LastSeenVersion=6.8.4 
+    | K: [lsv4] plasmashell env: LANG=en_AU.UTF-8 LC_ADDRESS=en_NZ.UTF-8 LC_IDENTIFICATION=en_NZ.UTF-8 LC_MEASUREMENT=en_NZ.UTF-8 LC_MONETARY=en_US.UTF-8 LC_NAME=en_NZ.UTF-8 LC_NUMERIC=en_NZ.UTF-8 LC_PAPER=en_NZ.UTF-8 LC_TELEPHONE=en_NZ.UTF-8 LC_TIME=en_AU.UTF-8 
+    | K: [lsv4] plasma-localerc: [Formats] LANG=en_AU.UTF-8 
+    | [exit 0]
