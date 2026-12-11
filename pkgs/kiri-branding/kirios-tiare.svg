@@ -1,139 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 3840 2160" width="3840" height="2160">
-  <title>kiriOS wallpaper: Tiare</title>
-  <!-- Tiare: a sprig of tiare maori (Gardenia taitensis, Cook Islands national
-       flower), two pinwheel blossoms and a twisted bud, as simple flat vectors on a
-       deep navy-teal ground. Original artwork. Focal elements stay inside the
-       centre box x 570..3270, y 270..1890.
-       Licence: LicenseRef-kiriOS-artwork -->
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0.45" y2="1">
-      <stop offset="0" stop-color="#072638"/>
-      <stop offset="0.55" stop-color="#0B3954"/>
-      <stop offset="1" stop-color="#0B4A5A"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="2440" cy="1060" r="1450" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#3CC8C4" stop-opacity="0.20"/>
-      <stop offset="0.5" stop-color="#12A4A6" stop-opacity="0.06"/>
-      <stop offset="1" stop-color="#12A4A6" stop-opacity="0"/>
-    </radialGradient>
-    <!-- Petal: bright on its leading (overlapping) edge, warmer where it tucks under -->
-    <linearGradient id="petalFill" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#FFFEF9"/>
-      <stop offset="0.55" stop-color="#FBF5E6"/>
-      <stop offset="1" stop-color="#EDE0C0"/>
-    </linearGradient>
-    <linearGradient id="petalBase" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0" stop-color="#F0D27E" stop-opacity="0.95"/>
-      <stop offset="0.35" stop-color="#F6E7B8" stop-opacity="0.35"/>
-      <stop offset="0.6" stop-color="#FFFFFF" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="budFill" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#FFFDF5"/>
-      <stop offset="1" stop-color="#E9DBB8"/>
-    </linearGradient>
-    <linearGradient id="leafFill" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0" stop-color="#0D5E61"/>
-      <stop offset="1" stop-color="#137C74"/>
-    </linearGradient>
-    <radialGradient id="eye">
-      <stop offset="0" stop-color="#E2AE45"/>
-      <stop offset="0.55" stop-color="#EFCB6C"/>
-      <stop offset="1" stop-color="#F6E3A6" stop-opacity="0"/>
-    </radialGradient>
-    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="24"/>
-    </filter>
-
-    <!-- One narrow, lopsided petal pointing up from the flower centre (length ~105).
-         The left edge bulges and overlaps the previous petal; the right edge is
-         straighter and tucks under the next one, which makes the pinwheel. -->
-    <path id="petal" d="M0 0 C -18 -14 -28 -46 -22 -76 C -18 -98 -2 -114 14 -110 C 26 -106 30 -92 28 -76 C 24 -50 12 -20 0 0 Z"/>
-    <path id="vein" d="M-3 -12 C -8 -42 -2 -78 10 -102"/>
-    <g id="onePetal">
-     <g transform="scale(0.8 1.08)">
-      <use xlink:href="#petal" fill="#2E2408" fill-opacity="0.15" transform="translate(-2.5 0.5) rotate(-3)"/>
-      <use xlink:href="#petal" fill="url(#petalFill)"/>
-      <use xlink:href="#petal" fill="url(#petalBase)"/>
-      <use xlink:href="#vein" fill="none" stroke="#E4D3A8" stroke-opacity="0.45" stroke-width="0.8" stroke-linecap="round"/>
-     </g>
-    </g>
-    <clipPath id="wrapClip" clipPathUnits="userSpaceOnUse">
-      <rect x="-60" y="-130" width="58" height="140"/>
-    </clipPath>
-    <g id="flower">
-      <use xlink:href="#onePetal"/>
-      <use xlink:href="#onePetal" transform="rotate(51.43)"/>
-      <use xlink:href="#onePetal" transform="rotate(102.86)"/>
-      <use xlink:href="#onePetal" transform="rotate(154.29)"/>
-      <use xlink:href="#onePetal" transform="rotate(205.71)"/>
-      <use xlink:href="#onePetal" transform="rotate(257.14)"/>
-      <use xlink:href="#onePetal" transform="rotate(308.57)"/>
-      <!-- first petal again, only its leading edge, so it overlaps the last one -->
-      <use xlink:href="#onePetal" clip-path="url(#wrapClip)"/>
-      <circle r="15" fill="url(#eye)"/>
-      <circle r="4.5" fill="#D99E3A"/>
-    </g>
-    <g id="shadow">
-      <circle r="80" fill="#03141F"/>
-    </g>
-
-    <!-- A glossy gardenia leaf, base at origin, pointing up (length 100). -->
-    <g id="leaf">
-      <path d="M0 0 C 26 -18 32 -64 6 -100 C -22 -72 -24 -26 0 0 Z"/>
-      <path d="M0 -3 C 5 -36 8 -66 5 -94" fill="none" stroke="#3CC8C4" stroke-opacity="0.16" stroke-width="1.1" stroke-linecap="round"/>
-    </g>
-
-    <!-- Closed bud, calyx at origin, pointing up. A slim spindle whose petals
-         twist into a pointed tip. -->
-    <g id="bud">
-      <path d="M-13 -2 C -13 12 -7 24 0 30 C 7 24 13 12 13 -2 Z" fill="#137066"/>
-      <path d="M0 6 C 18 -6 21 -56 12 -100 C 8 -118 2 -134 -6 -150 C -5 -132 -9 -118 -13 -100 C -21 -60 -18 -6 0 6 Z" fill="url(#budFill)"/>
-      <path d="M-12 -22 C -2 -50 10 -78 9 -108 C 7 -120 3 -132 -2 -140" fill="none" stroke="#D8C597" stroke-opacity="0.6" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M-16 -62 C -8 -82 1 -102 1 -128" fill="none" stroke="#D8C597" stroke-opacity="0.45" stroke-width="1.3" stroke-linecap="round"/>
-      <path d="M-14.5 -1 C -14 12 -7 24 0 30 C 7 24 14 12 14.5 -1 C 9 -7 -9 -7 -14.5 -1 Z" fill="#126A60"/>
-      <g fill="#1A7D70">
-        <path d="M-13 0 C -16 -12 -14 -24 -9 -36 C -8 -22 -5 -10 -2 2 Z"/>
-        <path d="M13 0 C 16 -12 14 -24 9 -36 C 8 -22 5 -10 2 2 Z"/>
-        <path d="M-3 4 C -2 -10 0 -20 2 -30 C 4 -18 4 -6 3 4 Z"/>
-      </g>
-    </g>
-  </defs>
-
-  <rect width="3840" height="2160" fill="url(#bg)"/>
-  <rect width="3840" height="2160" fill="url(#glow)"/>
-
-  <!-- Stems -->
-  <g fill="none" stroke="#0A4547" stroke-linecap="round">
-    <path d="M2760 1500 C 2660 1360 2530 1230 2480 1120 C 2450 1040 2520 940 2610 850" stroke-width="16"/>
-    <path d="M2540 1220 C 2420 1250 2240 1290 2100 1315" stroke-width="12"/>
-    <path d="M2470 1030 C 2390 900 2300 770 2202 726" stroke-width="10"/>
-  </g>
-
-  <!-- Leaves further back -->
-  <g fill="url(#leafFill)" opacity="0.5">
-    <use xlink:href="#leaf" transform="translate(2560 920) rotate(-22) scale(4.8)"/>
-    <use xlink:href="#leaf" transform="translate(2720 1450) rotate(112) scale(4.0)"/>
-    <use xlink:href="#leaf" transform="translate(2560 900) rotate(-6) scale(4.0)"/>
-  </g>
-  <!-- Leaves staggered along the stem -->
-  <g fill="url(#leafFill)" opacity="0.88">
-    <use xlink:href="#leaf" transform="translate(2735 1465) rotate(38) scale(4.6)"/>
-    <use xlink:href="#leaf" transform="translate(2640 1340) rotate(152) scale(5.2)"/>
-    <use xlink:href="#leaf" transform="translate(2560 1230) rotate(-128) scale(5.6)"/>
-    <use xlink:href="#leaf" transform="translate(2495 1130) rotate(72) scale(5.6)"/>
-    <use xlink:href="#leaf" transform="translate(2475 1090) rotate(-120) scale(4.0)"/>
-  </g>
-
-  <!-- Closed bud on its own short stem -->
-  <use xlink:href="#bud" transform="translate(2140 690) rotate(-60) scale(2.4)"/>
-
-  <!-- Soft shadows under the blossoms -->
-  <g filter="url(#soft)" opacity="0.45">
-    <use xlink:href="#shadow" transform="translate(2650 875) scale(4.2)"/>
-    <use xlink:href="#shadow" transform="translate(2110 1345) scale(2.8)"/>
-  </g>
-
-  <!-- Blossoms -->
-  <use xlink:href="#flower" transform="translate(2620 840) rotate(12) scale(3.8)"/>
-  <use xlink:href="#flower" transform="translate(2090 1320) rotate(-34) scale(2.5)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3840 2160" width="3840" height="2160"><title>kiriOS Tiare</title>
+<!-- Generated by docs/branding/kiri-brand/tools/kirios-art.py from the kiri brand kit; do not edit by hand. Tiare flowers on deep. Brand palette; the gradient ends in night #0A0C12 at the bottom; no text. -->
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141824"/><stop offset="0.5" stop-color="#0F1A2A"/><stop offset="1" stop-color="#0A0C12"/></linearGradient><radialGradient id="g1" cx="2800" cy="1250" r="1300" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0B3954" stop-opacity="0.9"/><stop offset="0.55" stop-color="#0B3954" stop-opacity="0.315"/><stop offset="1" stop-color="#0B3954" stop-opacity="0"/></radialGradient></defs>
+<rect width="3840" height="2160" fill="url(#sky)"/>
+<rect width="3840" height="2160" fill="url(#g1)"/>
+<g transform="translate(520 420)" opacity="0.92"><ellipse cx="0" cy="-165.0" rx="108.0" ry="180.0" transform="rotate(8.0)" fill="#F6EFE3"/><ellipse cx="0" cy="-165.0" rx="108.0" ry="180.0" transform="rotate(80.0)" fill="#F6EFE3"/><ellipse cx="0" cy="-165.0" rx="108.0" ry="180.0" transform="rotate(152.0)" fill="#F6EFE3"/><ellipse cx="0" cy="-165.0" rx="108.0" ry="180.0" transform="rotate(224.0)" fill="#F6EFE3"/><ellipse cx="0" cy="-165.0" rx="108.0" ry="180.0" transform="rotate(296.0)" fill="#F6EFE3"/><circle r="48.0" fill="#F2784B"/></g>
+<g transform="translate(1000 250)" opacity="0.92"><ellipse cx="0" cy="-82.5" rx="54.0" ry="90.0" transform="rotate(40.0)" fill="#F6EFE3"/><ellipse cx="0" cy="-82.5" rx="54.0" ry="90.0" transform="rotate(112.0)" fill="#F6EFE3"/><ellipse cx="0" cy="-82.5" rx="54.0" ry="90.0" transform="rotate(184.0)" fill="#F6EFE3"/><ellipse cx="0" cy="-82.5" rx="54.0" ry="90.0" transform="rotate(256.0)" fill="#F6EFE3"/><ellipse cx="0" cy="-82.5" rx="54.0" ry="90.0" transform="rotate(328.0)" fill="#F6EFE3"/><circle r="24.0" fill="#F2784B"/></g>
+<g transform="translate(330 880)" opacity="0.92"><ellipse cx="0" cy="-60.5" rx="39.6" ry="66.0" transform="rotate(20.0)" fill="#F6EFE3"/><ellipse cx="0" cy="-60.5" rx="39.6" ry="66.0" transform="rotate(92.0)" fill="#F6EFE3"/><ellipse cx="0" cy="-60.5" rx="39.6" ry="66.0" transform="rotate(164.0)" fill="#F6EFE3"/><ellipse cx="0" cy="-60.5" rx="39.6" ry="66.0" transform="rotate(236.0)" fill="#F6EFE3"/><ellipse cx="0" cy="-60.5" rx="39.6" ry="66.0" transform="rotate(308.0)" fill="#F6EFE3"/><circle r="17.6" fill="#F2784B"/></g>
+<g transform="translate(3480 300)" opacity="0.92"><ellipse cx="0" cy="-49.5" rx="32.4" ry="54.0" transform="rotate(60.0)" fill="#F6EFE3"/><ellipse cx="0" cy="-49.5" rx="32.4" ry="54.0" transform="rotate(132.0)" fill="#F6EFE3"/><ellipse cx="0" cy="-49.5" rx="32.4" ry="54.0" transform="rotate(204.0)" fill="#F6EFE3"/><ellipse cx="0" cy="-49.5" rx="32.4" ry="54.0" transform="rotate(276.0)" fill="#F6EFE3"/><ellipse cx="0" cy="-49.5" rx="32.4" ry="54.0" transform="rotate(348.0)" fill="#F6EFE3"/><circle r="14.4" fill="#F2784B"/></g>
+<path d="M-240.0 1730.0 Q-120.0 1704.0 0.0 1730.0 T240.0 1730.0 T480.0 1730.0 T720.0 1730.0 T960.0 1730.0 T1200.0 1730.0 T1440.0 1730.0 T1680.0 1730.0 T1920.0 1730.0 T2160.0 1730.0 T2400.0 1730.0 T2640.0 1730.0 T2880.0 1730.0 T3120.0 1730.0 T3360.0 1730.0 T3600.0 1730.0 T3840.0 1730.0 T4080.0 1730.0" stroke="#3CC8C4" stroke-width="6.0" stroke-linecap="round" fill="none" opacity="0.16"/>
+<path d="M-337.0 1825.0 Q-217.0 1799.0 -97.0 1825.0 T143.0 1825.0 T383.0 1825.0 T623.0 1825.0 T863.0 1825.0 T1103.0 1825.0 T1343.0 1825.0 T1583.0 1825.0 T1823.0 1825.0 T2063.0 1825.0 T2303.0 1825.0 T2543.0 1825.0 T2783.0 1825.0 T3023.0 1825.0 T3263.0 1825.0 T3503.0 1825.0 T3743.0 1825.0 T3983.0 1825.0 T4223.0 1825.0" stroke="#3CC8C4" stroke-width="5.4" stroke-linecap="round" fill="none" opacity="0.13"/>
+<path d="M-434.0 1920.0 Q-314.0 1894.0 -194.0 1920.0 T46.0 1920.0 T286.0 1920.0 T526.0 1920.0 T766.0 1920.0 T1006.0 1920.0 T1246.0 1920.0 T1486.0 1920.0 T1726.0 1920.0 T1966.0 1920.0 T2206.0 1920.0 T2446.0 1920.0 T2686.0 1920.0 T2926.0 1920.0 T3166.0 1920.0 T3406.0 1920.0 T3646.0 1920.0 T3886.0 1920.0 T4126.0 1920.0" stroke="#3CC8C4" stroke-width="4.8" stroke-linecap="round" fill="none" opacity="0.10"/>
+<path d="M-291.0 2015.0 Q-171.0 1989.0 -51.0 2015.0 T189.0 2015.0 T429.0 2015.0 T669.0 2015.0 T909.0 2015.0 T1149.0 2015.0 T1389.0 2015.0 T1629.0 2015.0 T1869.0 2015.0 T2109.0 2015.0 T2349.0 2015.0 T2589.0 2015.0 T2829.0 2015.0 T3069.0 2015.0 T3309.0 2015.0 T3549.0 2015.0 T3789.0 2015.0 T4029.0 2015.0 T4269.0 2015.0" stroke="#3CC8C4" stroke-width="4.2" stroke-linecap="round" fill="none" opacity="0.06"/>
+<g transform="translate(2507.9 1231.3) scale(2.9213)"><defs><linearGradient id="sail-coral" x1="0" y1="0" x2="1" y2="1"><stop offset="0.15" stop-color="#F2784B"/><stop offset="1" stop-color="#B9472A"/></linearGradient><linearGradient id="sail-coral-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2784B"/><stop offset="1" stop-color="#B9472A"/></linearGradient></defs><path d="M66 14 L186 136 M66 14 L16 134 M31 50 L13 134 M149.3 83.7 L168 134 M88.8 98.4 L64 120" stroke="#F6EFE3" stroke-width="0.9" stroke-linecap="round" fill="none" opacity="0.55"/><path d="M35.0 120.0 L31.0 50.0 C42.8 77.1 59.3 91.3 88.8 98.4 Z" fill="url(#sail-coral-r)" opacity="0.9"/><path d="M35.0 120.0 L42.2 69.9 M35.0 120.0 L54.4 82.6 M35.0 120.0 L69.7 92.0" stroke="#B9472A" stroke-width="0.8" opacity="0.55" fill="none"/><path d="M30.5 48 L35.5 124" stroke="#D9CFBE" stroke-width="2.6" stroke-linecap="round"/><path d="M24 125 H178 L171 138 H31 Z" fill="#BDB2A0"/><path d="M30 119 H168 V125 H30 Z" fill="#D9CFBE"/><path d="M122 108 H146 V119 H122 Z" fill="#D9CFBE"/><path d="M118 109.5 L134 97 L150 109.5 Z" fill="#F6EFE3"/><path d="M131 112 H137 V119 H131 Z" fill="#0A0C12" opacity="0.55"/><path d="M72.0 116.0 L66.0 14.0 C83.0 53.1 106.8 73.5 149.3 83.7 Z" fill="url(#sail-coral)"/><path d="M72.0 116.0 L82.1 42.6 M72.0 116.0 L99.7 61.0 M72.0 116.0 L121.8 74.5" stroke="#B9472A" stroke-width="0.9" opacity="0.6" fill="none"/><path d="M65.5 11 L72.5 122" stroke="#F6EFE3" stroke-width="3.4" stroke-linecap="round"/><path d="M10 134 H190 L173 157 H27 Z" fill="#F6EFE3"/><path d="M20 141 H180" stroke="#BDB2A0" stroke-width="1.2" opacity="0.8"/><path d="M6.0 167.0 Q13.5 162.0 21.0 167.0 T36.0 167.0 T51.0 167.0 T66.0 167.0 T81.0 167.0 T96.0 167.0 T111.0 167.0 T126.0 167.0 T141.0 167.0 T156.0 167.0 T171.0 167.0 T186.0 167.0" stroke="#3CC8C4" stroke-width="3.4" stroke-linecap="round" fill="none"/><path d="M4.0 178.0 Q11.5 173.5 19.0 178.0 T34.0 178.0 T49.0 178.0 T64.0 178.0 T79.0 178.0 T94.0 178.0 T109.0 178.0 T124.0 178.0 T139.0 178.0 T154.0 178.0 T169.0 178.0 T184.0 178.0" stroke="#0A6E70" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="M21.0 189.0 Q28.5 185.0 36.0 189.0 T51.0 189.0 T66.0 189.0 T81.0 189.0 T96.0 189.0 T111.0 189.0 T126.0 189.0 T141.0 189.0 T156.0 189.0 T171.0 189.0" stroke="#1B6A93" stroke-width="3" stroke-linecap="round" fill="none"/></g>
 </svg>

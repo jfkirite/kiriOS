@@ -1,4 +1,8 @@
-# kiriOS logo: the vaka (chosen 2026-12-08)
+# kiriOS branding
+
+> **2026-12-10: superseded by the shared kiri brand in [`kiri-brand/`](kiri-brand/README.md)** (one vaka mark for kiriOS and Kiri Taxi; kiriOS sail coral `#F2784B`, sand on night `#0A0C12`). The kiriOS artwork in the packages is generated from it by `kiri-brand/tools/kirios-art.py` (icons on a night tile with the small/standard/detailed mark by size, six wallpapers, Plymouth, Calamares banner and sidebar logo, syslinux splash). The files below are the first (2026-12-08) vaka logo, kept for the record only; do not use them in new work.
+
+## First logo: the vaka (chosen 2026-12-08)
 
 A Pacific voyaging canoe (vaka) with a crab-claw sail: navigation and carrying people forward.
 

@@ -23,7 +23,7 @@ from PyQt6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox, Q
                              QMainWindow, QPlainTextEdit, QProgressBar, QPushButton,
                              QRadioButton, QScrollArea, QVBoxLayout, QWidget)
 
-from . import uibackend, uimodel, uitext
+from . import brand, uibackend, uimodel, uitext
 from . import plan as planmod, power as powermod
 from .codes import KiriError
 from .paths import P
@@ -79,9 +79,10 @@ def install_qt_formatting(locale=None):
 
 
 def app_icon() -> QIcon:
-    ic = QIcon.fromTheme("system-software-update")
-    if not ic.isNull():
-        return ic
+    for name in ("org.kirios.Update", "system-software-update"):
+        ic = QIcon.fromTheme(name)
+        if not ic.isNull():
+            return ic
     pm = QPixmap(64, 64)
     pm.fill(Qt.GlobalColor.transparent)
     p = QPainter(pm)
@@ -211,6 +212,7 @@ class Page(QWidget):
             b.setMinimumHeight(38)
             if primary:
                 b.setDefault(True)
+                brand.primary(b)
                 f = QFont(b.font())
                 f.setWeight(QFont.Weight.Bold)
                 b.setFont(f)
@@ -300,10 +302,18 @@ class Window(QMainWindow):
         self._restart_deadlines = {}
         self.setWindowTitle(_("Updates"))
         self.setWindowIcon(app_icon())
+        brand.apply(self)
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
         self.scroll.setFrameShape(QFrame.Shape.NoFrame)
-        self.setCentralWidget(self.scroll)
+        central = QWidget()
+        outer = QVBoxLayout(central)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+        self.header = brand.header(_("Updates"))
+        outer.addWidget(self.header)
+        outer.addWidget(self.scroll, 1)
+        self.setCentralWidget(central)
         self.resize(780, 600)
         self.timer = None
         if poll:

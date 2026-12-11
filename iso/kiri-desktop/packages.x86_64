@@ -113,3 +113,6 @@ lib32-vulkan-radeon
 lib32-vulkan-intel
 gamemode
 lib32-gamemode
+# kiri brand (2026-12-10): JetBrains Mono for version numbers (kiri-welcome's
+# About page). Checked with pacman -Si: extra/ttf-jetbrains-mono 2.304-2.
+ttf-jetbrains-mono

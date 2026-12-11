@@ -1,0 +1,4 @@
+# kiriOS (kiri-branding): the lock screen shows the kiriOS wallpaper.
+# System-wide default; System Settings > Screen Locking can change it per user.
+[Greeter][Wallpaper][org.kde.image][General]
+Image=/usr/share/wallpapers/kiriOS/

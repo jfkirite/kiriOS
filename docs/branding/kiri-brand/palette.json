@@ -1,0 +1,40 @@
+{
+  "name": "kiri",
+  "colors": {
+    "night": "#0A0C12",
+    "deep": "#141824",
+    "line": "#262B38",
+    "mute": "#9AA3B2",
+    "sand": "#F6EFE3",
+    "lagoon": "#3CC8C4",
+    "deep-lagoon": "#0A6E70",
+    "ocean": "#0B3954"
+  },
+  "sail": {
+    "kiri": "#3CC8C4",
+    "kirios": "#F2784B",
+    "kiritaxi": "#F5C400"
+  },
+  "sail-shade": {
+    "coral": "#B9472A",
+    "yellow": "#B38A00",
+    "lagoon": "#0A6E70"
+  },
+  "on-color-text": {
+    "on-yellow": "#0A0C12",
+    "on-coral": "#0A0C12",
+    "on-lagoon": "#0A0C12"
+  },
+  "live": "#3CC8C4",
+  "fonts": {
+    "brand": "'Plus Jakarta Sans', system-ui, sans-serif",
+    "mono": "'JetBrains Mono', ui-monospace, monospace",
+    "kirios-desktop-ui": "'Noto Sans', sans-serif"
+  },
+  "wordmark": {
+    "family": "Plus Jakarta Sans",
+    "kiri-weight": 800,
+    "product-weight": 500,
+    "letter-spacing": "-0.045em"
+  }
+}

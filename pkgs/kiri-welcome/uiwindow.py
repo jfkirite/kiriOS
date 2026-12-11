@@ -21,7 +21,7 @@ from PyQt6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QFrame, QGridLa
                              QProgressBar, QPushButton, QRadioButton, QScrollArea, QSizePolicy,
                              QVBoxLayout, QWidget)
 
-from . import (VERSION, appsui, cost, country as countrymod, firstrun, flathubfilter, graphics,
+from . import (VERSION, appsui, brand, cost, country as countrymod, firstrun, flathubfilter, graphics,
                launch, live as livemod, ntfs, shares, uitext)
 from .paths import P
 from .uitext import _, data, mn
@@ -156,6 +156,7 @@ def _button(text, slot=None, primary=False, enabled=True):
     b.setAutoDefault(True)
     if primary:
         b.setDefault(True)
+        brand.primary(b)
         f = QFont(b.font())
         f.setWeight(QFont.Weight.Bold)
         b.setFont(f)
@@ -422,10 +423,13 @@ class Window(QMainWindow):
 
         self.setWindowTitle(_("Welcome to kiriOS"))
         self.setWindowIcon(app_icon())
+        brand.apply(self)
         central = QWidget()
         outer = QVBoxLayout(central)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(0)
+        self.header = brand.header()
+        outer.addWidget(self.header)
         self.banner_live = self._banner(
             _("You are trying kiriOS. Nothing you do here is saved. To add apps or drivers, "
               "install it with the “Install kiriOS” icon."),
@@ -433,6 +437,7 @@ class Window(QMainWindow):
         self.banner_offline = self._banner(
             _("You are not connected to the internet. Everything here still works except "
               "installing apps and drivers."))
+        brand.live(self.banner_live)        # the live session: teal (kiri brand)
         outer.addWidget(self.banner_live)
         outer.addWidget(self.banner_offline)
         self.scroll = QScrollArea()
@@ -1936,7 +1941,7 @@ class Window(QMainWindow):
 
     def p_about(self, _d):
         pg = Page(_("About kiriOS"), "about")
-        pg.para(_("kiriOS {version}").format(version=self.version), "heading")
+        brand.mono(pg.para(_("kiriOS {version}").format(version=self.version), "heading"))
         pg.para(_("Based on Arch Linux."))
         pg.para(_("kiriOS is made for the Cook Islands and the Pacific."))
         pg.buttons([(_("Back"), self.back, False)])

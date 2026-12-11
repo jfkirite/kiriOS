@@ -10,7 +10,7 @@
 
 pkgname=kiri-welcome
 pkgver=2026.12.09
-pkgrel=6
+pkgrel=7
 pkgdesc='kiriOS: the Welcome window (printers, apps, calls, shared folders, drivers, country)'
 arch=('any')
 url='https://kirios.invalid/'   # TODO: project URL once hosting is decided
@@ -26,7 +26,12 @@ depends=(
     'discover' 'plasma-welcome' 'xdg-utils' 'gtk3' 'pacman' 'systemd' 'glibc'
     'hwdata'      # pci.ids: the maker's name of a graphics card kiri-hwdetect doesn't know
 )
-makedepends=('gettext')
+# librsvg: the icon PNGs (kiri brand size rule, rendered in build())
+makedepends=('gettext' 'librsvg')
+# The header lockup comes from kiri-branding; the version on the About page
+# uses JetBrains Mono when it is installed (kiri brand).
+optdepends=('kiri-branding: the kiriOS lockup in the window header'
+            'ttf-jetbrains-mono: the version number on the About page')
 # kiri-pacific-defaults: tests/test_static.py checks that its post_install generates
 # every locale the country picker offers (installed into the build chroot).
 checkdepends=('python-pyqt6' 'python-gobject' 'ttf-dejavu' 'tzdata' 'glibc'
@@ -34,11 +39,12 @@ checkdepends=('python-pyqt6' 'python-gobject' 'ttf-dejavu' 'tzdata' 'glibc'
 source=(
     '__init__.py' 'appsui.py' 'backend.py' 'cost.py' 'country.py' 'firstrun.py'
     'flathubfilter.py' 'flatpakworker.py' 'graphics.py' 'launch.py' 'live.py' 'ntfs.py'
-    'paths.py' 'shares.py' 'uimain.py' 'uitext.py' 'uiwindow.py'
+    'paths.py' 'shares.py' 'uimain.py' 'uitext.py' 'uiwindow.py' 'brand.py'
     'apps.json' 'countries.json' 'printers.json'
     'kiri-welcome' 'kiri-welcome-flatpak'
     'org.kirios.Welcome.desktop' 'org.kirios.Welcome.autostart.desktop'
-    'org.kirios.Welcome.svg'
+    'org.kirios.Welcome-small.svg' 'org.kirios.Welcome-standard.svg'
+    'org.kirios.Welcome-detailed.svg'
 )
 sha256sums=('12db3e26129eeb1a0bc363c670809312d4d1ec5be59518cb550b39046da31666'
             'f40b1209d0ec92e4470e46f757b8741829fe59f22c7df8c1f2b7605df0a968cd'
@@ -56,7 +62,8 @@ sha256sums=('12db3e26129eeb1a0bc363c670809312d4d1ec5be59518cb550b39046da31666'
             '8360d8779158fa46e1a7ad68f65c2a1432f5a65aecc9569645942f7c0326b32b'
             '586ef59d52408cc3c8eb364304a2f6c257e47ffd7654f3b8e448458e9908130d'
             'acf369705bf1652bed7451d8a9e66cea0c9728b6f179335486a8422fa9e5d1ed'
-            '8aee1043498348a454ff9235a8967068d345dadf62e7f373b4f1f955a718c4e4'
+            'ec58c493c2ff4653ccb03d670fee05339bff9a861b9f8405ce5fd9b506181823'
+            '23a3a355a4f4b231b410260505c830a2e06f94ec9dc0efffbb3749753f5bcc82'
             'b107244c9d1766ca600f1be23b5f3e3bdbce78d7ce05b2d5fc0b346ab2931017'
             '7977a531eded45364348458804b4e005babbc9311163a3578d3c957312bc8b14'
             '6965a1e469ff41d3f7cbed9e0e820b87153eef8e3e0696e5f4d1eefd1ed2858f'
@@ -64,7 +71,9 @@ sha256sums=('12db3e26129eeb1a0bc363c670809312d4d1ec5be59518cb550b39046da31666'
             'df56948133525407e0e4183573424190f8fea4cf8cc5570fb9da3d1c6ac8ece7'
             '708ac592ffe6ccd475b45bc5f8dbda1c7cf507ad56536ef9d77a72d4cac34407'
             'db9491dd8a445338f38b5538bf1be5e0c17617bb24ba16b8c1d936848d524d54'
-            'b5b36d667e300291db541ff2cf17946235e503e8d4d4ada24fa57214a2e7a255')
+            'a31369a644f4be9f6562a1322d99a68dc9e75d978ffb1fe729fa9651d5b58de8'
+            'da77f80d7b4851946d5971bd1648dccfcca4b219d7b0951a31bcf5f0df7140c9'
+            '00ddef22ee0ec7c6378f000668d22b4a0c45dc0cd38db9a8e9092d57616e26db')
 
 build() {
     rm -rf lib locale
@@ -74,6 +83,14 @@ build() {
         [[ $f == *.py ]] && cp "$f" lib/kiri_welcome/
     done
     python -m compileall -q lib/kiri_welcome
+    # Icon: kiri brand size rule (small mark < 48 px, standard 48-127, detailed 128+),
+    # each on a night tile (SVGs from docs/branding/kiri-brand/tools/kirios-art.py).
+    local s src
+    mkdir -p icons
+    for s in 16 22 24 32 48 64 96 128 256; do
+        if (( s < 48 )); then src=small; elif (( s < 128 )); then src=standard; else src=detailed; fi
+        rsvg-convert -w "${s}" -h "${s}" -o "icons/${s}.png" "org.kirios.Welcome-${src}.svg"
+    done
     # Reviewed translations only (po/LINGUAS); none yet.
     local lang
     for lang in $(grep -v '^#' "${startdir}/po/LINGUAS" || true); do
@@ -107,8 +124,12 @@ package() {
         "${pkgdir}/usr/share/applications/org.kirios.Welcome.desktop"
     install -Dm644 org.kirios.Welcome.autostart.desktop \
         "${pkgdir}/etc/xdg/autostart/org.kirios.Welcome.desktop"
-    install -Dm644 org.kirios.Welcome.svg \
+    install -Dm644 org.kirios.Welcome-standard.svg \
         "${pkgdir}/usr/share/icons/hicolor/scalable/apps/org.kirios.Welcome.svg"
+    local s
+    for s in 16 22 24 32 48 64 96 128 256; do
+        install -Dm644 "icons/${s}.png" "${pkgdir}/usr/share/icons/hicolor/${s}x${s}/apps/org.kirios.Welcome.png"
+    done
     if [[ -d locale ]]; then
         cp -r locale "${pkgdir}/usr/share/"
     fi

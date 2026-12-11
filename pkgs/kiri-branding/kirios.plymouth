@@ -1,6 +1,6 @@
 [Plymouth Theme]
 Name=kiriOS
-Description=kiriOS boot splash: the vaka rocking on gentle waves, on ocean navy.
+Description=kiriOS boot splash: the detailed vaka rocking on gentle waves over an ocean glow on night, teal dots as progress.
 ModuleName=two-step
 
 [two-step]
@@ -16,22 +16,29 @@ HorizontalAlignment=.5
 VerticalAlignment=.45
 Transition=none
 TransitionDuration=0.0
-BackgroundStartColor=0x0B3954
-BackgroundEndColor=0x082C42
-ProgressBarBackgroundColor=0x0D5466
+BackgroundStartColor=0x0A0C12
+BackgroundEndColor=0x0A0C12
+# background.png (night with an ocean glow), scaled to the screen.
+ScaleBackgroundImage=true
+# Boot/shutdown progress is shown by the teal dots in the animation frames
+# (UseProgressBar=false below); the update modes keep a teal bar.
+ProgressBarBackgroundColor=0x262B38
 ProgressBarForegroundColor=0x3CC8C4
 MessageBelowAnimation=true
 
 [boot-up]
 UseEndAnimation=false
+UseProgressBar=false
 UseFirmwareBackground=false
 
 [shutdown]
 UseEndAnimation=false
+UseProgressBar=false
 UseFirmwareBackground=false
 
 [reboot]
 UseEndAnimation=false
+UseProgressBar=false
 UseFirmwareBackground=false
 
 [updates]

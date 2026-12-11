@@ -24,7 +24,7 @@
 
 pkgname=kiri-calamares-config
 pkgver=2026.12.08
-pkgrel=8
+pkgrel=9
 pkgdesc='kiriOS: Calamares installer settings, branding and install steps (live ISO only)'
 arch=('any')
 url='https://kirios.invalid/'   # TODO: project URL once hosting is decided
@@ -37,8 +37,8 @@ optdepends=(
     'calamares: the installer this package configures ([kiri])'
     'ckbcomp: keyboard layout preview on the Keyboard page ([kiri])'
 )
-# rsvg-convert renders the logo PNGs; Noto Sans draws the "kiriOS" text.
-makedepends=('librsvg' 'noto-fonts')
+# rsvg-convert renders the logo PNGs (all text in the SVGs is outlines).
+makedepends=('librsvg')
 # No backup=(): these files only live on the ISO and are removed with the
 # package during installation.
 source=(
@@ -74,8 +74,8 @@ source=(
     'branding.desc'
     'show.qml'
     'kirios-app-icon.svg'
-    'kirios-icon-on-dark.svg'
-    'kirios-logo-horizontal.svg'
+    'kirios-vaka.svg'
+    'kirios-welcome.svg'
     'LICENSE-artwork'
     'kiri-common.sh'
     'kiri-checkcopy'
@@ -101,7 +101,7 @@ sha256sums=('ad6c8b4c0207eaf81aa24cf9df7139dbd0b6acb251c02ff7f08a8d1a9233b226'
             'ab52a24aaef0ef4408c68a82a19a613f65981ac4566069a24804c0f12efc24a9'
             '15714a0619c8857995e78b8d3262b3f6d88493258947794f8a17edb76e7c93b0'
             '01a62ada95bd0a8cbad3d679f68bd8be2204191444b30e6363b33896233fe43a'
-            '8b9e25e197ab20b2e46fbe2529957a1c786410d74301c5a783f37ee42960aa94'
+            '4e40757ff82db6dca2d8b11ee7359cfc32a49c7ffe46ef15719f705306f6fc0e'
             'a71fc0d95b8f4c1e0834dd39bf0f04a7b1fcb47ab7d5a4fff23586fd22d44fe6'
             'dcd5ed4592c023f598064ce869b0723becc1eaf0ec3e5e55fa46259a05b7e198'
             '8ea71a18e2fa9ee362c18e52c4614e89009e25205536cd3f01eafffe14bb57d7'
@@ -115,11 +115,11 @@ sha256sums=('ad6c8b4c0207eaf81aa24cf9df7139dbd0b6acb251c02ff7f08a8d1a9233b226'
             '7ade5aa4b0550829cf695886a20bd0b629a8ded40de06e99fb4a67b84b4b67b1'
             'd8774a526af25bb8391d4058220a9e24193f2eae7bf90a74841f639d71ee6af9'
             'ba55e0ce46b1837a52d5aed3204e309f11e470057193ba97ac3bceadda429a1a'
-            'ace5d4e951a0e182ee6e00bcbe01444c1d598490e0b115e6d1600b7220bc82c7'
-            'b17b839ce3aad43c2d963689d1c796a688f2df364c71f5e0235bd0e3e2cef179'
-            'b5b36d667e300291db541ff2cf17946235e503e8d4d4ada24fa57214a2e7a255'
-            '208871ed4a8be4ce7480d7e6d3761e6d3c5d7c6573a364d25e61c9d5201c76d2'
-            '696795cbf1b40b870d4d75f81da462b966f324b56fa6775cf48e9d1deb0d1a91'
+            '31e7e3eefaf0deb1fe7278217be4e027f31ceb85907de1be93ab87fcd2522c92'
+            'e80dc771c2df655dcd43f0c43c926e04be0cda4b5d0a0d8cdd0b9a3b62157683'
+            'da77f80d7b4851946d5971bd1648dccfcca4b219d7b0951a31bcf5f0df7140c9'
+            '0f8a9c495132f9ebedc78d2cfe880ce0a37546f723cf27dc125b6f00860f0f97'
+            '262741321aaf263ff430d662b34d00668812784969c3f34841bdef8a60e75105'
             '773013a2345651611ae9b855fa8c408344080becea1e8d4c339b803652bd1c66'
             '61913b0dbc321ab77e5142a873986b8e474aeb9c6d710a146d4e72e627f1a5c0'
             '24c27a7bbbb6cd6bc8ae3ce1aa0b18047c484b2856ebda784f42ccf3fa60fc6a'
@@ -146,11 +146,13 @@ _steps=(
 )
 
 build() {
-    # Window icon (round app icon), sidebar logo (light vaka for the navy
-    # sidebar) and the welcome-page logo with the name.
+    # kiri brand (docs/branding/kiri-brand; SVGs from its tools/kirios-art.py):
+    # window icon (standard mark on a night tile), sidebar logo (detailed vaka,
+    # 160 px, on the night sidebar) and the welcome-page banner (night panel,
+    # detailed vaka, kiriOS wordmark), at 2x so they stay sharp on big screens.
     rsvg-convert -w 256 -h 256 -o kirios-icon.png         kirios-app-icon.svg
-    rsvg-convert -w 160 -h 160 -o kirios-logo-sidebar.png kirios-icon-on-dark.svg
-    rsvg-convert -w 660 -h 200 -o kirios-welcome.png      kirios-logo-horizontal.svg
+    rsvg-convert -w 160 -h 160 -o kirios-logo-sidebar.png kirios-vaka.svg
+    rsvg-convert -w 660 -h 200 -o kirios-welcome.png      kirios-welcome.svg
 }
 
 package() {

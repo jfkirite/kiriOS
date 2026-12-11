@@ -1,0 +1,51 @@
+/* kiri brand tokens. Source of truth: palette.json (keep both in step). */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("fonts/PlusJakartaSans[wght].ttf") format("truetype");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/JetBrainsMono[wght].ttf") format("truetype");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+:root {
+  /* neutrals (dark UI) */
+  --kiri-night: #0A0C12;
+  --kiri-deep: #141824;
+  --kiri-line: #262B38;
+  --kiri-mute: #9AA3B2;
+  --kiri-sand: #F6EFE3;
+
+  /* sea */
+  --kiri-lagoon: #3CC8C4;       /* wave / teal: anything live */
+  --kiri-deep-lagoon: #0A6E70;
+  --kiri-ocean: #0B3954;
+
+  /* sail colours (one per product) */
+  --kiri-sail-kiri: #3CC8C4;    /* parent brand */
+  --kiri-sail-kirios: #F2784B;  /* kiriOS coral */
+  --kiri-sail-taxi: #F5C400;    /* Kiri Taxi yellow */
+  --kiri-coral: #F2784B;
+  --kiri-yellow: #F5C400;
+  --kiri-coral-shade: #B9472A;
+  --kiri-yellow-shade: #B38A00;
+
+  /* semantic */
+  --kiri-bg: var(--kiri-night);
+  --kiri-surface: var(--kiri-deep);
+  --kiri-border: var(--kiri-line);
+  --kiri-text: var(--kiri-sand);
+  --kiri-text-mute: var(--kiri-mute);
+  --kiri-live: var(--kiri-lagoon);
+  --kiri-on-accent: var(--kiri-night); /* text on yellow / coral / lagoon buttons */
+
+  /* fonts */
+  --kiri-font-brand: "Plus Jakarta Sans", system-ui, sans-serif;
+  --kiri-font-mono: "JetBrains Mono", ui-monospace, monospace; /* fares, meter, plates, versions */
+  --kiri-font-desktop: "Noto Sans", sans-serif;               /* kiriOS desktop UI */
+  --kiri-wordmark-tracking: -0.045em;
+}

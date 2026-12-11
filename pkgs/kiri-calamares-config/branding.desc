@@ -35,20 +35,20 @@ strings:
     bootloaderEntryName: kiriOS
 
 images:
-    # Window icon: the round app icon.
+    # Window icon: the standard mark on a night tile.
     productIcon:    "kirios-icon.png"
-    # Sidebar (navy background): the light-on-dark vaka.
+    # Sidebar (night background): the detailed vaka (160 px).
     productLogo:    "kirios-logo-sidebar.png"
-    # Welcome page (light background): vaka with the kiriOS name.
+    # Welcome page (light background): a night banner with the detailed vaka and the kiriOS wordmark.
     productWelcome: "kirios-welcome.png"
 
-# Brand colours: navy #0B3954, coral #F2784B, sand #F6EFE3.
-# The current page is navy text on sand (high contrast, easy to read).
+# kiri brand (docs/branding/kiri-brand): night #0A0C12 sidebar, sand #F6EFE3 text,
+# the current page is night text on coral #F2784B (as on all coral buttons).
 style:
-    SidebarBackground:        "#0B3954"
+    SidebarBackground:        "#0A0C12"
     SidebarText:              "#F6EFE3"
-    SidebarTextCurrent:       "#0B3954"
-    SidebarBackgroundCurrent: "#F6EFE3"
+    SidebarTextCurrent:       "#0A0C12"
+    SidebarBackgroundCurrent: "#F2784B"
 
 slideshow: "show.qml"
 slideshowAPI: 2

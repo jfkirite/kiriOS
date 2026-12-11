@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="kiriOS vaka"><title>kiriOS vaka</title>
+<defs><linearGradient id="sail-coral" x1="0" y1="0" x2="1" y2="1"><stop offset="0.15" stop-color="#F2784B"/><stop offset="1" stop-color="#B9472A"/></linearGradient><linearGradient id="sail-coral-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2784B"/><stop offset="1" stop-color="#B9472A"/></linearGradient></defs>
+<path d="M66 14 L186 136 M66 14 L16 134 M31 50 L13 134 M149.3 83.7 L168 134 M88.8 98.4 L64 120" stroke="#F6EFE3" stroke-width="0.9" stroke-linecap="round" fill="none" opacity="0.55"/>
+<path d="M35.0 120.0 L31.0 50.0 C42.8 77.1 59.3 91.3 88.8 98.4 Z" fill="url(#sail-coral-r)" opacity="0.9"/>
+<path d="M35.0 120.0 L42.2 69.9 M35.0 120.0 L54.4 82.6 M35.0 120.0 L69.7 92.0" stroke="#B9472A" stroke-width="0.8" opacity="0.55" fill="none"/>
+<path d="M30.5 48 L35.5 124" stroke="#D9CFBE" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M24 125 H178 L171 138 H31 Z" fill="#BDB2A0"/>
+<path d="M30 119 H168 V125 H30 Z" fill="#D9CFBE"/>
+<path d="M122 108 H146 V119 H122 Z" fill="#D9CFBE"/><path d="M118 109.5 L134 97 L150 109.5 Z" fill="#F6EFE3"/><path d="M131 112 H137 V119 H131 Z" fill="#0A0C12" opacity="0.55"/>
+<path d="M72.0 116.0 L66.0 14.0 C83.0 53.1 106.8 73.5 149.3 83.7 Z" fill="url(#sail-coral)"/>
+<path d="M72.0 116.0 L82.1 42.6 M72.0 116.0 L99.7 61.0 M72.0 116.0 L121.8 74.5" stroke="#B9472A" stroke-width="0.9" opacity="0.6" fill="none"/>
+<path d="M65.5 11 L72.5 122" stroke="#F6EFE3" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M10 134 H190 L173 157 H27 Z" fill="#F6EFE3"/>
+<path d="M20 141 H180" stroke="#BDB2A0" stroke-width="1.2" opacity="0.8"/>
+<path d="M6.0 167.0 Q13.5 162.0 21.0 167.0 T36.0 167.0 T51.0 167.0 T66.0 167.0 T81.0 167.0 T96.0 167.0 T111.0 167.0 T126.0 167.0 T141.0 167.0 T156.0 167.0 T171.0 167.0 T186.0 167.0" stroke="#3CC8C4" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+<path d="M4.0 178.0 Q11.5 173.5 19.0 178.0 T34.0 178.0 T49.0 178.0 T64.0 178.0 T79.0 178.0 T94.0 178.0 T109.0 178.0 T124.0 178.0 T139.0 178.0 T154.0 178.0 T169.0 178.0 T184.0 178.0" stroke="#0A6E70" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+<path d="M21.0 189.0 Q28.5 185.0 36.0 189.0 T51.0 189.0 T66.0 189.0 T81.0 189.0 T96.0 189.0 T111.0 189.0 T126.0 189.0 T141.0 189.0 T156.0 189.0 T171.0 189.0" stroke="#1B6A93" stroke-width="3" stroke-linecap="round" fill="none"/>
+</svg>
