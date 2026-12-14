@@ -11,7 +11,7 @@ Owner, 2026-12-13: "remove the k logo and the squiggly line. Just use kiri, but 
 
 **The logo is the word only.** No k mark and no wave line, anywhere. "kiri" is Plus Jakarta Sans 800, letter-spacing -0.045em; the product word follows in the same font at weight 700 (letter-spacing -0.02em) in the **product colour**. "kiri" itself is neutral: **sand `#F6EFE3` on dark grounds, night `#0A0C12` on light and colour grounds**.
 
-**One word, no gap** (owner 2026-12-13: "for kiri taxi - it's kiritaxi"): every product logo is drawn as one word, exactly like kiriOS: **kiritaxi, kiridriver, kiriadmin, kirierrands, kiriOS**. The product word joins "kiri" with the same tight join as "OS" (0.01em, normal letter-spacing, no word space); **only the colour change separates the two parts**. In HTML/CSS wordmarks put the two spans side by side with no space, margin or gap between them. This is the logo only: plain written names in sentences, app labels and translations are unchanged for now (owner hasn't decided).
+**One word, no gap** (owner 2026-12-13: "for kiri taxi - it's kiritaxi"): every product logo is drawn as one word, exactly like kiriOS: **kiritaxi, kiridriver, kiriadmin, kirierrands, kiriOS**. The product word joins "kiri" with the same tight join as "OS" (0.01em, normal letter-spacing, no word space); **only the colour change separates the two parts**. In HTML/CSS wordmarks put the two spans side by side with no space, margin or gap between them. The written names follow the same rule: one word everywhere (owner 2026-12-13, see above), not only in the logo.
 
 | Product | Product word | Colour (dark grounds, icon tile) | Word on light grounds | App icon |
 |---|---|---|---|---|
@@ -76,7 +76,7 @@ The bright product colours are unreadable on white (yellow on white is 1.6:1), s
 
 **Legacy (vaka, 2026-12-10 to 2026-12-13):** (from the Sail on the line era) `mark-*`, `vaka-detailed-*`, `lockup-*`, `wordmark-*`, `icon-driver-app.svg` and the sections below about the vaka are kept for the record and for products not yet redrawn. Don't use the vaka in new work. Colours, fonts and the "night text on yellow/coral" rule below still apply.
 
-## Sail colour per product
+## Legacy (vaka): sail colour per product
 
 | Product | Sail | File suffix |
 |---|---|---|
@@ -86,7 +86,7 @@ The bright product colours are unreadable on white (yellow on white is 1.6:1), s
 
 Hull, mast and wordmark are sand `#F6EFE3`, made for dark backgrounds (night `#0A0C12`).
 
-## Which mark at which size
+## Legacy (vaka): which mark at which size
 
 | Rendered size | Use | Files |
 |---|---|---|
@@ -98,7 +98,7 @@ Hull, mast and wordmark are sand `#F6EFE3`, made for dark backgrounds (night `#0
 Never mix: do not use the detailed vaka below 128 px, or the standard mark below 48 px.
 Do not recolour the hull or the wave, and do not add a second sail colour.
 
-## Wordmarks and lockups
+## Legacy (vaka): wordmarks and lockups
 
 - `wordmark-kirios.svg` "kiriOS", `wordmark-kiritaxi.svg` "kiri taxi", `wordmark-kiridriver.svg` "kiri driver".
 - (vaka era) "kiri" is Plus Jakarta Sans 800, letter-spacing -4.5 %, sand. The product word was weight 500 in mute `#9AA3B2`; now see "Wordmark only" above.
@@ -115,12 +115,14 @@ See `palette.json` (machine-readable) and `tokens.css` (CSS variables, `--kiri-*
 | deep | `#141824` | surfaces, cards |
 | line | `#262B38` | borders, dividers |
 | mute | `#9AA3B2` | secondary text; kiriadmin product colour |
-| sand | `#F6EFE3` | primary text, hull, wordmark |
-| lagoon (teal) | `#3CC8C4` | the wave; **anything live** (live trip, online, meter running, connected) |
-| deep lagoon | `#0A6E70` | sea layer, lagoon sail shading |
-| ocean | `#0B3954` | sea layer, deep backgrounds |
-| coral | `#F2784B` | kiriOS accent and sail |
-| yellow | `#F5C400` | kiritaxi accent and sail |
+| sand | `#F6EFE3` | primary text; "kiri" on dark grounds |
+| lagoon (teal) | `#3CC8C4` | **anything live** on status bars (glow) and progress (fill) (live trip, online, meter running, connected) |
+| deep lagoon | `#0A6E70` | sea layer in kiriOS scenery |
+| ocean | `#0B3954` | sea layer in kiriOS scenery, deep backgrounds |
+| coral | `#F2784B` | kiriOS product colour ("OS", tile) |
+| yellow | `#F5C400` | kiritaxi product colour |
+| orange | `#FF8A3D` | kiridriver product colour |
+| green | `#6FCF8E` | kirierrands product colour |
 
 Buttons in yellow or coral always use **night text**, never white.
 
@@ -160,10 +162,12 @@ weights 800 and 500 and the glyph outlines written as paths; previews with `rsvg
 on the `kirios-build` WSL distro. If you edit a mark by hand, keep the sail path of
 the standard mark unchanged so all sizes stay the same family.
 
-## kiriOS artwork from this kit (2026-12-10)
+## kiriOS artwork from this kit (2026-12-10; redrawn to "Wordmark only" 2026-12-13)
 
-`tools/kirios-art.py` writes the kiriOS SVG sources the packages render at build time:
-icons on a night tile (small/standard/detailed mark by size), the six wallpapers, the Plymouth
-frame template and background, the Calamares welcome banner and sidebar vaka, and the syslinux
-splash. Run it on the builder from the repo root (`python3 docs/branding/kiri-brand/tools/kirios-art.py .`),
+`tools/kirios-art.py` writes the kiriOS SVG sources the packages render at build time. Since
+2026-12-13 (kiriOS commit `c1e8d61`) everything is drawn from the wordmark files
+(`wordmark-paths.json`, `icon-*.svg`): kiriOS icons, the header lockup, the six wallpapers,
+the Plymouth wordmark + filling bar frame template, the Calamares icon, sidebar wordmark and
+welcome banner, the Welcome and Update app icons, and the syslinux splash. No vaka and no k. (Before that, 2026-12-10, it drew
+the vaka marks: history.) Run it on the builder from the repo root (`python3 docs/branding/kiri-brand/tools/kirios-art.py .`),
 then `updpkgsums` and bump `pkgrel` of the packages that changed. Previews: `docs/test-results/rebrand/`.

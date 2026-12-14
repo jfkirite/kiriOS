@@ -10,11 +10,11 @@ Arch Linux's own repositories. kiriOS never uses CachyOS packages or repos
 (docs/CACHYOS-POLICY.md). The build scripts stop if `/etc/pacman.conf` lists
 `[cachyos]` or `[kiri]`.
 
-**No git (decided 2026-12-08).** The project is a plain folder. The ISO starts from
+**Git is in use since 2026-12-10** (local commits with the owner's OK; never push unless
+the owner says so). The 2026-12-08 "no git" choice is history. The ISO starts from
 archiso's `releng` profile, which ships inside the Arch package `archiso`; the version
-we build against is pinned in `iso-upstream.conf`. Git and GitHub become necessary only
-if we later want Phase 8 automation (CI, upstream-sync PRs, `[kiri]` hosted on GitHub
-Releases).
+we build against is pinned in `iso-upstream.conf` (not a git subtree). GitHub is needed
+for Phase 8 automation (CI, upstream-sync PRs, `[kiri]` hosted on GitHub Releases).
 
 ## 1. One-time setup on Windows (WSL2)
 

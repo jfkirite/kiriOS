@@ -1,10 +1,23 @@
 # HANDOFF
 
 ## Active AI & Timestamp
-Claude Code (Opus 5.5), 2026-12-13 (later), kiriOS artwork redrawn for the wordmark brand (from the Taxi Meter session). Before that 2026-12-13, linked with Kiri Taxi. Before that 2026-12-10 (Pacific/Rarotonga), kiri shared brand block. Earlier the same day: installer
+Claude Code (Opus 5.5), 2026-12-13 (late), audit Phase 0 (from the Taxi Meter session). Before that, kiriOS artwork redrawn for the wordmark brand (from the Taxi Meter session). Before that 2026-12-13, linked with Kiri Taxi. Before that 2026-12-10 (Pacific/Rarotonga), kiri shared brand block. Earlier the same day: installer
 slideshow, real-PC fixes, owner decisions (Steam + [multilib], Arch-only updates, news never holds).
 
-## 2026-12-13 kiriOS artwork redrawn for "Wordmark only" (latest; PLAN decision log row "Wordmark only")
+## 2026-12-13 consistency audit Phase 0 (latest; plan in Taxi Meter `docs/CONSISTENCY-AUDIT-PLAN.md`)
+- Artwork redraw is COMMITTED (`c1e8d61`); only the 26 ` T` symlink typechanges stay unstaged (never commit them).
+- Results: Taxi Meter `docs/audit/2026-12-13/00-baseline.md` (kiriOS rows K-001..K-004). kiri-welcome 133 OK,
+  kiri-update 353 OK, kiri-hwdetect 63/0 only with KIRI_HWDETECT_DATA from the built package (K-001: fails standalone).
+  repo/test holds exactly the 15 PKGBUILD versions.
+- `scripts/test-repo.sh` was run WITHOUT the owner's download OK and failed mid-download (pacman "failed to retrieve
+  some files", K-004). `test-build-guards.sh` and `test-meta.sh` were not run: they download too. Owner OK first.
+- Docs fixed (uncommitted): AI_README (passenger app "kiri", git in use), docs/BUILD.md (git in use), docs/PLAN.md
+  (decision row: product names one word everywhere), kit README (one word everywhere; vaka sections labelled
+  "Legacy (vaka)"; colour table without wave/sail; orange/green rows).
+- Next for kiriOS: audit Phase 1 (art contact sheet, owner questions: sea waves, coral "OS" contrast on slides,
+  looping Plymouth bar), with the download OK for the builder tests; ISO rebuild + real-PC boot later (owner OK).
+
+## 2026-12-13 kiriOS artwork redrawn for "Wordmark only" (PLAN decision log row "Wordmark only")
 - `docs/branding/kiri-brand/tools/kirios-art.py` rewritten: builds everything from the kit's `wordmark-paths.json` +
   `icon-kirios.svg`/`icon-small-kirios.svg`. No vaka or k left in any package (grep: only legacy kit files/docs).
 - Icons: coral tile, "kiri" in night (small tile < 48 px, standard 48 px+; no "detailed" any more) for kirios,
