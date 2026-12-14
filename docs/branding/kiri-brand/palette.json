@@ -10,7 +10,26 @@
     "deep-lagoon": "#0A6E70",
     "ocean": "#0B3954"
   },
+  "product": {
+    "_note": "Wordmark only brand (2026-12-13): colour of the product word and of the app icon tile. kiri (passenger app) is black: plain kiri, night tile with a line edge, kiri in sand.",
+    "kiri": "#0A0C12",
+    "taxi": "#F5C400",
+    "driver": "#FF8A3D",
+    "admin": "#9AA3B2",
+    "errands": "#6FCF8E",
+    "kirios": "#F2784B"
+  },
+  "product-on-light": {
+    "_note": "Darker shade of the product word for light grounds (the bright colours are unreadable on white).",
+    "kiri": "#0A0C12",
+    "taxi": "#8A6A00",
+    "driver": "#B4510F",
+    "admin": "#5E6675",
+    "errands": "#237A45",
+    "kirios": "#B4441E"
+  },
   "sail": {
+    "_note": "Legacy (vaka, k mark). Use product above.",
     "kiri": "#3CC8C4",
     "kirios": "#F2784B",
     "kiritaxi": "#F5C400"
@@ -34,7 +53,8 @@
   "wordmark": {
     "family": "Plus Jakarta Sans",
     "kiri-weight": 800,
-    "product-weight": 500,
+    "product-weight": 700,
+    "product-letter-spacing": "-0.02em",
     "letter-spacing": "-0.045em"
   }
 }

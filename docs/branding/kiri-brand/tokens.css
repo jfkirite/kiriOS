@@ -25,7 +25,22 @@
   --kiri-deep-lagoon: #0A6E70;
   --kiri-ocean: #0B3954;
 
-  /* sail colours (one per product) */
+  /* product colours (wordmark only brand, 2026-12-13): product word + app icon tile.
+     kiri (passenger app) is black: plain "kiri", no colour accent. */
+  --kiri-product-kiri: #0A0C12;
+  --kiri-product-taxi: #F5C400;
+  --kiri-product-driver: #FF8A3D;
+  --kiri-product-admin: #9AA3B2;
+  --kiri-product-errands: #6FCF8E;
+  --kiri-product-kirios: #F2784B;
+  /* product word on light grounds (darker shades) */
+  --kiri-product-taxi-on-light: #8A6A00;
+  --kiri-product-driver-on-light: #B4510F;
+  --kiri-product-admin-on-light: #5E6675;
+  --kiri-product-errands-on-light: #237A45;
+  --kiri-product-kirios-on-light: #B4441E;
+
+  /* sail colours (legacy: vaka and k mark) */
   --kiri-sail-kiri: #3CC8C4;    /* parent brand */
   --kiri-sail-kirios: #F2784B;  /* kiriOS coral */
   --kiri-sail-taxi: #F5C400;    /* Kiri Taxi yellow */
@@ -47,5 +62,6 @@
   --kiri-font-brand: "Plus Jakarta Sans", system-ui, sans-serif;
   --kiri-font-mono: "JetBrains Mono", ui-monospace, monospace; /* fares, meter, plates, versions */
   --kiri-font-desktop: "Noto Sans", sans-serif;               /* kiriOS desktop UI */
-  --kiri-wordmark-tracking: -0.045em;
+  --kiri-wordmark-tracking: -0.045em;        /* "kiri", weight 800 */
+  --kiri-wordmark-word-tracking: -0.02em;    /* product word, weight 700 */
 }

@@ -4,7 +4,20 @@
 Claude Code (Opus 5.5), 2026-12-13, linked with Kiri Taxi (from the Taxi Meter session). Before that 2026-12-10 (Pacific/Rarotonga), kiri shared brand block. Earlier the same day: installer
 slideshow, real-PC fixes, owner decisions (Steam + [multilib], Arch-only updates, news never holds).
 
-## 2026-12-13 linked with Kiri Taxi (latest; docs + settings only, no package or ISO change)
+## 2026-12-13 kiri brand "Wordmark only" (latest; kit only, no package or ISO change)
+- Same day the owner dropped the k and the wave: logo = "kiri" + product word in its colour (kiriOS: "OS" in coral #F2784B), passenger app plain black. Kit: tools/gen-wordmark.py, wordmark-*, icon-*, README top section. k-* and vaka = legacy.
+- Next for kiriOS: redraw kirios-art.py for the kiriOS wordmark (not the k). Not committed.
+
+## 2026-12-13 kiri brand "Sail on the line" adopted (superseded the same day)
+- Owner adopted the round paddle k sailing on a wave line (kiri = master brand; PLAN decision log 2026-12-13;
+  AI_README "kiri brand"). New kit files docs/branding/kiri-brand/k-*.svg from tools/gen-k.py, previews from
+  tools/preview-k.sh (both run on the builder; sheet preview/sheet-k-family.png). Kit README top section rewritten;
+  vaka files kept as legacy. Kiri Taxi has copied the kit and redesigned its apps + website (local only).
+- NOT done here: kiriOS artwork still shows the vaka. Next: redraw kirios-art.py for the k (icons, wallpapers,
+  Plymouth, Calamares, welcome/update headers), updpkgsums + pkgrel bumps, rebuild, check, then the ISO.
+- Not committed.
+
+## 2026-12-13 linked with Kiri Taxi ( docs + settings only, no package or ISO change)
 - Sister project `C:\Users\Jay\Documents\Taxi Meter`: AI_README "Sister project: Kiri Taxi"; `.claude/settings.json`
   (`additionalDirectories`) here and there so Claude Code opens both folders.
 - Kiri Taxi copies part of docs/branding/kiri-brand/; after changing it, run Taxi Meter's
