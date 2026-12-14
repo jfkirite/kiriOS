@@ -1,0 +1,19 @@
+# kiri-calm.service (kiri-calamares-config, live ISO only): calm mode, no motion.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Started on every live boot; does something only when the boot entry asked for
+# calm: "kiriOS live / install, calm (no motion)" (kiri.calm=1) or the speech
+# entry (accessibility=on). It writes /run/kiri/calm.qml; the installer
+# slideshow (show.qml) then stands still, and the installer step kiri-plymouth
+# gives the installed system the still boot splash "kirios-calm".
+[Unit]
+Description=kiriOS calm mode (no motion in the installer)
+ConditionKernelCommandLine=|kiri.calm=1
+ConditionKernelCommandLine=|accessibility=on
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/install -Dm644 /usr/lib/kiri-calamares/calm.qml /run/kiri/calm.qml
+
+[Install]
+WantedBy=multi-user.target

@@ -20,31 +20,43 @@
     "kirios": "#F2784B"
   },
   "product-on-light": {
-    "_note": "Darker shade of the product word for light grounds (the bright colours are unreadable on white).",
+    "_note": "Darker shade of the product word for light grounds (the bright colours are unreadable on white). All pass 4.5:1 for small text on white and on sand #F6EFE3 (taxi and driver one step darker since 2026-12-14, owner S2-U3 a).",
     "kiri": "#0A0C12",
-    "taxi": "#8A6A00",
-    "driver": "#B4510F",
+    "taxi": "#866700",
+    "driver": "#B04F0E",
     "admin": "#5E6675",
     "errands": "#237A45",
     "kirios": "#B4441E"
   },
-  "sail": {
-    "_note": "Legacy (vaka, k mark). Use product above.",
-    "kiri": "#3CC8C4",
-    "kirios": "#F2784B",
-    "kiritaxi": "#F5C400"
-  },
-  "sail-shade": {
-    "coral": "#B9472A",
-    "yellow": "#B38A00",
-    "lagoon": "#0A6E70"
+  "accent": {
+    "_note": "UI accent of the kiritaxi apps and website: order buttons and links (owner 2026-12-13: yellow orders a kiritaxi). Text on it is night.",
+    "taxi": "#F5C400"
   },
   "on-color-text": {
-    "on-yellow": "#0A0C12",
-    "on-coral": "#0A0C12",
+    "_note": "Text on product-colour tiles and buttons and on lagoon: always night, never white.",
+    "on-product": "#0A0C12",
     "on-lagoon": "#0A0C12"
   },
   "live": "#3CC8C4",
+  "kirios-ui": {
+    "_note": "kiriOS Qt apps (kiri-welcome, kiri-update brand.py) on the light Breeze window: tints of the brand colours for states. coral-light = primary button hover; disabled-* = disabled primary button; progress-* = progress bar track; live-panel = the teal notice panel.",
+    "coral-light": "#F59A78",
+    "disabled-fill": "#F7C7B4",
+    "disabled-text": "#4A4D55",
+    "disabled-border": "#E5AE98",
+    "progress-border": "#C5CAD3",
+    "progress-track": "#EEF1F4",
+    "live-panel": "#E3F7F6"
+  },
+  "wallpaper": {
+    "_note": "kiriOS wallpapers and the Plymouth background (tools/kirios-art.py): gradient middle stops and glows between the brand colours. Scenery only, not for UI.",
+    "default-mid": "#0A2236",
+    "sunset-glow": "#F9B48F",
+    "tiare-mid": "#0F1A2A",
+    "night-mid": "#0D1220",
+    "maunga-mid": "#0A2A3A",
+    "plymouth-mid": "#0A1D2E"
+  },
   "fonts": {
     "brand": "'Plus Jakarta Sans', system-ui, sans-serif",
     "mono": "'JetBrains Mono', ui-monospace, monospace",

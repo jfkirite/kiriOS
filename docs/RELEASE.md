@@ -26,8 +26,15 @@ month is `YYYY.MM.1`. Installed systems don't have versions: they follow Arch (`
    - `scripts/test-offline-repo.sh` passes (driver repo);
    - one real machine from docs/HARDWARE-TESTED.md if anything driver-related changed;
    - for kiri-update changes: the K-tests in docs/UPDATES-MAINTAINERS.md.
-4. **USB package bundle** for PCs already installed: copy the changed `kiri-*` package files and
-   their `.sig` files with a README (`sudo pacman -U ...`), as in `out/usb-update/`.
+4. **USB package bundle** for PCs already installed (owner 2026-12-14: updated in place, nothing
+   wiped): `./scripts/make-usb-bundle.sh --out /path/to/usb` copies the newest signed `kiri-*`
+   packages from `repo/release` (not the live-ISO-only `kiri-calamares-config` and
+   `kiri-live-overrides`; or name the packages) with `install-kiri-update.sh`, `README.txt` and
+   `SHA256SUMS`. On the PC: `sudo bash install-kiri-update.sh` checks the files, checks every
+   signature against the PC's own kiri-keyring, keeps only installed packages that are newer,
+   makes a snapper safety copy and runs `pacman -U` with `LocalFileSigLevel = Required`.
+   Check the script with `./scripts/test-usb-bundle.sh` (local, no downloads). A bundle from
+   `repo/test` needs `--test-key` and is for test PCs only.
 5. **Publish:** only the owner publishes the ISO (e.g. a GitHub release), with short notes in
    plain English (what's new, known problems).
 

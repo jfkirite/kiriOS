@@ -9,8 +9,10 @@
 # then checks:
 #   setup      wrong fingerprint refused; failed setup rolls pacman.conf back;
 #              correct setup; re-run is a no-op; [kiri] last; mirrorlist content
-#   install    pacman -S of a small kiri package (kiri-update; installing the full
-#              kiri-meta desktop is tested in Phase 3) and -Syu against the repo
+#   install    pacman -S of one kiri package (KIRI_TEST_PKG, default kiri-update;
+#              with its Arch dependencies about 170 packages / 190 MiB come
+#              from the Arch mirrors; installing the full kiri-meta desktop is
+#              tested by test-meta.sh) and -Syu against the repo
 #   keyring    trust coming ONLY from the kiri-keyring package (populate)
 #   tamper     wrong package signature, modified package, unsigned database,
 #              database signed by an unknown key: each must be refused with the
@@ -28,7 +30,7 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
         --channel) CHANNEL="$2"; shift ;;
         --keep) KEEP=true ;;
-        -h|--help) sed -n '2,21p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
         *) echo "Unknown option: $1" >&2; exit 1 ;;
     esac
     shift
@@ -38,7 +40,10 @@ die() { echo "!! $*" >&2; exit 1; }
 log() { echo; echo ">> $*"; }
 
 REPO="${PROJECT}/repo/${CHANNEL}"
-# Small package for install/tamper checks: what matters here is signatures, not content.
+# Package for the install/tamper checks: what matters here is signatures, not content.
+# kiri-update is not small with its dependencies (about 190 MiB from the Arch
+# mirrors, audit K-024); set KIRI_TEST_PKG to a kiri package with few Arch
+# dependencies (for example kiri-keyring or kiri-pacific-defaults) for a lighter run.
 TESTPKG="${KIRI_TEST_PKG:-kiri-update}"
 ROOT="${WORK}/testroot"
 BAD="${WORK}/repo-tampered"
@@ -102,7 +107,10 @@ reset_bad() { rm -rf "${BAD:?}"/*; cp -a "${REPO}/." "${BAD}/"; }
 # ---- fresh Arch root --------------------------------------------------------------
 log "Creating a fresh Arch root at ${ROOT}"
 clean_root
-mkdir -p "${ROOT}"
+# Owned by root, like a real /: a builder-owned root makes systemd-tmpfiles
+# print "unsafe path transition" and fail its hook (noise that could hide a real
+# failure; audit K-025).
+sudo install -d -o root -g root -m 755 "${ROOT}"
 # -K: brand-new keyring in the target, populated from archlinux-keyring only.
 # Nothing about kiri is trusted yet. pacstrap copies the host's mirrorlist.
 # shellcheck source=lib/arch-only.sh

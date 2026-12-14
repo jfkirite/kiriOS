@@ -66,6 +66,13 @@ the file again.
 If the computer has Windows and you want to keep it, ask your IT person: the installer can
 share the disk, but it needs care.
 
+**Calm (no moving pictures).** On most computers the start menu of the stick also has
+**kiriOS live / install, calm (no motion)**. Then the installer's pages stand still, and the
+installed kiriOS shows a still start-up screen too. (On an older computer whose menu has no calm
+line: select **kiriOS live / install**, press **Tab**, type a space and `kiri.calm=1`, and press
+**Enter**. **kiriOS with speech** is calm as well.) To turn the still start-up screen on later, open Konsole and type
+`sudo plymouth-set-default-theme -R kirios-calm` (`kirios` turns the moving one back on).
+
 ---
 
 ## 2. Everyday use
@@ -315,10 +322,11 @@ lost; files are not touched).
 ### 2.12 Typing Māori vowels with macrons (ā ē ī ō ū)
 <!-- id: everyday-macrons -->
 
-kiriOS has two keyboards: English (US) and NZ Maori. The keyboard in use shows as small letters
-at the bottom right of the screen (**us** or **mao**).
+kiriOS has two keyboards: English (US) and the Māori keyboard (macrons). The keyboard in use
+shows as small letters at the bottom right of the screen (**us** or **mao**).
 
-1. Switch to NZ Maori: press **Win+Space** (the Windows key and the space bar), or click **us**.
+1. Switch to the Māori keyboard (macrons): press **Win+Space** (the Windows key and the space
+   bar), or click **us**.
 2. Hold the **right Alt key** (next to the space bar) and press the vowel. For example, right Alt
    and **a** types **ā**. Hold Shift as well for a capital letter (**Ā**).
 3. Press **Win+Space** again to go back to English (US).

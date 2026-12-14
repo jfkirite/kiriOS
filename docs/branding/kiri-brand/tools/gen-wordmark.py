@@ -44,10 +44,10 @@ TRACK_KIRI, TRACK_WORD = -0.045, -0.02
 # product -> word, colour (dark grounds and tiles), deep shade (light grounds), gap before the word (em), title
 P = {
     "kiri":    dict(word="",        col=NIGHT,     deep=NIGHT,     gap=0,    title="kiri"),
-    "taxi":    dict(word="taxi",    col="#F5C400", deep="#8A6A00", gap=0.01, title="kiri taxi"),
-    "driver":  dict(word="driver",  col="#FF8A3D", deep="#B4510F", gap=0.01, title="kiri driver"),
-    "admin":   dict(word="admin",   col="#9AA3B2", deep="#5E6675", gap=0.01, title="kiri admin"),
-    "errands": dict(word="errands", col="#6FCF8E", deep="#237A45", gap=0.01, title="kiri errands"),
+    "taxi":    dict(word="taxi",    col="#F5C400", deep="#866700", gap=0.01, title="kiritaxi"),
+    "driver":  dict(word="driver",  col="#FF8A3D", deep="#B04F0E", gap=0.01, title="kiridriver"),
+    "admin":   dict(word="admin",   col="#9AA3B2", deep="#5E6675", gap=0.01, title="kiriadmin"),
+    "errands": dict(word="errands", col="#6FCF8E", deep="#237A45", gap=0.01, title="kirierrands"),
     "kirios":  dict(word="OS",      col="#F2784B", deep="#B4441E", gap=0.01, title="kiriOS"),
 }
 

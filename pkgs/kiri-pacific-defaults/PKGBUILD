@@ -1,7 +1,7 @@
 # Maintainer: kiriOS project
 #
 # Regional defaults for the Cook Islands and the wider Pacific (CLAUDE.md §5,
-# PLAN §9): A4 paper, en_NZ / mi_NZ / en_US locales, network time, a smaller
+# PLAN §9): A4 paper, en_NZ / en_US locales, network time, a smaller
 # package cache (keep 2 versions) and a Pacific-biased Arch mirrorlist.
 # Every default can be changed by the user; the installer sets LANG, timezone
 # and keyboard (Phase 4), not this package.
@@ -15,7 +15,7 @@
 
 pkgname=kiri-pacific-defaults
 pkgver=2026.12.08
-pkgrel=2
+pkgrel=3
 pkgdesc='kiriOS: Pacific regional defaults (A4 paper, NZ locales, time sync, mirrors)'
 arch=('any')
 url='https://kirios.invalid/'   # TODO: project URL once hosting is decided

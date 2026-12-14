@@ -15,8 +15,11 @@
 #    palette.json (case-insensitive). Syslinux #AARRGGBB is read as #RRGGBB,
 #    fully transparent #00xxxxxx is allowed, Plymouth 0xRRGGBB is read as
 #    #RRGGBB. Colours found only in a palette section marked "Legacy" are
-#    listed as a warning.
+#    listed as a warning. show.qml is not linted: its page gradients and
+#    pictures use their own colours on purpose (audit K-017).
 # 3. pkgs/kiri-welcome/brand.py and pkgs/kiri-update/brand.py are identical.
+# 4. iso/kiri-desktop/syslinux/splash.png shows what splash.svg draws
+#    (rendered with rsvg-convert; SKIP when it is not installed).
 #
 # Exit 0 when all pass, 1 when any check fails.
 set -uo pipefail
@@ -161,6 +164,69 @@ if cmp -s pkgs/kiri-welcome/brand.py pkgs/kiri-update/brand.py; then
 else
     fail "pkgs/kiri-welcome/brand.py and pkgs/kiri-update/brand.py differ:"
     diff -u pkgs/kiri-welcome/brand.py pkgs/kiri-update/brand.py | head -40
+fi
+
+# 4. The BIOS boot-menu picture (audit K-023): splash.png must show exactly
+#    what splash.svg draws (kirios-art.py writes only the SVG). Renders the SVG
+#    with rsvg-convert and compares the pixels (pure Python PNG reader, no
+#    downloads). Without rsvg-convert: SKIP (the CI job installs it).
+echo
+echo ">> BIOS boot-menu picture"
+SPLASH_SVG=iso/kiri-desktop/syslinux/splash.svg
+SPLASH_PNG=iso/kiri-desktop/syslinux/splash.png
+if ! command -v rsvg-convert >/dev/null 2>&1; then
+    echo "SKIP: rsvg-convert not installed; ${SPLASH_PNG} not compared"
+else
+    tmp_png="$(mktemp --suffix=.png)"
+    if ! rsvg-convert -w 640 -h 480 -b '#0A0C12' -o "${tmp_png}" "${SPLASH_SVG}"; then
+        fail "rsvg-convert could not render ${SPLASH_SVG}"
+    else
+        read -r -d '' PYPNG <<'PY'
+import struct, sys, zlib
+def rgb(path):
+    data = open(path, "rb").read()
+    assert data[:8] == b"\x89PNG\r\n\x1a\n", path + ": not a PNG"
+    pos, idat, w = 8, b"", 0
+    while pos < len(data):
+        n, kind = struct.unpack(">I4s", data[pos:pos + 8])
+        body = data[pos + 8:pos + 8 + n]
+        if kind == b"IHDR":
+            w, h, depth, ctype, _, _, inter = struct.unpack(">IIBBBBB", body)
+            assert depth == 8 and ctype in (2, 6) and inter == 0, path + ": only 8-bit RGB/RGBA, not interlaced"
+            bpp = 3 if ctype == 2 else 4
+        elif kind == b"IDAT":
+            idat += body
+        pos += 12 + n
+    raw, stride, out, prev = zlib.decompress(idat), w * bpp, bytearray(), bytearray(w * bpp)
+    for y in range(h):
+        f, line = raw[y * (stride + 1)], bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        for i in range(stride):
+            a = line[i - bpp] if i >= bpp else 0
+            b, c = prev[i], (prev[i - bpp] if i >= bpp else 0)
+            if f == 1: line[i] = (line[i] + a) & 255
+            elif f == 2: line[i] = (line[i] + b) & 255
+            elif f == 3: line[i] = (line[i] + (a + b) // 2) & 255
+            elif f == 4:
+                p = a + b - c; pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+        prev = line
+        for x in range(w):
+            out += line[x * bpp:x * bpp + 3]
+    return w, h, bytes(out)
+(w1, h1, a), (w2, h2, b) = rgb(sys.argv[1]), rgb(sys.argv[2])
+if (w1, h1) != (w2, h2):
+    print(f"size {w1}x{h1} vs {w2}x{h2}"); sys.exit(1)
+diff = sum(1 for i in range(0, len(a), 3) if max(abs(a[i + k] - b[i + k]) for k in range(3)) > 16)
+print(f"{diff} of {w1 * h1} pixels differ by more than 16")
+sys.exit(1 if diff else 0)
+PY
+        if res="$(python3 -c "${PYPNG}" "${SPLASH_PNG}" "${tmp_png}" 2>&1)"; then
+            pass "${SPLASH_PNG} matches ${SPLASH_SVG} (${res})"
+        else
+            fail "${SPLASH_PNG} does not match ${SPLASH_SVG} (${res}); re-render: rsvg-convert -w 640 -h 480 -b '#0A0C12' ${SPLASH_SVG} -o ${SPLASH_PNG}"
+        fi
+    fi
+    rm -f "${tmp_png}"
 fi
 
 echo

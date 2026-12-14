@@ -14,7 +14,7 @@
 
 pkgname=kiri-update
 pkgver=2026.12.09
-pkgrel=22
+pkgrel=23
 pkgdesc='kiriOS: ask-first, low-data, power-safe updates'
 arch=('any')
 url='https://kirios.invalid/'   # TODO: project URL once hosting is decided
@@ -28,7 +28,7 @@ depends=(
     'kiri-keyring' 'kiri-update-policy'
 )
 # librsvg: the icon PNGs (kiri brand size rule, rendered in build())
-makedepends=('librsvg')
+makedepends=('gettext' 'librsvg')
 # The header lockup comes from kiri-branding (kiri brand).
 optdepends=('kiri-branding: the kiriOS lockup in the window header')
 # python-pyqt6 + a font: the window's pages are rendered offscreen in check()
@@ -119,7 +119,7 @@ source=(
 
 sha256sums=('968011ae7c985eb9b45eb6e136d25e036cc8faa447b3f75b7603d73f267c4d69'
             '7c5c725e1179a4212e3284ffacba45f0de9f6da9ce9590440cc2267f43887847'
-            'cd58f12772bda99edd045e3bbd432757fae83e2b44682ffe067eb5f6013d373e'
+            '3a2c6695a6acc941c3ea1acee7939911c770dffb3d46c6c8b371b31ae4dbf5f1'
             '478e6794246cdb96d45782c8f231663ea5e933295a23b3d00af7d1f7b973c8e0'
             'ddb11448bc339fe4081403c3b4f42e97f0cd47ac646339bcd7318e8a47b08e66'
             '49eddfeaea38956b164107eff8212d536163a4c837f5bf2a3b877913f741da78'
@@ -198,7 +198,7 @@ sha256sums=('968011ae7c985eb9b45eb6e136d25e036cc8faa447b3f75b7603d73f267c4d69'
             '43b23e13ad9d26175bfdf00f79c949ed3bdf6736186aae8bc520119835ae338c')
 
 build() {
-    rm -rf lib
+    rm -rf lib locale
     mkdir -p lib/kiri_update
     local f
     for f in "${source[@]}"; do
@@ -214,6 +214,12 @@ build() {
     for s in 16 22 24 32 48 64 96 128 256; do
         if (( s < 48 )); then src=small; else src=standard; fi
         rsvg-convert -w "${s}" -h "${s}" -o "icons/${s}.png" "org.kirios.Update-${src}.svg"
+    done
+    # Reviewed translations only (po/LINGUAS, same rule as kiri-welcome); none yet.
+    local lang
+    for lang in $(grep -v '^#' "${startdir}/po/LINGUAS" || true); do
+        install -dm755 "locale/${lang}/LC_MESSAGES"
+        msgfmt --check -o "locale/${lang}/LC_MESSAGES/kiri-update.mo" "${startdir}/po/${lang}.po"
     done
 }
 
@@ -265,4 +271,7 @@ package() {
     for s in 16 22 24 32 48 64 96 128 256; do
         install -Dm644 "icons/${s}.png" "${pkgdir}/usr/share/icons/hicolor/${s}x${s}/apps/org.kirios.Update.png"
     done
+    if [[ -d locale ]]; then
+        cp -r locale "${pkgdir}/usr/share/"
+    fi
 }

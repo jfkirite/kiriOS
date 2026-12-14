@@ -1,11 +1,13 @@
-# Monthly (or by hand): build the kiriOS ISO from the published [kiri] repo, smoke-boot it,
+# By hand: build the kiriOS ISO from the published [kiri] repo, smoke-boot it,
 # sign the checksum, and upload everything as a DRAFT release. The owner publishes by hand.
+# 2026-12-14 (audit K-027): the monthly schedule is gone. There is no "repo" release
+# any more (no hosted [kiri] repo since 2026-12-10), so a scheduled run could only fail.
+# Before running it by hand, publish a "repo" release (or build the ISO locally:
+# docs/BUILD.md, scripts/build-iso.sh).
 # Free runners have ~14 GB free after clean-up; the build needs roughly 15-20 GB. If it runs
 # out of space, use a self-hosted runner (docs/RELEASE.md).
 name: iso
 on:
-  schedule:
-    - cron: '23 4 1 * *'   # 1st of each month, 04:23 UTC
   workflow_dispatch:
 permissions:
   contents: write

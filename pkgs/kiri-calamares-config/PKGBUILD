@@ -8,7 +8,7 @@
 #   /etc/calamares/modules/*.conf         one file per Calamares module/instance
 #   /etc/calamares/branding/kirios/       name, logo, colours, slideshow
 #   /usr/lib/kiri-calamares/              our install steps (run by shellprocess)
-# Defaults: Pacific/Rarotonga, en_NZ.UTF-8, US + NZ Maori keyboards, btrfs with
+# Defaults: Pacific/Rarotonga, en_NZ.UTF-8, US + Māori (macrons, xkb nz mao) keyboards, btrfs with
 # snapshots, GRUB, offline install (unpackfs copies the live system), no GeoIP,
 # no internet check, no log upload.
 #
@@ -24,7 +24,7 @@
 
 pkgname=kiri-calamares-config
 pkgver=2026.12.08
-pkgrel=12
+pkgrel=13
 pkgdesc='kiriOS: Calamares installer settings, branding and install steps (live ISO only)'
 arch=('any')
 url='https://kirios.invalid/'   # TODO: project URL once hosting is decided
@@ -85,6 +85,8 @@ source=(
     'kiri-hwdetect-step'
     'kiri-snapper'
     'kiri-plymouth'
+    'kiri-calm.service'
+    'calm.qml'
 )
 sha256sums=('ad6c8b4c0207eaf81aa24cf9df7139dbd0b6acb251c02ff7f08a8d1a9233b226'
             '553ef5de394146e61541b45c90ebe852bc3210ce3b54fd78ea1df33f40f977b3'
@@ -116,7 +118,7 @@ sha256sums=('ad6c8b4c0207eaf81aa24cf9df7139dbd0b6acb251c02ff7f08a8d1a9233b226'
             'd8774a526af25bb8391d4058220a9e24193f2eae7bf90a74841f639d71ee6af9'
             'ba55e0ce46b1837a52d5aed3204e309f11e470057193ba97ac3bceadda429a1a'
             '1ef8565ef2117b9962f54d5903561720b9f0a6754ac692714123ef45493f008b'
-            '598f2fd14c4cf8150334b72bf34c925cda72e5a46e9ef326498e62b165a7b9f1'
+            '4a8b0a83c587daec05a8e05c8367ca92d9d67ef6d2bea5757abd14535db893c3'
             '11859b28b9c1f588f0d8bb32081009bcd80758ec7ccdd0713497fd1a4dfb05d7'
             'fdf7115e48d2de79026a4d5c9230287de767238fcb5b3215ec33a8cb0864c01d'
             '4bd9e7c38218ac23551cfe720d56eafb828472b5cd6251b23101a6111898118e'
@@ -128,7 +130,9 @@ sha256sums=('ad6c8b4c0207eaf81aa24cf9df7139dbd0b6acb251c02ff7f08a8d1a9233b226'
             '6b105d0487b8dc27d5fa3febd5096e7a578f575f86d7af455142fe55d1e33eb9'
             '17c18b7916d42c096c2964c9a58957365d9f5eff94e1743e6b93a5ef74705c6e'
             '5691f2c638ca8ffc10eb96e830ad2103158da460fb80b6ece1a8469b55546cb5'
-            'e352f8980385214ddb86cc29f56c860fff2573fbcac7c5ad0054dad4ce207812')
+            '47287d8990762eed27154d2cb5d975f6cbfaadb17e7ad67c060d444dc1a737cf'
+            'db995e6a7627a3a8dcb2dfaba7de7f7aeeb9821e0b6d7b53cf3e892f86803a1d'
+            'f2bb0effb8b00242070b5f33174859445304036fe7d8a59f0db0c120beb286d5')
 
 _modconfs=(
     welcome locale keyboard partition mount unpackfs machineid fstab
@@ -174,6 +178,14 @@ package() {
     for f in "${_steps[@]}"; do
         install -Dm755 "${f}" "${pkgdir}/usr/lib/kiri-calamares/${f}"
     done
+
+    # Calm mode (no motion): on a calm live boot the service copies calm.qml to
+    # /run/kiri/, which show.qml and kiri-plymouth look for. Enabled here
+    # (a static wants link; the package only lives on the ISO).
+    install -Dm644 calm.qml "${pkgdir}/usr/lib/kiri-calamares/calm.qml"
+    install -Dm644 kiri-calm.service "${pkgdir}/usr/lib/systemd/system/kiri-calm.service"
+    install -d "${pkgdir}/usr/lib/systemd/system/multi-user.target.wants"
+    ln -s ../kiri-calm.service "${pkgdir}/usr/lib/systemd/system/multi-user.target.wants/kiri-calm.service"
 
     install -Dm644 LICENSE-artwork "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE-artwork"
 }

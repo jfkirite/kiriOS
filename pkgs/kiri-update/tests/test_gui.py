@@ -1428,7 +1428,8 @@ class TestSingleInstance(RootTest):
             w = W(vis, act)
             uimain.bring_forward(w)
             self.assertEqual(w.calls, ["show", "raise", "activate"])
-        src = open(uimain.__file__, encoding="utf-8").read()
+        with open(uimain.__file__, encoding="utf-8") as fh:
+            src = fh.read()
         self.assertIn("bring_forward(win)", src)
 
     def test_socket_in_private_runtime_dir(self):
@@ -1442,7 +1443,8 @@ class TestSingleInstance(RootTest):
             self.assertEqual(uimain.socket_name(), os.path.join(run, "kiri-update.sock"))
         with mock.patch.dict(os.environ, {"XDG_RUNTIME_DIR": ""}):
             self.assertEqual(uimain.socket_name(), "kiri-update-%d" % os.getuid())
-        src = open(uimain.__file__, encoding="utf-8").read()
+        with open(uimain.__file__, encoding="utf-8") as fh:
+            src = fh.read()
         self.assertNotIn("listen(SOCKET)", src)
         self.assertIn("if not server.listen(sock_name):", src)
 

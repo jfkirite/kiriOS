@@ -4,6 +4,33 @@
 Claude Code (Opus 5.5), 2026-12-13 (late), audit Phase 0 (from the Taxi Meter session). Before that, kiriOS artwork redrawn for the wordmark brand (from the Taxi Meter session). Before that 2026-12-13, linked with Kiri Taxi. Before that 2026-12-10 (Pacific/Rarotonga), kiri shared brand block. Earlier the same day: installer
 slideshow, real-PC fixes, owner decisions (Steam + [multilib], Arch-only updates, news never holds).
 
+## 2026-12-14 consistency audit Phase 9 (fix stage, kiriOS + brand kit; Taxi Meter `docs/audit/2026-12-13/`)
+- Active AI: Claude Code (Opus 5.5), 2026-12-14, from the Taxi Meter session. **Nothing committed, pushed, built or
+  deployed** (no package build, no ISO, no VM). The 42 tracked `__pycache__` files are untracked in the index
+  (`git rm --cached`, staged) and ignored (`.gitignore`); everything else is unstaged. Never stage the 26 " T" links.
+- Done (owner answers, sittings 1 + 2): K-001/002 (hwdetect tests find the ID lists by themselves; summary shows the
+  GTX 970 tree), K-003 (cache-server count line), K-005 (`#B4441E`), K-006/016 (palette `kirios-ui`, `wallpaper`),
+  K-007/031 (calm option: GRUB entry `kiri.calm=1`, kiri-calm.service, show.qml still, `kirios-calm` Plymouth theme),
+  K-008 (darker patch behind the wordmark on slides 02/08/10), K-010/027 (CI: brand-gate.yml, no iso.yml cron, no
+  packages.yml push), K-011, K-013 (grey lines), K-017, K-018 (`kirios-wordmark-96.png`), K-022/K-020 (PLAN rows),
+  K-023 (gate compares splash.png), K-024/025 (test-repo.sh), K-026, K-028 (kiri-update LINGUAS + msgfmt), K-030
+  (no mi_NZ, "Māori keyboard (macrons)"). Kit: one-word titles, legacy files in `archive/`, sail tokens gone,
+  `--kiri-accent`, taxi/driver on-light `#866700` / `#B04F0E`. New: `scripts/make-usb-bundle.sh` +
+  `scripts/test-usb-bundle.sh` (USB update bundle for installed PCs, docs/RELEASE.md step 4).
+- pkgrels bumped (sha256sums updated, NOT built): kiri-branding -11, kiri-calamares-config -13, kiri-welcome -9,
+  kiri-update -23, kiri-pacific-defaults -3.
+- Tests run 2026-12-14 (builder, no downloads): kiri-welcome 133 OK, kiri-update 353 OK, kiri-hwdetect 63/0 (standalone,
+  lists from repo/test), kiri-cache-server 31/0, test-brand-gate.sh PASS (exit 0), test-usb-bundle.sh 16/0; slides
+  rendered (`docs/test-results/audit-phase9/slides/`, calm: two grabs 1 s apart identical); Sunset and BIOS splash
+  before/after in `docs/test-results/audit-phase9/`.
+- Next (owner OK each): look at the Sunset before/after; commit (with `scripts/test-brand-gate.sh`, the new scripts
+  and `archive/`); `./scripts/build-packages.sh --test-key` for the 5 bumped packages, then test-repo.sh,
+  test-build-guards.sh, test-meta.sh (downloads; test-meta now expects no mi_NZ and the kirios-calm theme), ISO,
+  smoke VM (Welcome/Update header screenshots), then a release bundle with make-usb-bundle.sh.
+- Not done: K-004 (needs a download OK; rerun already passed 19/19), K-009/012/014/015 kept by the owner, K-019 and
+  K-029 wait for translations, K-021 optional (Noto Sans for Plymouth not checked on the ISO). BIOS syslinux has no
+  calm entry (8 menu rows full): the speech entry is calm there, or Tab + `kiri.calm=1` (user guide §1.2).
+
 ## 2026-12-13 consistency audit Phase 1 kiriOS artwork (latest; Taxi Meter `docs/audit/2026-12-13/01-kirios.md`)
 - All 7 suites pass (702 checks, 0 failed), incl. test-repo.sh 19/19 (the Phase 0 failure K-004 was not a bug),
   test-build-guards.sh and test-meta.sh (owner OK'd the downloads). kirios-art.py and gen-wordmark.py rerun clean;

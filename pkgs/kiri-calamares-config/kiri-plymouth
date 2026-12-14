@@ -28,6 +28,23 @@ KIRI_STEP=kiri-plymouth
 kiri_root "${1:-}"
 
 THEME=kirios
+# Calm (no motion, owner 2026-12-13): when the live session was started calm
+# (boot entry "calm, no motion" = kiri.calm=1, or the speech entry
+# accessibility=on; kiri-calm.service then writes /run/kiri/calm.qml), the
+# installed system gets the still splash "kirios-calm" (kiri-branding), if the
+# target has it. KIRI_CALM=1/0 overrides (tests).
+calm=${KIRI_CALM:-}
+if [ -z "$calm" ]; then
+    if [ -e /run/kiri/calm.qml ]; then calm=1; else calm=0; fi
+fi
+if [ "$calm" = 1 ]; then
+    if [ -f "$ROOT/usr/share/plymouth/themes/kirios-calm/kirios-calm.plymouth" ]; then
+        THEME=kirios-calm
+        log "calm mode: using the still boot splash '$THEME'"
+    else
+        warn "calm mode, but the theme 'kirios-calm' is not on the target; using '$THEME'"
+    fi
+fi
 conf=/etc/plymouth/plymouthd.conf
 
 if [ ! -x "$ROOT/usr/bin/plymouth-set-default-theme" ]; then

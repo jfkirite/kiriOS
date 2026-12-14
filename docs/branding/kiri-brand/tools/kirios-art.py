@@ -36,7 +36,7 @@ KIT = os.path.join(ROOT, "docs/branding/kiri-brand")
 
 NIGHT, DEEP, LINE, MUTE, SAND = "#0A0C12", "#141824", "#262B38", "#9AA3B2", "#F6EFE3"
 LAGOON, DEEP_LAGOON, OCEAN = "#3CC8C4", "#0A6E70", "#0B3954"
-CORAL, CORAL_SHADE = "#F2784B", "#B9472A"
+CORAL, CORAL_SHADE = "#F2784B", "#B4441E"   # CORAL_SHADE = kit product-on-light kirios (audit K-005)
 
 
 def read(name):
@@ -52,6 +52,7 @@ WM_CORAL, WM_CORAL_LIGHT = _WP["colour"], _WP["light_ground_colour"]
 WM_X0, WM_Y0, WM_X1, WM_Y1 = _WP["ink_bounds"]
 WM_W, WM_H = WM_X1 - WM_X0, WM_Y1 - WM_Y0      # ink box (about 276.7 x 76.9)
 assert WM_CORAL.upper() == CORAL, WM_CORAL
+assert WM_CORAL_LIGHT.upper() == CORAL_SHADE, WM_CORAL_LIGHT
 
 
 def wordmark(cx, cy, width, kiri=SAND, word=CORAL, opacity=None):
@@ -317,7 +318,7 @@ def syslinux_splash():
             f'<stop offset="0" stop-color="{OCEAN}"/><stop offset="1" stop-color="{NIGHT}"/></radialGradient></defs>'
             f'<rect width="640" height="480" fill="{NIGHT}"/><rect width="640" height="480" fill="url(#g)"/>'
             + wordmark(320, 80, 230)
-            + f'<rect x="0" y="476" width="640" height="4" fill="{CORAL}"/>')
+            + f'<rect x="0" y="476" width="640" height="4" fill="{LINE}"/>')  # grey: a coral line means "available" (K-013)
     return doc(640, 480, body, "kiriOS BIOS boot menu background",
                GEN + " Re-render: rsvg-convert -w 640 -h 480 -b '#0A0C12' splash.svg -o splash.png")
 

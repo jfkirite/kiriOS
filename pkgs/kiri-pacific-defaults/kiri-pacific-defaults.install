@@ -16,12 +16,17 @@
 # as "letter" is never touched.
 _kiri_papersize() { local first; first=$(grep -m1 -vE '^[[:space:]]*$' /etc/papersize 2>/dev/null); case "$first" in ''|\#*) printf 'a4\n' > /etc/papersize ;; esac; }
 
-# Generate en_NZ (default), mi_NZ (Maori) and en_US. glibc owns
-# /etc/locale.gen (backup=); we only uncomment lines, and run locale-gen only
-# when something changed. LANG and the timezone are NOT set here: the
-# installer does that, and existing users keep theirs.
+# Generate en_NZ (default) and en_US. glibc owns /etc/locale.gen (backup=);
+# we only uncomment lines, and run locale-gen only when something changed.
+# LANG and the timezone are NOT set here: the installer does that, and
+# existing users keep theirs.
+# No mi_NZ (New Zealand Maori) any more (owner 2026-12-14, audit K-030: kiriOS
+# is for Cook Islands Maori, never NZ Maori; glibc has no Cook Islands Maori
+# locale). The macron keyboard (xkb nz/mao) stays, shown to users as "Maori
+# keyboard (macrons)". Installed PCs that already generated mi_NZ keep it
+# (add-only rule: nothing here removes a locale).
 _kiri_locales() {
-    _kiri_gen_locales 'en_NZ.UTF-8 UTF-8' 'mi_NZ.UTF-8 UTF-8' 'en_US.UTF-8 UTF-8'
+    _kiri_gen_locales 'en_NZ.UTF-8 UTF-8' 'en_US.UTF-8 UTF-8'
 }
 
 # The Welcome window's country picker (docs/PHASE7-DESIGN.md §7.4) offers only

@@ -56,13 +56,13 @@
    }
   },
   "taxi": {
-   "title": "kiri taxi",
+   "title": "kiritaxi",
    "word": "taxi",
    "colour": "#F5C400",
-   "light_ground_colour": "#8A6A00",
+   "light_ground_colour": "#866700",
    "contrast": {
     "colour_on_night": 11.9,
-    "deep_on_white": 5.07,
+    "deep_on_white": 5.31,
     "tile_text_on_tile": 11.9
    },
    "ink_bounds": [
@@ -101,13 +101,13 @@
    }
   },
   "driver": {
-   "title": "kiri driver",
+   "title": "kiridriver",
    "word": "driver",
    "colour": "#FF8A3D",
-   "light_ground_colour": "#B4510F",
+   "light_ground_colour": "#B04F0E",
    "contrast": {
     "colour_on_night": 8.34,
-    "deep_on_white": 5.09,
+    "deep_on_white": 5.29,
     "tile_text_on_tile": 8.34
    },
    "ink_bounds": [
@@ -146,7 +146,7 @@
    }
   },
   "admin": {
-   "title": "kiri admin",
+   "title": "kiriadmin",
    "word": "admin",
    "colour": "#9AA3B2",
    "light_ground_colour": "#5E6675",
@@ -191,7 +191,7 @@
    }
   },
   "errands": {
-   "title": "kiri errands",
+   "title": "kirierrands",
    "word": "errands",
    "colour": "#6FCF8E",
    "light_ground_colour": "#237A45",

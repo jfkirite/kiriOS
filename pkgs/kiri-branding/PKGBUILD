@@ -10,7 +10,8 @@
 #   - kiriOS wallpaper (the default) plus five more to choose from, and a "kiriOS" global theme (Breeze + our wallpaper
 #     + a default panel with the Rarotonga weather),
 #     made the default for new users via /etc/skel/.config/kdeglobals
-#   - a kiriOS Plymouth theme (selected by the installer in Phase 4, not here)
+#   - a kiriOS Plymouth theme, plus "kirios-calm" (one still frame, no motion);
+#     the installer selects one (Phase 4), not this package
 #   - the login screen (Plasma Login Manager) and lock screen use the kiriOS wallpaper
 # Artwork follows the shared kiri brand, "Wordmark only" (docs/branding/kiri-brand,
 # 2026-12-13: no vaka, no k; "kiri" sand + "OS" coral): the SVG sources here are
@@ -20,7 +21,7 @@
 
 pkgname=kiri-branding
 pkgver=2026.12.08
-pkgrel=10
+pkgrel=11
 pkgdesc='kiriOS: name, logo, wallpaper, boot splash, About page and the offline user guide'
 arch=('any')
 url='https://kirios.invalid/'   # TODO: project URL once hosting is decided
@@ -94,7 +95,7 @@ sha256sums=('9f37ca94769d327ce446017011f62101ea3e4bb2e6b2e8c457b56e48edd3e8fe'
             'd2a5fe1e5589ff29052b464fd9e8996d43f08f525e0c8f90550df5c81ce760bb'
             '8a694227fd6c4f8c457cd72d7e76f76949ea2f54713fd880c36b569e2faca330'
             'f027c288617d643a5f19eeb856b00c89c7ce6b0ead1796edda6a8f8042e2a43f'
-            '4c9441c00f297198925a55ee20f84c1db1f972119aa7ad13ec2b8bb6a1bb023d'
+            'd70cbbcbfb50b9a15da4995bf533371649d6d222a6472ede86483fc8950bc53c'
             '23adeafbad07ac06464d2365ad615a8a905a9f95a200a946fdb8fb685b0da440'
             '75cae4a61ba4b520757ab0760650bc879fa9ed2bd92c4eab4cac6984a0cebc76'
             '43993fd4749bae1d2e1b41f02b43449edc076cc748476eb8c20a26e2c1a3a674'
@@ -109,7 +110,7 @@ sha256sums=('9f37ca94769d327ce446017011f62101ea3e4bb2e6b2e8c457b56e48edd3e8fe'
             '98fe89e7544eec773e751c0aa60e528d75d0ad97d828692800a6b1dc1c8b679d'
             '7d8a0de61f287ccd55b7f903378be51b0dc7321747c367ce67a18a64c1d0ef94'
             '1dfb68123750df70bf6bba390d230066265e33e899c56cb7606ed776e38a0aa2'
-            '9f05caa42a2e78343ca0b8b6b62ff32081abfb396d9259d9d278d3eb037a505f'
+            'd53c5ed128b473524642504529099fc0cefc00d487fedfe3ebdc3f3b8a375e58'
             'ffc5b77ac15eac05e384a51eb9213b9ac8db909eedd4db7120e76e37478a41ad')
 
 _icon_sizes=(16 22 24 32 48 64 96 128 256 512)
@@ -136,7 +137,7 @@ build() {
     done
     # Header logo of the kiriOS apps (kiri-welcome, kiri-update): the kiriOS
     # wordmark (sand + coral, for the night header), 48 px high at 2x.
-    rsvg-convert -h 96 -o render/kirios-lockup-96.png kirios-logo-horizontal.svg
+    rsvg-convert -h 96 -o render/kirios-wordmark-96.png kirios-logo-horizontal.svg
 
     # Wallpaper images, Plasma picker thumbnail, global theme preview.
     for s in "${_wallpaper_sizes[@]}"; do
@@ -185,6 +186,22 @@ build() {
         ! grep -q '@[A-Z0-9]*@' render/frame.svg || { echo "plymouth frame ${i}: placeholder left" >&2; return 1; }
         rsvg-convert -o "render/plymouth/throbber-$(printf '%04d' $((i + 1))).png" render/frame.svg
     done
+    # Calm (no motion) variant, theme "kirios-calm" (owner 2026-12-13: sea and
+    # motion allowed, plus a calm option): ONE still frame, the bar filled teal,
+    # so nothing moves. Chosen by the installer step kiri-plymouth when the live
+    # session was started calm (kiri.calm=1 or accessibility=on), or later with
+    # "sudo plymouth-set-default-theme -R kirios-calm" (user guide).
+    mkdir -p render/plymouth-calm
+    sed -e "s/@FX@/60/" -e "s/@FW@/180/" plymouth-frame.svg > render/frame-calm.svg
+    ! grep -q '@[A-Z0-9]*@' render/frame-calm.svg || { echo "calm plymouth frame: placeholder left" >&2; return 1; }
+    rsvg-convert -o render/plymouth-calm/throbber-0001.png render/frame-calm.svg
+    sed -e 's|^Name=kiriOS$|Name=kiriOS (calm)|' \
+        -e 's|^Description=.*$|Description=kiriOS boot splash without motion: the kiriOS wordmark above a still teal bar, on night with an ocean glow.|' \
+        -e 's|^ImageDir=/usr/share/plymouth/themes/kirios$|ImageDir=/usr/share/plymouth/themes/kirios-calm|' \
+        kirios.plymouth > render/kirios-calm.plymouth
+    grep -qx 'ImageDir=/usr/share/plymouth/themes/kirios-calm' render/kirios-calm.plymouth \
+        && grep -qx 'Name=kiriOS (calm)' render/kirios-calm.plymouth \
+        || { echo "kirios-calm.plymouth was not written" >&2; return 1; }
     rsvg-convert -w 1280 -h 720 -o render/plymouth/background.png plymouth-background.svg
     rsvg-convert -o render/plymouth/entry.png    plymouth-entry.svg
     rsvg-convert -o render/plymouth/bullet.png   plymouth-bullet.svg
@@ -226,7 +243,7 @@ package() {
              kirios-wordmark.svg kirios-wordmark-light.svg; do
         install -Dm644 "${f}" "${pkgdir}/usr/share/kiri-branding/${f}"
     done
-    install -Dm644 render/kirios-lockup-96.png "${pkgdir}/usr/share/kiri-branding/kirios-lockup-96.png"
+    install -Dm644 render/kirios-wordmark-96.png "${pkgdir}/usr/share/kiri-branding/kirios-wordmark-96.png"
 
     # KDE About page.
     install -Dm644 kcm-about-distrorc "${pkgdir}/etc/xdg/kcm-about-distrorc"
@@ -288,6 +305,14 @@ package() {
     install -Dm644 kirios.plymouth "${pkgdir}/usr/share/plymouth/themes/kirios/kirios.plymouth"
     for f in render/plymouth/*.png; do
         install -Dm644 "${f}" "${pkgdir}/usr/share/plymouth/themes/kirios/${f##*/}"
+    done
+    # The calm theme: the same background and password images, one still frame.
+    install -Dm644 render/kirios-calm.plymouth \
+        "${pkgdir}/usr/share/plymouth/themes/kirios-calm/kirios-calm.plymouth"
+    install -Dm644 render/plymouth-calm/throbber-0001.png \
+        "${pkgdir}/usr/share/plymouth/themes/kirios-calm/throbber-0001.png"
+    for f in background entry bullet lock capslock; do
+        install -Dm644 "render/plymouth/${f}.png" "${pkgdir}/usr/share/plymouth/themes/kirios-calm/${f}.png"
     done
 
     # Offline user guide (opened by kiri-welcome's Help page).

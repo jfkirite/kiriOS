@@ -256,8 +256,8 @@ experience, apart from the ISO/installer branding.
    `kiri-calamares-config`. Defaults:
    - Timezone: **Pacific/Rarotonga**, region Pacific
    - Locale: **en_NZ.UTF-8** (gives NZ dollar formatting and dd/mm/yyyy dates); also
-     generate `mi_NZ.UTF-8` (Māori) and `en_US.UTF-8`
-   - Keyboard: **US layout** default, with the **NZ Māori (`nz` variant `mao`)**
+     generate `en_US.UTF-8` (no `mi_NZ` since 2026-12-14: Cook Islands Māori, never NZ Māori)
+   - Keyboard: **US layout** default, with the **Māori keyboard (macrons)** (xkb `nz` variant `mao`)
      layout added as a second layout (AltGr+vowel types macrons), switchable from the
      panel
    - Default filesystem: **btrfs with snapshots** (power-cut protection; see Section 5)
@@ -376,8 +376,8 @@ GitHub Actions workflows:
 | Setting | Value | Why |
 |---|---|---|
 | Timezone | `Pacific/Rarotonga` (UTC−10, no daylight saving) | Cook Islands time |
-| Locale | `en_NZ.UTF-8` (default), plus `mi_NZ.UTF-8`, `en_US.UTF-8` | NZ dollar, NZ date formats, NZ English |
-| Keyboard | US + NZ Māori (`nz` `mao`) as second layout | Typing macrons for Cook Islands Māori names and words |
+| Locale | `en_NZ.UTF-8` (default), plus `en_US.UTF-8` (no `mi_NZ`, owner 2026-12-14) | NZ dollar, NZ date formats, NZ English |
+| Keyboard | US + the Māori keyboard (macrons) (xkb `nz` `mao`) as second layout | Typing macrons for Cook Islands Māori names and words |
 | Paper size | **A4** (`/etc/papersize`, LibreOffice default, CUPS default) | Regional standard; prevents "load Letter paper" printer errors |
 | Spellcheck | en-GB / en-NZ dictionaries default | Local spelling |
 | Currency | NZD (from `en_NZ`) | Cook Islands uses NZ dollar |

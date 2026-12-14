@@ -1,0 +1,22 @@
+# The kiri brand gate (scripts/test-brand-gate.sh, audit 2026-12-13 Phase 1/9):
+# old-mark names, references to deleted art, colours against the kit palette,
+# identical brand.py copies and the BIOS boot-menu picture vs its SVG.
+# Cheap: no Arch container, no package downloads (only librsvg from Ubuntu for
+# the splash compare). Read-only.
+name: brand-gate
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: rsvg-convert for the splash compare
+        run: sudo apt-get install -y --no-install-recommends librsvg2-bin
+      - name: Brand gate
+        run: bash scripts/test-brand-gate.sh

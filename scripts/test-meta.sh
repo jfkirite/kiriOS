@@ -115,14 +115,17 @@ check "kirios icon installed" sudo test -f "${ROOT}/usr/share/icons/hicolor/scal
 check "KDE About page config present" sudo test -f "${ROOT}/etc/xdg/kcm-about-distrorc"
 check "kiriOS wallpaper package present" sudo test -f "${ROOT}/usr/share/wallpapers/kiriOS/metadata.json"
 check "kiriOS Plymouth theme present" sudo test -d "${ROOT}/usr/share/plymouth/themes/kirios"
+check "kiriOS calm Plymouth theme present (kirios-calm)" sudo test -f "${ROOT}/usr/share/plymouth/themes/kirios-calm/kirios-calm.plymouth"
 
 log "Regional defaults"
 check "/etc/papersize is a4" bash -c "[[ \"\$(sudo grep -m1 -vE '^[[:space:]]*(#|\$)' '${ROOT}/etc/papersize')\" == a4 ]]"
-for l in en_NZ.UTF-8 mi_NZ.UTF-8 en_US.UTF-8; do
+for l in en_NZ.UTF-8 en_US.UTF-8; do
     check "locale ${l} enabled in locale.gen" sudo grep -qE "^${l//./\\.}[[:space:]]" "${ROOT}/etc/locale.gen"
 done
+# No NZ Maori locale (owner 2026-12-14, audit K-030); the macron keyboard stays.
+check "locale mi_NZ.UTF-8 not enabled in locale.gen" bash -c "! sudo grep -qE '^mi_NZ\\.UTF-8[[:space:]]' '${ROOT}/etc/locale.gen'"
 locs="$(in_root localedef --list-archive 2>/dev/null || true)"
-check "locales generated (en_NZ, mi_NZ, en_US in locale-archive)" bash -c "grep -qi '^en_NZ.utf8' <<<'${locs}' && grep -qi '^mi_NZ.utf8' <<<'${locs}' && grep -qi '^en_US.utf8' <<<'${locs}'"
+check "locales generated (en_NZ, en_US in locale-archive; no mi_NZ)" bash -c "grep -qi '^en_NZ.utf8' <<<'${locs}' && grep -qi '^en_US.utf8' <<<'${locs}' && ! grep -qi '^mi_NZ.utf8' <<<'${locs}'"
 check "Pacific Arch mirrorlist shipped (NZ/AU/SG https servers)" bash -c "sudo grep -c '^Server = https://' '${ROOT}/usr/share/kiri/arch-mirrorlist-pacific' | grep -qv '^0$'"
 
 log "Printing"

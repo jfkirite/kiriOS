@@ -20,6 +20,13 @@
  * Old PCs: one 20-per-second timer drives all movement (the sea, the
  * gentle float of the picture) and it stops whenever the slideshow is not
  * showing. Nothing flashes or blinks.
+ * Calm (no motion; owner 2026-12-13: the sea is allowed scenery, plus a calm
+ * option): when the live session was started with the boot entry "calm, no
+ * motion" (kiri.calm=1) or with speech (accessibility=on), kiri-calm.service
+ * writes /run/kiri/calm.qml. Then the timer never runs (the sea and the
+ * picture stand still) and a page only fades in (150 ms, no slide or pop).
+ * On pages whose colour is close to coral (02, 08, 10) a darker patch of the
+ * page colour sits behind the wordmark, so "OS" stays readable (>= 4.5:1).
  * kiri brand (docs/branding/kiri-brand, 2026-12-10): every page gradient ends in
  * night #0A0C12; text is sand #F6EFE3; accents coral #F2784B (kiriOS) and
  * lagoon #3CC8C4; sea layers lagoon, deep lagoon #0A6E70 and ocean #0B3954.
@@ -41,11 +48,20 @@ Presentation {
     // Animation clock (steps of 50 ms), only while the slideshow is shown.
     property real tick: 0
     readonly property real waveTop: height - 50 * u
+    // Calm (no motion): the flag file exists only when the live session was
+    // started calm (see the top of this file). A missing file just leaves the
+    // Loader in the Error state.
+    Loader {
+        id: calmFlag
+        visible: false
+        source: "file:///run/kiri/calm.qml"
+    }
+    property bool calm: calmFlag.status === Loader.Ready
 
     Timer {
         interval: 50
         repeat: true
-        running: presentation.activatedInCalamares && presentation.visible
+        running: presentation.activatedInCalamares && presentation.visible && !presentation.calm
         onTriggered: presentation.tick += 1
     }
 
@@ -101,6 +117,8 @@ Presentation {
         property color c1: "#0B3954"
         property color c2: "#0A0C12"
         property color accent: "#F2784B"
+        // A darker shade of c1 behind the wordmark (pages close to coral only).
+        property color logoShade: "transparent"
         property Component art
         property real shift: 0
         property real pop: 1
@@ -110,13 +128,15 @@ Presentation {
         width: presentation.width
         height: presentation.height
 
-        onVisibleChanged: if (visible) intro.restart()
+        onVisibleChanged: if (visible) (presentation.calm ? calmIntro : intro).restart()
         ParallelAnimation {
             id: intro
             NumberAnimation { target: kslide; property: "opacity"; from: 0; to: 1; duration: 450 }
             NumberAnimation { target: kslide; property: "shift"; from: 36; to: 0; duration: 800; easing.type: Easing.OutCubic }
             NumberAnimation { target: kslide; property: "pop"; from: 0.82; to: 1; duration: 900; easing.type: Easing.OutBack }
         }
+        // Calm: a short fade only, nothing slides or grows.
+        NumberAnimation { id: calmIntro; target: kslide; property: "opacity"; from: 0; to: 1; duration: 150 }
 
         Rectangle {
             anchors.fill: parent
@@ -134,6 +154,27 @@ Presentation {
             y: kslide.height * 0.40 - height / 2
             color: "#FFFFFF"
             opacity: 0.07
+        }
+        // Behind the wordmark (which is 104 u wide, 29 u high, 22 u from the
+        // right and 18 u from the top): a soft edge, then the darker page colour.
+        Rectangle {
+            visible: kslide.logoShade.a > 0
+            width: 148 * presentation.u
+            height: 61 * presentation.u
+            radius: height / 2
+            x: kslide.width - 22 * presentation.u - 104 * presentation.u - 22 * presentation.u
+            y: 2 * presentation.u
+            color: kslide.logoShade
+            opacity: 0.5
+        }
+        Rectangle {
+            visible: kslide.logoShade.a > 0
+            width: 132 * presentation.u
+            height: 49 * presentation.u
+            radius: height / 2
+            x: kslide.width - 22 * presentation.u - 104 * presentation.u - 14 * presentation.u
+            y: 8 * presentation.u
+            color: kslide.logoShade
         }
 
         Column {
@@ -229,7 +270,7 @@ Presentation {
 
     KiriSlide {
         heading: qsTr("Office documents")
-        c1: "#0A6E70"; c2: "#0A0C12"; accent: "#3CC8C4"
+        c1: "#0A6E70"; c2: "#0A0C12"; accent: "#3CC8C4"; logoShade: "#05383A"
         points: [
             qsTr("LibreOffice opens and saves Word, Excel and PowerPoint files."),
             qsTr("Sending a file to someone with Microsoft Office? Use File > Save As and choose the Word, Excel or PowerPoint format (.docx, .xlsx, .pptx)."),
@@ -357,9 +398,9 @@ Presentation {
 
     KiriSlide {
         heading: qsTr("Typing ā ē ī ō ū")
-        c1: "#A63D1C"; c2: "#0A0C12"; accent: "#3CC8C4"
+        c1: "#A63D1C"; c2: "#0A0C12"; accent: "#3CC8C4"; logoShade: "#4A1B0C"
         points: [
-            qsTr("Switch the keyboard to NZ Maori: press Win+Space, or click \"us\" at the bottom right of the screen."),
+            qsTr("Switch to the Māori keyboard (macrons): press Win+Space, or click \"us\" at the bottom right of the screen."),
             qsTr("Then hold the right Alt key (next to the space bar) and press the vowel."),
             qsTr("For example: right Alt and a types ā."),
             qsTr("Press Win+Space again to go back.")
@@ -394,7 +435,7 @@ Presentation {
 
     KiriSlide {
         heading: qsTr("Safety copies")
-        c1: "#B4441F"; c2: "#0A0C12"; accent: "#3CC8C4"
+        c1: "#B4441E"; c2: "#0A0C12"; accent: "#3CC8C4"; logoShade: "#4F1D0D"
         points: [
             qsTr("Before every update, kiriOS makes a safety copy of the system."),
             qsTr("If the power goes off during an update, the computer starts from the safety copy by itself."),

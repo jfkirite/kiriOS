@@ -796,7 +796,8 @@ class TestRootAndOverride(unittest.TestCase):
             w = W(vis, act)
             uimain.bring_forward(w)
             self.assertEqual(w.calls, ["show", "raise", "activate"])
-        src = open(uimain.__file__, encoding="utf-8").read()
+        with open(uimain.__file__, encoding="utf-8") as fh:
+            src = fh.read()
         self.assertIn("bring_forward(win)", src)
 
     def test_args(self):

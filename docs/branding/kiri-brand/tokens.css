@@ -21,7 +21,7 @@
   --kiri-sand: #F6EFE3;
 
   /* sea */
-  --kiri-lagoon: #3CC8C4;       /* wave / teal: anything live */
+  --kiri-lagoon: #3CC8C4;       /* teal: anything live (status bar glow, progress fill) */
   --kiri-deep-lagoon: #0A6E70;
   --kiri-ocean: #0B3954;
 
@@ -33,21 +33,12 @@
   --kiri-product-admin: #9AA3B2;
   --kiri-product-errands: #6FCF8E;
   --kiri-product-kirios: #F2784B;
-  /* product word on light grounds (darker shades) */
-  --kiri-product-taxi-on-light: #8A6A00;
-  --kiri-product-driver-on-light: #B4510F;
+  /* product word on light grounds (darker shades; all >= 4.5:1 on white and on sand) */
+  --kiri-product-taxi-on-light: #866700;
+  --kiri-product-driver-on-light: #B04F0E;
   --kiri-product-admin-on-light: #5E6675;
   --kiri-product-errands-on-light: #237A45;
   --kiri-product-kirios-on-light: #B4441E;
-
-  /* sail colours (legacy: vaka and k mark) */
-  --kiri-sail-kiri: #3CC8C4;    /* parent brand */
-  --kiri-sail-kirios: #F2784B;  /* kiriOS coral */
-  --kiri-sail-taxi: #F5C400;    /* Kiri Taxi yellow */
-  --kiri-coral: #F2784B;
-  --kiri-yellow: #F5C400;
-  --kiri-coral-shade: #B9472A;
-  --kiri-yellow-shade: #B38A00;
 
   /* semantic */
   --kiri-bg: var(--kiri-night);
@@ -56,7 +47,8 @@
   --kiri-text: var(--kiri-sand);
   --kiri-text-mute: var(--kiri-mute);
   --kiri-live: var(--kiri-lagoon);
-  --kiri-on-accent: var(--kiri-night); /* text on yellow / coral / lagoon buttons */
+  --kiri-accent: var(--kiri-product-taxi); /* kiritaxi UI accent: order buttons, links (owner 2026-12-13) */
+  --kiri-on-accent: var(--kiri-night); /* text on product-colour and lagoon buttons */
 
   /* fonts */
   --kiri-font-brand: "Plus Jakarta Sans", system-ui, sans-serif;

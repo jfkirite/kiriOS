@@ -3,11 +3,11 @@
 # Build [kiri] packages that changed under pkgs/, sign them with the release SUBKEY
 # (GitHub secret), and upload them to the "repo" release that pacman uses as its Server.
 # Weekly: also report newer upstream versions of the programs we build (pkgs/aur/).
+# 2026-12-14 (audit K-010): no push trigger any more, to match "UNUSED" (a push to
+# pkgs/ started a red build run: the signing secret is gone). By hand only, plus
+# the weekly upstream report.
 name: packages
 on:
-  push:
-    branches: [main]
-    paths: ['pkgs/**']
   schedule:
     - cron: '17 3 * * 1'   # Mondays 03:17 UTC
   workflow_dispatch:

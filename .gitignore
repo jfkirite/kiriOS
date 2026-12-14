@@ -10,3 +10,7 @@
 secring*
 private-keys-v1.d/
 .env
+# Python byte-code (audit K-011). 42 old .pyc files are still tracked: untrack them
+# with the next commit: git rm -r --cached -q -- $(git ls-files "*__pycache__*")
+__pycache__/
+*.pyc

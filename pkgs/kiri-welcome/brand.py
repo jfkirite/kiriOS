@@ -13,16 +13,16 @@ from PyQt6.QtGui import QColor, QFont, QPalette, QPixmap
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel
 
 NIGHT, DEEP, LINE, MUTE, SAND = "#0A0C12", "#141824", "#262B38", "#9AA3B2", "#F6EFE3"
-CORAL, CORAL_SHADE, CORAL_LIGHT = "#F2784B", "#B9472A", "#F59A78"
+CORAL, CORAL_SHADE, CORAL_LIGHT = "#F2784B", "#B4441E", "#F59A78"
 LAGOON, DEEP_LAGOON, OCEAN = "#3CC8C4", "#0A6E70", "#0B3954"
 
 # The kiriOS wordmark ("kiri" sand + "OS" coral), rendered by kiri-branding (48 px high
 # at 2x). KIRI_LOCKUP_PNG: tests/previews.
-LOCKUP = os.environ.get("KIRI_LOCKUP_PNG") or "/usr/share/kiri-branding/kirios-lockup-96.png"
+LOCKUP = os.environ.get("KIRI_LOCKUP_PNG") or "/usr/share/kiri-branding/kirios-wordmark-96.png"
 MONO = "JetBrains Mono"
 
 STYLE = f"""
-QFrame#kiriHeader {{ background: {NIGHT}; border: none; border-bottom: 3px solid {CORAL}; }}
+QFrame#kiriHeader {{ background: {NIGHT}; border: none; border-bottom: 3px solid {LINE}; }}
 QFrame#kiriHeader QLabel {{ color: {SAND}; background: transparent; }}
 QFrame#kiriHeader QLabel#kiriHeaderTitle {{ color: {MUTE}; }}
 QPushButton[kiriPrimary="true"] {{

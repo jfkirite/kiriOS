@@ -10,7 +10,7 @@
 
 pkgname=kiri-welcome
 pkgver=2026.12.09
-pkgrel=8
+pkgrel=9
 pkgdesc='kiriOS: the Welcome window (printers, apps, calls, shared folders, drivers, country)'
 arch=('any')
 url='https://kirios.invalid/'   # TODO: project URL once hosting is decided
@@ -62,7 +62,7 @@ sha256sums=('12db3e26129eeb1a0bc363c670809312d4d1ec5be59518cb550b39046da31666'
             '586ef59d52408cc3c8eb364304a2f6c257e47ffd7654f3b8e448458e9908130d'
             'acf369705bf1652bed7451d8a9e66cea0c9728b6f179335486a8422fa9e5d1ed'
             'ec58c493c2ff4653ccb03d670fee05339bff9a861b9f8405ce5fd9b506181823'
-            'cd58f12772bda99edd045e3bbd432757fae83e2b44682ffe067eb5f6013d373e'
+            '3a2c6695a6acc941c3ea1acee7939911c770dffb3d46c6c8b371b31ae4dbf5f1'
             'b107244c9d1766ca600f1be23b5f3e3bdbce78d7ce05b2d5fc0b346ab2931017'
             '7977a531eded45364348458804b4e005babbc9311163a3578d3c957312bc8b14'
             '6965a1e469ff41d3f7cbed9e0e820b87153eef8e3e0696e5f4d1eefd1ed2858f'
