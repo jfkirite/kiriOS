@@ -4,7 +4,19 @@
 Claude Code (Opus 5.5), 2026-12-13 (late), audit Phase 0 (from the Taxi Meter session). Before that, kiriOS artwork redrawn for the wordmark brand (from the Taxi Meter session). Before that 2026-12-13, linked with Kiri Taxi. Before that 2026-12-10 (Pacific/Rarotonga), kiri shared brand block. Earlier the same day: installer
 slideshow, real-PC fixes, owner decisions (Steam + [multilib], Arch-only updates, news never holds).
 
-## 2026-12-13 consistency audit Phase 0 (latest; plan in Taxi Meter `docs/CONSISTENCY-AUDIT-PLAN.md`)
+## 2026-12-13 consistency audit Phase 1 kiriOS artwork (latest; Taxi Meter `docs/audit/2026-12-13/01-kirios.md`)
+- All 7 suites pass (702 checks, 0 failed), incl. test-repo.sh 19/19 (the Phase 0 failure K-004 was not a bug),
+  test-build-guards.sh and test-meta.sh (owner OK'd the downloads). kirios-art.py and gen-wordmark.py rerun clean;
+  the two brand.py are identical.
+- New gate `scripts/test-brand-gate.sh` (grep gate + colour lint + identical brand.py) exits 1 on purpose until the
+  Phase 9 fixes: leftover name kirios-lockup-96.png (K-018), brand.py UI colours and wallpaper stops not in
+  palette.json (K-006, K-016), CORAL_SHADE #B9472A should be #B4441E (K-005). Not in CI yet.
+- 23 findings (8 minor, 15 note), none blocking. Owner questions (decisions.md): sea waves in slideshow/wallpapers,
+  coral "OS" contrast 2.2-2.5:1 on slides 02/08/10, thin coral lines, "Wayfinding Night", Welcome icon = kiriOS icon.
+- iso.yml monthly cron will fail from 2027-01-01 (no `repo` release any more, K-027); fix in Phase 9 with owner OK.
+- Art approval recorded in docs/PLAN.md decision log. No package or ISO rebuild.
+
+## 2026-12-13 consistency audit Phase 0 (plan in Taxi Meter `docs/CONSISTENCY-AUDIT-PLAN.md`)
 - Artwork redraw is COMMITTED (`c1e8d61`); only the 26 ` T` symlink typechanges stay unstaged (never commit them).
 - Results: Taxi Meter `docs/audit/2026-12-13/00-baseline.md` (kiriOS rows K-001..K-004). kiri-welcome 133 OK,
   kiri-update 353 OK, kiri-hwdetect 63/0 only with KIRI_HWDETECT_DATA from the built package (K-001: fails standalone).
