@@ -1,6 +1,6 @@
 """kiri brand look for the kiriOS apps (docs/branding/kiri-brand, 2026-12-10).
 
-A night header with the kiriOS lockup; coral primary buttons with night text;
+A night header with the kiriOS wordmark; coral primary buttons with night text;
 lagoon (teal) for live and progress states. UI text stays in the system font
 (Noto Sans on kiriOS); version strings use JetBrains Mono when it is installed.
 The same file is shipped by kiri-welcome and kiri-update (keep both in step).
@@ -16,7 +16,8 @@ NIGHT, DEEP, LINE, MUTE, SAND = "#0A0C12", "#141824", "#262B38", "#9AA3B2", "#F6
 CORAL, CORAL_SHADE, CORAL_LIGHT = "#F2784B", "#B9472A", "#F59A78"
 LAGOON, DEEP_LAGOON, OCEAN = "#3CC8C4", "#0A6E70", "#0B3954"
 
-# Rendered by kiri-branding (48 px high at 2x). KIRI_LOCKUP_PNG: tests/previews.
+# The kiriOS wordmark ("kiri" sand + "OS" coral), rendered by kiri-branding (48 px high
+# at 2x). KIRI_LOCKUP_PNG: tests/previews.
 LOCKUP = os.environ.get("KIRI_LOCKUP_PNG") or "/usr/share/kiri-branding/kirios-lockup-96.png"
 MONO = "JetBrains Mono"
 
@@ -72,7 +73,7 @@ def mono(label):
 
 
 def header(title=None):
-    """The night header bar: kiriOS lockup, optional title on the right."""
+    """The night header bar: kiriOS wordmark, optional title on the right."""
     bar = QFrame()
     bar.setObjectName("kiriHeader")
     bar.setFrameShape(QFrame.Shape.NoFrame)

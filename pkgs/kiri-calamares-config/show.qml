@@ -15,15 +15,17 @@
  *
  * Look: each page has its own dark Pacific colour gradient (white text on it
  * passes WCAG AA, contrast >= 5:1), a small picture drawn here in QML (our
- * own artwork, no image files) and the vaka of the kiriOS logo sailing
- * slowly along moving waves at the bottom.
- * Old PCs: one 20-per-second timer drives all movement (waves, vaka, the
+ * own artwork, no image files), a calm moving sea at the bottom and the
+ * kiriOS wordmark in the top right corner.
+ * Old PCs: one 20-per-second timer drives all movement (the sea, the
  * gentle float of the picture) and it stops whenever the slideshow is not
  * showing. Nothing flashes or blinks.
  * kiri brand (docs/branding/kiri-brand, 2026-12-10): every page gradient ends in
  * night #0A0C12; text is sand #F6EFE3; accents coral #F2784B (kiriOS) and
- * lagoon #3CC8C4; sea layers lagoon, deep lagoon #0A6E70 and ocean #0B3954;
- * the sailing vaka is the standard mark (it is drawn below 128 px). Extra
+ * lagoon #3CC8C4; sea layers lagoon, deep lagoon #0A6E70 and ocean #0B3954.
+ * 2026-12-13 "Wordmark only": no vaka, no k; the logo is the kiriOS wordmark
+ * ("kiri" sand + "OS" coral, path data from the kit, block written by
+ * docs/branding/kiri-brand/tools/kirios-art.py between its markers). Extra
  * picture colours: sun #F9C74F, hibiscus #E0457B, leaf #5DBB63.
  */
 
@@ -141,7 +143,7 @@ Presentation {
             width: kslide.width * 0.58
             spacing: 9 * presentation.u
             opacity: kslide.opacity
-            // Long text (or a longer translation) shrinks to stay above the vaka.
+            // Long text (or a longer translation) shrinks to stay above the sea.
             transformOrigin: Item.TopLeft
             scale: Math.min(1, (presentation.waveTop - 46 * presentation.u - y) / Math.max(1, height))
 
@@ -404,7 +406,7 @@ Presentation {
         } }
     }
 
-    // ------------------------------------------------- waves and the vaka
+    // ------------------------------------------------- the sea
 
     // One wave layer, twice as wide as needed, slid left in a loop.
     component Wave: Shape {
@@ -435,25 +437,28 @@ Presentation {
 
     Wave { y: presentation.waveTop; fill: "#663CC8C4"; speed: 0.6; len: 260 * presentation.u }
 
-    // The kiriOS vaka (standard mark: sail, mast, hull) sailing slowly across.
-    Item {
-        id: vaka
-        readonly property real size: 38 * presentation.u
-        width: 100
-        height: 100
-        scale: size / 100
-        transformOrigin: Item.TopLeft
-        x: (presentation.tick * 0.7 * presentation.u) % (presentation.width + 2 * size) - size
-        y: presentation.waveTop - size * 0.78 + 2 * presentation.u * Math.sin(presentation.tick / 9)
-        rotation: 3 * Math.sin(presentation.tick / 13)
-        // kiri brand standard mark (mark-standard-coral.svg; its wave is the sea here)
-        Pth { d: "M39 68 L37 8 C47 31 61 43 86 49 Z"; fill: "#F2784B" }
-        Pth { d: "M37 6 L40.5 76"; stroke: "#F6EFE3"; sw: 4 }
-        Pth { d: "M10 73 H90 L81 87 H21 Z"; fill: "#F6EFE3" }
-    }
-
     Wave { y: presentation.waveTop + 14 * presentation.u; fill: "#990A6E70"; speed: 1.1; len: 200 * presentation.u }
     Wave { y: presentation.waveTop + 30 * presentation.u; fill: "#CC0B3954"; speed: 1.6; len: 150 * presentation.u; amp: 6 * presentation.u }
+
+    // The kiriOS wordmark, top right on every page (kiri brand: the logo is the word only).
+    // @kiri-wordmark-begin (written by docs/branding/kiri-brand/tools/kirios-art.py from wordmark-paths.json; do not edit)
+    Item {
+        id: wordmark
+        width: 276.73
+        height: 76.90
+        scale: 104 * presentation.u / width
+        transformOrigin: Item.TopRight
+        x: presentation.width - width - 22 * presentation.u
+        y: 18 * presentation.u
+        Shape {
+            x: -5.5
+            y: 75.7
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath { fillColor: "#F6EFE3"; fillRule: ShapePath.WindingFill; strokeWidth: -1; PathSvg { path: "M5.5 0V-75.7H20.5V-27.2L14.9 -29L39 -54.6H57.5L37.7 -32.6L57.4 0H40.4L23.9 -27.7L32.6 -29.9L15.9 -11.7L20.5 -20.4V0ZM59.6 0V-54.6H74.6V0ZM59.6 -59.5V-74.5H74.6V-59.5ZM81.1 0V-54.6H95.1V-41.5L94.1 -43.4Q95.9 -50.3 100.05 -52.75Q104.2 -55.2 109.9 -55.2H113.1V-42.2H108.4Q102.9 -42.2 99.5 -38.85Q96.1 -35.5 96.1 -29.4V0ZM115.2 0V-54.6H130.2V0ZM115.2 -59.5V-74.5H130.2V-59.5Z" } }
+            ShapePath { fillColor: "#F2784B"; fillRule: ShapePath.WindingFill; strokeWidth: -1; PathSvg { path: "M180.6 1.2Q172.35 1.2 165.26 -1.69Q158.17 -4.58 152.89 -9.8Q147.6 -15.03 144.62 -22.04Q141.65 -29.05 141.65 -37.3Q141.65 -45.55 144.59 -52.56Q147.52 -59.58 152.81 -64.76Q158.1 -69.95 165.19 -72.83Q172.27 -75.7 180.6 -75.7Q188.92 -75.7 196.01 -72.81Q203.1 -69.92 208.39 -64.74Q213.68 -59.55 216.61 -52.55Q219.55 -45.55 219.55 -37.3Q219.55 -29.05 216.57 -22.04Q213.6 -15.03 208.31 -9.8Q203.02 -4.58 195.94 -1.69Q188.85 1.2 180.6 1.2ZM180.6 -11.18Q186.05 -11.18 190.65 -13.12Q195.25 -15.08 198.7 -18.59Q202.15 -22.1 204.04 -26.88Q205.93 -31.65 205.93 -37.3Q205.93 -42.93 204.04 -47.66Q202.15 -52.4 198.7 -55.95Q195.25 -59.5 190.65 -61.41Q186.05 -63.33 180.6 -63.33Q175.15 -63.33 170.55 -61.41Q165.95 -59.5 162.5 -55.95Q159.05 -52.4 157.16 -47.66Q155.27 -42.93 155.27 -37.3Q155.27 -31.65 157.16 -26.88Q159.05 -22.1 162.5 -18.59Q165.95 -15.08 170.56 -13.12Q175.17 -11.18 180.6 -11.18ZM256.25 1.2Q249.22 1.2 243.16 -1.39Q237.1 -3.98 232.76 -8.64Q228.43 -13.3 226.35 -19.48L237.68 -24.43Q240.43 -17.95 245.51 -14.34Q250.6 -10.73 257 -10.73Q260.6 -10.73 263.24 -11.86Q265.88 -13 267.35 -15.01Q268.82 -17.03 268.82 -19.75Q268.82 -23.08 266.88 -25.21Q264.93 -27.35 260.98 -28.58L246.68 -33.18Q238.03 -35.93 233.59 -41.29Q229.15 -46.65 229.15 -54Q229.15 -60.43 232.31 -65.31Q235.47 -70.2 241.12 -72.95Q246.78 -75.7 254.07 -75.7Q260.77 -75.7 266.39 -73.36Q272 -71.03 276.04 -66.88Q280.07 -62.73 282.05 -57.08L270.85 -52.1Q268.68 -57.65 264.26 -60.71Q259.85 -63.78 254.1 -63.78Q250.7 -63.78 248.09 -62.65Q245.47 -61.53 244.05 -59.44Q242.62 -57.35 242.62 -54.6Q242.62 -51.5 244.62 -49.12Q246.62 -46.75 250.68 -45.48L264.35 -41.15Q273.3 -38.33 277.76 -33.2Q282.23 -28.08 282.23 -20.6Q282.23 -14.23 278.91 -9.3Q275.6 -4.38 269.77 -1.59Q263.95 1.2 256.25 1.2Z" } }
+        }
+    }
+    // @kiri-wordmark-end
 
     // Page dots: which page is showing.
     Row {

@@ -10,7 +10,7 @@
 
 pkgname=kiri-welcome
 pkgver=2026.12.09
-pkgrel=7
+pkgrel=8
 pkgdesc='kiriOS: the Welcome window (printers, apps, calls, shared folders, drivers, country)'
 arch=('any')
 url='https://kirios.invalid/'   # TODO: project URL once hosting is decided
@@ -44,7 +44,6 @@ source=(
     'kiri-welcome' 'kiri-welcome-flatpak'
     'org.kirios.Welcome.desktop' 'org.kirios.Welcome.autostart.desktop'
     'org.kirios.Welcome-small.svg' 'org.kirios.Welcome-standard.svg'
-    'org.kirios.Welcome-detailed.svg'
 )
 sha256sums=('12db3e26129eeb1a0bc363c670809312d4d1ec5be59518cb550b39046da31666'
             'f40b1209d0ec92e4470e46f757b8741829fe59f22c7df8c1f2b7605df0a968cd'
@@ -63,7 +62,7 @@ sha256sums=('12db3e26129eeb1a0bc363c670809312d4d1ec5be59518cb550b39046da31666'
             '586ef59d52408cc3c8eb364304a2f6c257e47ffd7654f3b8e448458e9908130d'
             'acf369705bf1652bed7451d8a9e66cea0c9728b6f179335486a8422fa9e5d1ed'
             'ec58c493c2ff4653ccb03d670fee05339bff9a861b9f8405ce5fd9b506181823'
-            '23a3a355a4f4b231b410260505c830a2e06f94ec9dc0efffbb3749753f5bcc82'
+            'cd58f12772bda99edd045e3bbd432757fae83e2b44682ffe067eb5f6013d373e'
             'b107244c9d1766ca600f1be23b5f3e3bdbce78d7ce05b2d5fc0b346ab2931017'
             '7977a531eded45364348458804b4e005babbc9311163a3578d3c957312bc8b14'
             '6965a1e469ff41d3f7cbed9e0e820b87153eef8e3e0696e5f4d1eefd1ed2858f'
@@ -71,9 +70,8 @@ sha256sums=('12db3e26129eeb1a0bc363c670809312d4d1ec5be59518cb550b39046da31666'
             'df56948133525407e0e4183573424190f8fea4cf8cc5570fb9da3d1c6ac8ece7'
             '708ac592ffe6ccd475b45bc5f8dbda1c7cf507ad56536ef9d77a72d4cac34407'
             'db9491dd8a445338f38b5538bf1be5e0c17617bb24ba16b8c1d936848d524d54'
-            'a31369a644f4be9f6562a1322d99a68dc9e75d978ffb1fe729fa9651d5b58de8'
-            'da77f80d7b4851946d5971bd1648dccfcca4b219d7b0951a31bcf5f0df7140c9'
-            '00ddef22ee0ec7c6378f000668d22b4a0c45dc0cd38db9a8e9092d57616e26db')
+            '1b69e3b005fc2b225796e69f6f1eaf8201a85271abfdbffb5cdaceab1e54055a'
+            '11859b28b9c1f588f0d8bb32081009bcd80758ec7ccdd0713497fd1a4dfb05d7')
 
 build() {
     rm -rf lib locale
@@ -83,12 +81,13 @@ build() {
         [[ $f == *.py ]] && cp "$f" lib/kiri_welcome/
     done
     python -m compileall -q lib/kiri_welcome
-    # Icon: kiri brand size rule (small mark < 48 px, standard 48-127, detailed 128+),
-    # each on a night tile (SVGs from docs/branding/kiri-brand/tools/kirios-art.py).
+    # Icon: the kiriOS app icon (kiri brand "Wordmark only": coral tile, "kiri" in
+    # night); the small tile below 48 px, the standard tile 48 px and up (SVGs from
+    # docs/branding/kiri-brand/tools/kirios-art.py).
     local s src
     mkdir -p icons
     for s in 16 22 24 32 48 64 96 128 256; do
-        if (( s < 48 )); then src=small; elif (( s < 128 )); then src=standard; else src=detailed; fi
+        if (( s < 48 )); then src=small; else src=standard; fi
         rsvg-convert -w "${s}" -h "${s}" -o "icons/${s}.png" "org.kirios.Welcome-${src}.svg"
     done
     # Reviewed translations only (po/LINGUAS); none yet.

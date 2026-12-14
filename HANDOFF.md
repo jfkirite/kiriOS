@@ -1,12 +1,33 @@
 # HANDOFF
 
 ## Active AI & Timestamp
-Claude Code (Opus 5.5), 2026-12-13, linked with Kiri Taxi (from the Taxi Meter session). Before that 2026-12-10 (Pacific/Rarotonga), kiri shared brand block. Earlier the same day: installer
+Claude Code (Opus 5.5), 2026-12-13 (later), kiriOS artwork redrawn for the wordmark brand (from the Taxi Meter session). Before that 2026-12-13, linked with Kiri Taxi. Before that 2026-12-10 (Pacific/Rarotonga), kiri shared brand block. Earlier the same day: installer
 slideshow, real-PC fixes, owner decisions (Steam + [multilib], Arch-only updates, news never holds).
 
-## 2026-12-13 kiri brand "Wordmark only" (latest; kit only, no package or ISO change)
+## 2026-12-13 kiriOS artwork redrawn for "Wordmark only" (latest; PLAN decision log row "Wordmark only")
+- `docs/branding/kiri-brand/tools/kirios-art.py` rewritten: builds everything from the kit's `wordmark-paths.json` +
+  `icon-kirios.svg`/`icon-small-kirios.svg`. No vaka or k left in any package (grep: only legacy kit files/docs).
+- Icons: coral tile, "kiri" in night (small tile < 48 px, standard 48 px+; no "detailed" any more) for kirios,
+  org.kirios.Welcome, org.kirios.Update (lagoon badge, "kiri" smaller/raised). About logo = kirios-tile-standard.svg.
+  Header PNG for kiri-welcome/kiri-update = the kiriOS wordmark (sand + coral). New kirios-wordmark-light.svg;
+  kirios-icon-mono.svg = wordmark in night. Removed: kirios-vaka/-mark-small/-icon-on-dark/-tile-detailed,
+  plymouth-vaka.svg, *-detailed.svg.
+- Wallpapers: scenes kept; the default (also login + lock screen) has the wordmark, the other five none;
+  "Sunset Vaka" -> "Sunset" (dir kiriOS-Sunset; sun reflection added in place of the boat).
+- Plymouth: throbber = wordmark above a straight rounded bar, teal fills from the left then empties from the left
+  (72 frames from plymouth-frame.svg); two-step's own bar off in every mode (also the update modes).
+- Calamares: sidebar = wordmark in the fixed 80x80 box, banner = wordmark on night, show.qml: vaka removed (sea kept),
+  wordmark top right (generated block between `// @kiri-wordmark-begin/end`). syslinux splash.svg/png: wordmark.
+- Built (test key, repo/test, check() passed): kiri-branding 2026.12.08-10, kiri-calamares-config 2026.12.08-12
+  (-11 was built before a QML fill-rule fix; superseded), kiri-welcome 2026.12.09-8 (133 tests OK),
+  kiri-update 2026.12.09-22 (353 tests OK). Package tests after the build: test-repo.sh 19/19, test-build-guards.sh
+  42/42, test-meta.sh 61/61 PASS (logs in docs/test-results/rebrand-wordmark/logs/).
+- Previews (looked at): docs/test-results/rebrand-wordmark/ (README lists them; render-previews.sh, render-slides.sh).
+- ISO NOT rebuilt. Not committed.
+
+## 2026-12-13 kiri brand "Wordmark only" (kit only, no package or ISO change)
 - Same day the owner dropped the k and the wave: logo = "kiri" + product word in its colour (kiriOS: "OS" in coral #F2784B), passenger app plain black. Kit: tools/gen-wordmark.py, wordmark-*, icon-*, README top section. k-* and vaka = legacy.
-- Next for kiriOS: redraw kirios-art.py for the kiriOS wordmark (not the k). Not committed.
+- kiriOS artwork: DONE (block above). Not committed.
 
 ## 2026-12-13 kiri brand "Sail on the line" adopted (superseded the same day)
 - Owner adopted the round paddle k sailing on a wave line (kiri = master brand; PLAN decision log 2026-12-13;
@@ -107,6 +128,10 @@ and the real-hardware checks in docs/HARDWARE-TESTED.md.
   **2026.12.08-5** (built with the test key; **not yet in an ISO**).
 
 ## Exact Next Steps
+00. (wordmark, 2026-12-13) Rebuild the ISO (`KIRI_ISO_FAST=1 ./scripts/build-iso.sh` for a test) and check on boot:
+   syslinux/GRUB, live desktop wallpaper, then an install: Calamares sidebar/banner/slideshow, Plymouth wordmark +
+   teal bar (live: add `splash plymouth.use-simpledrm` at GRUB), login + lock screen, About page, Welcome/Update
+   icons and headers. Owner: review docs/test-results/rebrand-wordmark/.
 0. (kiri brand, 2026-12-10) DONE: branded ISO rebuilt (SHA-256 388a3074…bbb9c, not released; GitHub release v2026.12.10 still has the pre-brand ISO 012cc8ae…). UEFI GRUB highlight changed to white/red (light-red rendered as unreadable black on dark red); syslinux, GRUB and live desktop checked in docs/test-results/rebrand/iso-boot/. Still to see on a real install:
    GRUB/syslinux colours, Calamares sidebar/banner/slideshow, then after an install the Plymouth splash + LUKS
    prompt, the login screen and lock screen wallpaper. Owner: review docs/test-results/rebrand/.
@@ -119,6 +144,14 @@ and the real-hardware checks in docs/HARDWARE-TESTED.md.
 4. Update ckbcomp to 1.250 when convenient; later Cook Islands Maori translations.
 
 ## Recently Modified Files
+- 2026-12-13 (wordmark artwork): docs/branding/kiri-brand/tools/kirios-art.py; pkgs/kiri-branding/{PKGBUILD,
+  kirios*.svg (new kirios-wordmark-light.svg; removed vaka/mark-small/icon-on-dark/tile-detailed), plymouth-frame.svg
+  (new; plymouth-vaka.svg removed), plymouth-background.svg, kirios.plymouth, kcm-about-distrorc, LICENSE-artwork};
+  pkgs/kiri-calamares-config/{PKGBUILD, branding.desc, show.qml, kirios-app-icon.svg, kirios-sidebar.svg (new;
+  kirios-vaka.svg removed), kirios-welcome.svg, LICENSE-artwork}; pkgs/kiri-welcome/{PKGBUILD, brand.py,
+  org.kirios.Welcome-{small,standard}.svg}; pkgs/kiri-update/{PKGBUILD, brand.py, org.kirios.Update-{small,standard}.svg};
+  iso/kiri-desktop/syslinux/splash.{svg,png}; AI_README.md; docs/{PLAN,UPSTREAM-DIFF,PHASE7-DESIGN}.md;
+  docs/branding/README.md; docs/test-results/rebrand-wordmark/ (new).
 - 2026-12-10 (kiri brand): docs/branding/kiri-brand/ (new, incl. tools/kirios-art.py), docs/branding/README.md;
   pkgs/kiri-branding/* (icons, wallpapers, plymouth*, kcm-about-distrorc, new kscreenlockerrc, plasmalogin-kiri.conf);
   pkgs/kiri-calamares-config/{PKGBUILD,branding.desc,grubcfg.conf,show.qml,*.svg}; pkgs/kiri-welcome/{brand.py (new),
@@ -145,6 +178,8 @@ and the real-hardware checks in docs/HARDWARE-TESTED.md.
   note instead of "not connected".
 
 ## Resume Note
+(2026-12-13, wordmark, latest) Read AI_README "kiri brand"; kiriOS packages carry the wordmark now. Next: rebuild the ISO and check the
+branding on boot and install (Exact Next Steps 00); never publish, test key only.
 (2026-12-10, kiri brand) Read AI_README "kiri brand"; rebuild the ISO and check the new branding on boot/install (HANDOFF step 0).
 (2026-12-10, latest) Read AI_README "Real-PC fixes". Next: owner feedback from the real PC on the new ISO. Older note:
 Read AI_README.md, then docs/RELEASE.md. If the owner has created the GitHub repo and key, run the packages

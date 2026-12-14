@@ -792,7 +792,7 @@ at startup. App and driver buttons explain why they need the internet.
 | `/usr/share/kiri-welcome/{apps,countries,printers}.json` | data (root-owned) |
 | `/usr/share/applications/org.kirios.Welcome.desktop` | menu entry |
 | `/etc/xdg/autostart/org.kirios.Welcome.desktop` | first-login autostart |
-| `/usr/share/icons/hicolor/scalable/apps/org.kirios.Welcome.svg` | from kiri-branding's vaka |
+| `/usr/share/icons/hicolor/scalable/apps/org.kirios.Welcome.svg` | from kirios-art.py: the kiriOS app icon (coral tile, "kiri" in night; was the vaka) |
 | `/usr/share/locale/*/LC_MESSAGES/kiri-welcome.mo` | when translations exist |
 
 - `arch=(any)`, `license=(GPL-3.0-or-later)`.

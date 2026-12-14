@@ -4,7 +4,7 @@
 # kiriOS installer branding (/etc/calamares/branding/kirios/branding.desc).
 # Keys from Calamares 3.4.3 src/branding/default/branding.desc and
 # src/libcalamaresui/Branding.cpp. The images are rendered at package build
-# time from the vaka logo of kiri-branding (artwork: LicenseRef-kiriOS-artwork).
+# time from the kiriOS wordmark and app icon (kiri brand, artwork: LicenseRef-kiriOS-artwork).
 # Never the Arch name or logo as our brand (CLAUDE.md §1).
 ---
 componentName: kirios
@@ -35,11 +35,11 @@ strings:
     bootloaderEntryName: kiriOS
 
 images:
-    # Window icon: the standard mark on a night tile.
+    # Window icon: the kiriOS app icon (coral tile, "kiri" in night).
     productIcon:    "kirios-icon.png"
-    # Sidebar (night background): the detailed vaka (160 px).
+    # Sidebar (night background): the kiriOS wordmark (shown in Calamares' fixed 80x80 logo box).
     productLogo:    "kirios-logo-sidebar.png"
-    # Welcome page (light background): a night banner with the detailed vaka and the kiriOS wordmark.
+    # Welcome page (light background): a night banner with the kiriOS wordmark.
     productWelcome: "kirios-welcome.png"
 
 # kiri brand (docs/branding/kiri-brand): night #0A0C12 sidebar, sand #F6EFE3 text,

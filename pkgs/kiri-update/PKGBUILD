@@ -14,7 +14,7 @@
 
 pkgname=kiri-update
 pkgver=2026.12.09
-pkgrel=21
+pkgrel=22
 pkgdesc='kiriOS: ask-first, low-data, power-safe updates'
 arch=('any')
 url='https://kirios.invalid/'   # TODO: project URL once hosting is decided
@@ -112,7 +112,6 @@ source=(
     'org.kirios.Update.tray.desktop'
     'org.kirios.Update-small.svg'
     'org.kirios.Update-standard.svg'
-    'org.kirios.Update-detailed.svg'
     'org.kirios.update.policy'
     'update.conf'
     'zz-kiri-update-record.hook'
@@ -120,7 +119,7 @@ source=(
 
 sha256sums=('968011ae7c985eb9b45eb6e136d25e036cc8faa447b3f75b7603d73f267c4d69'
             '7c5c725e1179a4212e3284ffacba45f0de9f6da9ce9590440cc2267f43887847'
-            '23a3a355a4f4b231b410260505c830a2e06f94ec9dc0efffbb3749753f5bcc82'
+            'cd58f12772bda99edd045e3bbd432757fae83e2b44682ffe067eb5f6013d373e'
             '478e6794246cdb96d45782c8f231663ea5e933295a23b3d00af7d1f7b973c8e0'
             'ddb11448bc339fe4081403c3b4f42e97f0cd47ac646339bcd7318e8a47b08e66'
             '49eddfeaea38956b164107eff8212d536163a4c837f5bf2a3b877913f741da78'
@@ -192,9 +191,8 @@ sha256sums=('968011ae7c985eb9b45eb6e136d25e036cc8faa447b3f75b7603d73f267c4d69'
             '2784d79cdbe599f9e6d77e32424c273a420e830670ba81bbb97cccb561c76763'
             '9c1e492f572e6db027d9a04c505c5b169c239f585b7221b08a02eb55bac2f95f'
             '29bb2647e43a8a03b01fe087bfaa8934b4e31abd2f1b5692e0b9f622fe9f763a'
-            '4d9ad72d65ba1da350948b59ccf08a7a63f8cef925b109b7012a4b4f1efcfac1'
-            'c1f04251af22016c3c678c7a245bcb5c6d3e8fe296bc194610a9b6b223ac59e5'
-            '5204a198cf7fdd72efbc89ff625ce5e2b8c38ac871d157230079967712debf03'
+            '47653f8c7a6f9ee6799e55dfb533db6edfe4f410e8e61ba3a790f399b057e187'
+            '3127c6e83ae5a8160c807de0b29c10457a6bdaf8731a258e3699f16e1bc93898'
             '8eeadbd9553de07d81aaee0942f950888c8d47ab44b6c8fc7bd04bc2a49ced72'
             '2a960e1f8ec34bae96652ddb895c7d47eeb9c62089a7c7b0db2565de362fe731'
             '43b23e13ad9d26175bfdf00f79c949ed3bdf6736186aae8bc520119835ae338c')
@@ -207,13 +205,14 @@ build() {
         [[ $f == *.py ]] && cp "$f" lib/kiri_update/
     done
     python -m compileall -q lib/kiri_update
-    # Icon (window, menu, tray): kiri brand size rule (small mark < 48 px, standard
-    # 48-127, detailed 128+) on a night tile with a lagoon update badge (SVGs from
+    # Icon (window, menu, tray): the kiriOS app icon (coral tile, "kiri" in night,
+    # made smaller and raised) with a lagoon update badge; the small tile below
+    # 48 px, the standard tile 48 px and up (SVGs from
     # docs/branding/kiri-brand/tools/kirios-art.py).
     local s src
     mkdir -p icons
     for s in 16 22 24 32 48 64 96 128 256; do
-        if (( s < 48 )); then src=small; elif (( s < 128 )); then src=standard; else src=detailed; fi
+        if (( s < 48 )); then src=small; else src=standard; fi
         rsvg-convert -w "${s}" -h "${s}" -o "icons/${s}.png" "org.kirios.Update-${src}.svg"
     done
 }

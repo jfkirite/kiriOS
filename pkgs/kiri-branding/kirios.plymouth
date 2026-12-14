@@ -1,6 +1,6 @@
 [Plymouth Theme]
 Name=kiriOS
-Description=kiriOS boot splash: the detailed vaka rocking on gentle waves over an ocean glow on night, teal dots as progress.
+Description=kiriOS boot splash: the kiriOS wordmark above a straight rounded bar that fills teal (loading), on night with an ocean glow.
 ModuleName=two-step
 
 [two-step]
@@ -20,8 +20,10 @@ BackgroundStartColor=0x0A0C12
 BackgroundEndColor=0x0A0C12
 # background.png (night with an ocean glow), scaled to the screen.
 ScaleBackgroundImage=true
-# Boot/shutdown progress is shown by the teal dots in the animation frames
-# (UseProgressBar=false below); the update modes keep a teal bar.
+# Loading is shown by the straight rounded bar in the animation frames (teal
+# fills it from the left). two-step's own rectangular bar is off in every mode
+# (UseProgressBar=false), so there is never a second bar; the update modes
+# (not used by kiriOS itself) show their title text instead.
 ProgressBarBackgroundColor=0x262B38
 ProgressBarForegroundColor=0x3CC8C4
 MessageBelowAnimation=true
@@ -44,27 +46,27 @@ UseFirmwareBackground=false
 [updates]
 SuppressMessages=true
 ProgressBarShowPercentComplete=true
-UseProgressBar=true
+UseProgressBar=false
 Title=Installing updates...
 SubTitle=Do not turn off your computer
 
 [system-upgrade]
 SuppressMessages=true
 ProgressBarShowPercentComplete=true
-UseProgressBar=true
+UseProgressBar=false
 Title=Upgrading the system...
 SubTitle=Do not turn off your computer
 
 [firmware-upgrade]
 SuppressMessages=true
 ProgressBarShowPercentComplete=true
-UseProgressBar=true
+UseProgressBar=false
 Title=Upgrading firmware...
 SubTitle=Do not turn off your computer
 
 [system-reset]
 SuppressMessages=true
 ProgressBarShowPercentComplete=true
-UseProgressBar=true
+UseProgressBar=false
 Title=Resetting the system...
 SubTitle=Do not turn off your computer
