@@ -1,0 +1,6 @@
+# kiriOS (kiri-branding): the start-up splash after sign-in is the kiriOS one
+# (the splash of the "kiriOS" global theme, org.kirios.desktop), not Breeze's.
+# System-wide default; System Settings > Splash Screen can change it per user.
+[KSplash]
+Engine=KSplashQML
+Theme=org.kirios.desktop

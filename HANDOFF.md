@@ -4,6 +4,20 @@
 Claude Code (Opus 5.5), 2026-12-13 (late), audit Phase 0 (from the Taxi Meter session). Before that, kiriOS artwork redrawn for the wordmark brand (from the Taxi Meter session). Before that 2026-12-13, linked with Kiri Taxi. Before that 2026-12-10 (Pacific/Rarotonga), kiri shared brand block. Earlier the same day: installer
 slideshow, real-PC fixes, owner decisions (Steam + [multilib], Arch-only updates, news never holds).
 
+## 2026-12-14 evening: kiri start-up splash (owner "Do 5 to 7"; 7 = release key/ISO/bundle skipped by owner)
+- kiri-branding **2026.12.08-12** (built, test key): KSplash `splash.qml` (look-and-feel org.kirios.desktop:
+  night + ocean glow, wordmark, teal bar = stage/6, palette colours only, no KDE logo) set by `/etc/xdg/ksplashrc`
+  and `lookandfeel-defaults`; KCM preview. Calm: bar jumps when `/run/kiri/calm.qml` exists or Animation speed is
+  "Instant". New `kiri-calm-flag` + `kiri-calm-flag.service` (enabled via wants link) write that flag on installed
+  PCs too, when Plymouth theme is `kirios-calm` or the cmdline has kiri.calm=1 / accessibility=on.
+- Checks: brand gate PASS; test-meta 62/62 (no file conflict for ksplashrc); fast test ISO rebuilt (4.8 GB);
+  UEFI VM shows the kiri splash at 35-36 s (`docs/test-results/audit-phase9/iso-smoke-3/uefi-35s.png`), desktop by
+  37 s. Previews in `docs/test-results/audit-phase9/splash/`.
+- Not tested: calm boot entry in a VM (smoke-vm boots the default entry), installed-PC calm flag, real PC.
+  Known: harmless QML "cannot open" log line on non-calm logins (Loader on the missing flag file).
+- Still waiting: release key (owner, docs/SIGNING-KEY.md), release ISO, USB bundle; user guide does not mention
+  the start-up splash yet.
+
 ## 2026-12-14 15:18-16:05 Phase 9 build (owner "now build kiriOS"; Claude Code from the Taxi Meter session)
 - Built with the test key (`--only` the 5 bumped packages) into repo/test: kiri-pacific-defaults 2026.12.08-3,
   kiri-branding -11, kiri-calamares-config -13, kiri-update 2026.12.09-23 (check() 353 OK), kiri-welcome -9 (133 OK).

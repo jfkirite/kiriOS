@@ -1,0 +1,16 @@
+# kiri-calm-flag.service (kiri-branding): calm mode flag on installed PCs too.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Writes /run/kiri/calm.qml when the PC was set up calm (still boot splash
+# "kirios-calm", or kiri.calm=1 / accessibility=on on the kernel command line);
+# see /usr/lib/kiri-branding/kiri-calm-flag. The Plasma start-up splash reads it.
+[Unit]
+Description=kiriOS calm mode flag (no motion in the start-up splash)
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/kiri-branding/kiri-calm-flag
+
+[Install]
+WantedBy=multi-user.target

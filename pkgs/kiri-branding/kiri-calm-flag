@@ -1,0 +1,26 @@
+#!/bin/sh
+# kiri-calm-flag (kiri-branding): calm mode, no motion, on INSTALLED PCs too.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Run once per boot by kiri-calm-flag.service. Writes the flag /run/kiri/calm.qml
+# (the same flag the live ISO's kiri-calm.service writes) when this PC was set
+# up calm: the boot splash is the still "kirios-calm" theme (the installer step
+# kiri-plymouth chose it because the install was started calm), or the kernel
+# command line has kiri.calm=1 or accessibility=on. The Plasma start-up splash
+# (look-and-feel Splash.qml) and the installer slideshow then stand still.
+# Writes nothing otherwise, so the splash moves as normal.
+set -eu
+
+calm=0
+for arg in $(cat /proc/cmdline 2>/dev/null || true); do
+    case "$arg" in
+        kiri.calm=1|accessibility=on) calm=1 ;;
+    esac
+done
+if [ "$calm" = 0 ] && [ -r /etc/plymouth/plymouthd.conf ] \
+    && grep -Eq '^[[:space:]]*Theme[[:space:]]*=[[:space:]]*kirios-calm[[:space:]]*$' /etc/plymouth/plymouthd.conf; then
+    calm=1
+fi
+
+[ "$calm" = 1 ] || exit 0
+install -Dm644 /usr/share/kiri-branding/calm.qml /run/kiri/calm.qml

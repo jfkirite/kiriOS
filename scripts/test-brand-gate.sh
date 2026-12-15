@@ -11,8 +11,8 @@
 #    No reference to a deleted file (kirios-vaka, plymouth-vaka, -detailed,
 #    mark-small, icon-on-dark) in the same files.
 # 2. Colour lint: every colour in the brand.py files, branding.desc,
-#    archiso_head.cfg, kirios.plymouth and kirios-art.py is in the kit
-#    palette.json (case-insensitive). Syslinux #AARRGGBB is read as #RRGGBB,
+#    archiso_head.cfg, kirios.plymouth, the KSplash splash.qml and kirios-art.py
+#    is in the kit palette.json (case-insensitive). Syslinux #AARRGGBB is read as #RRGGBB,
 #    fully transparent #00xxxxxx is allowed, Plymouth 0xRRGGBB is read as
 #    #RRGGBB. Colours found only in a palette section marked "Legacy" are
 #    listed as a warning. show.qml is not linted: its page gradients and
@@ -91,6 +91,7 @@ COLOUR_FILES=(
     pkgs/kiri-calamares-config/branding.desc
     iso/kiri-desktop/syslinux/archiso_head.cfg
     pkgs/kiri-branding/kirios.plymouth
+    pkgs/kiri-branding/splash.qml
     docs/branding/kiri-brand/tools/kirios-art.py
 )
 if [[ ! -f "${PALETTE}" ]]; then
