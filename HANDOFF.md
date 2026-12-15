@@ -4,6 +4,20 @@
 Claude Code (Opus 5.5), 2026-12-13 (late), audit Phase 0 (from the Taxi Meter session). Before that, kiriOS artwork redrawn for the wordmark brand (from the Taxi Meter session). Before that 2026-12-13, linked with Kiri Taxi. Before that 2026-12-10 (Pacific/Rarotonga), kiri shared brand block. Earlier the same day: installer
 slideshow, real-PC fixes, owner decisions (Steam + [multilib], Arch-only updates, news never holds).
 
+## 2026-12-14 15:18-16:05 Phase 9 build (owner "now build kiriOS"; Claude Code from the Taxi Meter session)
+- Built with the test key (`--only` the 5 bumped packages) into repo/test: kiri-pacific-defaults 2026.12.08-3,
+  kiri-branding -11, kiri-calamares-config -13, kiri-update 2026.12.09-23 (check() 353 OK), kiri-welcome -9 (133 OK).
+  The fontconfig hook "error" in the chroot (no systemd) is harmless.
+- Package tests: test-repo 19/19, test-build-guards 42/42, test-meta 62/62 (downloads from Arch mirrors only).
+- Test ISO (`KIRI_ISO_FAST=1`): `out/kiri/kirios-2026.12.14-x86_64.iso`, 4.8 GB (under 6 GB) + `.sha256`.
+- Smoke VMs (`KIRI_VM_DIR=~/kirios-vm/p9-iso-{uefi,bios}`, shots at 6/35/90/150/240 s, copied to
+  `docs/test-results/audit-phase9/iso-smoke/`): UEFI GRUB lists the new "calm (no motion)" entry; BIOS syslinux
+  shows the new wordmark; both reach the live Plasma desktop (wordmark wallpaper, "Install kiriOS" icon with the
+  coral "kiri" tile); Welcome does not open in the live session. At 35 s Plasma's own stock splash shows
+  ("Plasma 30th Anniversary Edition by KDE"), not a kiri splash: check if a kiri splash is wanted.
+- Logs: `docs/test-results/audit-phase9/logs/` (build-packages, test-repo, test-build-guards, test-meta, build-iso,
+  smoke-uefi/bios). Not done: real-PC boot, release (xz) ISO with the release key, USB bundle. Never stage the 26 " T".
+
 ## 2026-12-14 consistency audit Phase 9 (fix stage, kiriOS + brand kit; Taxi Meter `docs/audit/2026-12-13/`)
 - Active AI: Claude Code (Opus 5.5), 2026-12-14, from the Taxi Meter session. **Nothing committed, pushed, built or
   deployed** (no package build, no ISO, no VM). The 42 tracked `__pycache__` files are untracked in the index
