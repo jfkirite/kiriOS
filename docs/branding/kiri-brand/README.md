@@ -7,6 +7,10 @@ All artwork is our own. Text in every SVG is converted to outlines, so no font n
 
 Owner, 2026-12-13: "remove the k logo and the squiggly line. Just use kiri, but make the sub brand in its own color", and "kiri passenger app should just be black". This replaces "Sail on the line" (adopted earlier the same day).
 
+**Yellow is `#FFD60A` (owner 2026-12-17, kiri redesign v2).** It is the kiri yellow everywhere: kiritaxi product colour, icon tile and UI accent. It replaces the earlier kit yellow `#F5C400`; don't use `#F5C400` in new work (files in `archive/` keep it for the record).
+
+**In the kiri apps and website (redesign v2, kiritaxi `docs/DESIGN.md`):** the logo is the plain lowercase "kiri" wordmark, black on white (sand on dark); kiridriver and kiriadmin add the product word as a grey label, and the product word is never yellow on white. Live status there is green, not teal.
+
 **kiri is the master brand.** Every product is "kiri" + a plain English word: **kiri** (the passenger app, was Kiri Services), **kiritaxi**, **kiridriver**, **kiriadmin**, **kirierrands**, **kiriOS**. "kiri" is always lowercase. **Product names are one word everywhere, not only in logos** (owner 2026-12-13): app labels, screen texts, notifications, alt texts, titles and docs say kiritaxi, kiridriver, kiriadmin, kirierrands. The trading name "Kiri Services" (receipts, legal text) stays as it is, and "taxi", "driver" and "errands" as ordinary words don't change.
 
 **The logo is the word only.** No k mark and no wave line, anywhere. "kiri" is Plus Jakarta Sans 800, letter-spacing -0.045em; the product word follows in the same font at weight 700 (letter-spacing -0.02em) in the **product colour**. "kiri" itself is neutral: **sand `#F6EFE3` on dark grounds, night `#0A0C12` on light and colour grounds**.
@@ -16,13 +20,13 @@ Owner, 2026-12-13: "remove the k logo and the squiggly line. Just use kiri, but 
 | Product | Product word | Colour (dark grounds, icon tile) | Word on light grounds | App icon |
 |---|---|---|---|---|
 | kiri (passenger app) | none: just "kiri" | **black**, no colour accent | (night) | night `#0A0C12` tile, `#262B38` edge, "kiri" in sand |
-| kiritaxi (and the website) | taxi | yellow `#F5C400` | `#866700` | yellow tile, "kiri" night |
+| kiritaxi (and the website) | taxi | yellow `#FFD60A` | `#866700` | yellow tile, "kiri" night |
 | kiridriver | driver | orange `#FF8A3D` | `#B04F0E` | orange tile, "kiri" night |
 | kiriadmin | admin | mute `#9AA3B2` | `#5E6675` | mute tile, "kiri" night |
 | kirierrands | errands | green `#6FCF8E` | `#237A45` | green tile, "kiri" night |
 | kiriOS | OS | coral `#F2784B` | `#B4441E` | coral tile, "kiri" night |
 
-The bright product colours are unreadable on white (yellow on white is 1.6:1), so the `-light` wordmarks draw the product word in the darker shade (all 5:1 or better on white, and 4.5:1 or better on sand `#F6EFE3`, so they also pass for small text; taxi and driver were made one step darker on 2026-12-14, owner's choice). Product colours on night: 7:1 or better. Driver orange `#FF8A3D` is not the kiridriver app's duty-state orange (`#FF9F0A`, "on duty, not reachable yet"); it is redder, but keep the two apart on one screen.
+The bright product colours are unreadable on white (yellow on white is 1.4:1), so the `-light` wordmarks draw the product word in the darker shade (all 5:1 or better on white, and 4.5:1 or better on sand `#F6EFE3`, so they also pass for small text; taxi and driver were made one step darker on 2026-12-14, owner's choice). Product colours on night: 7:1 or better. Driver orange `#FF8A3D` is not the kiridriver app's duty-state orange (`#FF9F0A`, "on duty, not reachable yet"); it is redder, but keep the two apart on one screen.
 
 **App icons:** a tile (`rx` 22/100) in the product colour with "kiri" in night, centred, 64/100 wide. The passenger app's tile is night with a `#262B38` edge so it shows on dark launchers, "kiri" in sand. **Below 48 px** (favicons, 16-47 px): the same tile with a heavier "kiri" that fills the width (88/100, letter-spacing 0, i dots raised 0.05 em so they stay apart from the stems at 16 px). **Monochrome / themed icons and notification icons:** white "kiri" only (`wordmark-white.svg`, tight box: a 24 dp notification icon fills the square's width with it).
 
@@ -54,7 +58,7 @@ The bright product colours are unreadable on white (yellow on white is 1.6:1), s
 | Product | Sail | Line | App icon |
 |---|---|---|---|
 | kiri | lagoon `#3CC8C4` | lagoon wave | night tile |
-| kiri taxi | yellow `#F5C400` | yellow wave | night tile |
+| kiri taxi | yellow `#FFD60A` | yellow wave | night tile |
 | kiri driver | night k | night wave | **yellow tile** |
 | kiri admin | mute `#9AA3B2` | thin sand line | **sand tile**, night k |
 | kiri errands | lagoon | **dashed** lagoon line (a route) | night tile |
@@ -82,7 +86,7 @@ The bright product colours are unreadable on white (yellow on white is 1.6:1), s
 |---|---|---|
 | kiri (parent) | lagoon `#3CC8C4` | `-lagoon` |
 | kiriOS | coral `#F2784B` | `-coral` |
-| Kiri Taxi | yellow `#F5C400` | `-yellow` |
+| Kiri Taxi | yellow `#FFD60A` | `-yellow` |
 
 Hull, mast and wordmark are sand `#F6EFE3`, made for dark backgrounds (night `#0A0C12`).
 
@@ -120,10 +124,10 @@ See `palette.json` (machine-readable) and `tokens.css` (CSS variables, `--kiri-*
 | deep lagoon | `#0A6E70` | sea layer in kiriOS scenery |
 | ocean | `#0B3954` | sea layer in kiriOS scenery, deep backgrounds |
 | coral | `#F2784B` | kiriOS product colour ("OS", tile) |
-| yellow | `#F5C400` | kiritaxi product colour |
+| yellow | `#FFD60A` | kiritaxi product colour |
 | orange | `#FF8A3D` | kiridriver product colour |
 | green | `#6FCF8E` | kirierrands product colour |
-| accent (`--kiri-accent`) | `#F5C400` | kiritaxi UI accent: order buttons and links in the kiri apps and the website (yellow orders a kiritaxi, owner 2026-12-13) |
+| accent (`--kiri-accent`) | `#FFD60A` | kiritaxi UI accent: order buttons and links in the kiri apps and the website (yellow orders a kiritaxi, owner 2026-12-13) |
 
 `palette.json` also has `kirios-ui` (light tints for the kiriOS Qt apps: hover, disabled, progress track, live panel) and `wallpaper` (gradient middle stops of the kiriOS wallpapers and the Plymouth background; scenery only). The legacy `sail` / `sail-shade` sections and the `--kiri-sail-*`, `--kiri-coral`, `--kiri-yellow`, `--kiri-*-shade` tokens were removed on 2026-12-14 (nothing used them; kiriOS now uses the kit's on-light coral `#B4441E`).
 

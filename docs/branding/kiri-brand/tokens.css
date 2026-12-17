@@ -28,7 +28,7 @@
   /* product colours (wordmark only brand, 2026-12-13): product word + app icon tile.
      kiri (passenger app) is black: plain "kiri", no colour accent. */
   --kiri-product-kiri: #0A0C12;
-  --kiri-product-taxi: #F5C400;
+  --kiri-product-taxi: #FFD60A;
   --kiri-product-driver: #FF8A3D;
   --kiri-product-admin: #9AA3B2;
   --kiri-product-errands: #6FCF8E;

@@ -13,7 +13,7 @@
   "product": {
     "_note": "Wordmark only brand (2026-12-13): colour of the product word and of the app icon tile. kiri (passenger app) is black: plain kiri, night tile with a line edge, kiri in sand.",
     "kiri": "#0A0C12",
-    "taxi": "#F5C400",
+    "taxi": "#FFD60A",
     "driver": "#FF8A3D",
     "admin": "#9AA3B2",
     "errands": "#6FCF8E",
@@ -30,7 +30,7 @@
   },
   "accent": {
     "_note": "UI accent of the kiritaxi apps and website: order buttons and links (owner 2026-12-13: yellow orders a kiritaxi). Text on it is night.",
-    "taxi": "#F5C400"
+    "taxi": "#FFD60A"
   },
   "on-color-text": {
     "_note": "Text on product-colour tiles and buttons and on lagoon: always night, never white.",
